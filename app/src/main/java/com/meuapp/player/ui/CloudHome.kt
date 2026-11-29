@@ -118,6 +118,8 @@ fun CloudHome(
         if (out.none { it.title == "Mix do dia" } && all.isNotEmpty())
             out.add(0, Mix("Mix do dia", "Músicas variadas da sua biblioteca", CloudHomeLogic.shuffled(all, seed, 40), 150f))
         genres.take(3).forEachIndexed { i, g ->
+            // A IA já fez a lista "<gênero> para hoje": o "Mix <gênero>" por regras não repete.
+            if (aiMixes.any { it.id == AiDailyMixes.GENRE_ID_PREFIX + CloudLibrary.normalize(g.name).trim() }) return@forEachIndexed
             out += Mix("Mix ${g.name}", "${g.count} músicas", CloudHomeLogic.shuffled(CloudHomeLogic.byGenre(all, g.name), seed + i + 1, 40), CloudHomeLogic.hueOf(g.name))
         }
         artists.take(3).forEachIndexed { i, a ->

@@ -25,4 +25,11 @@ class AiMixStore(ctx: Context) {
     fun markAttempt(day: Long) {
         prefs.edit().putLong("attempt_day", day).apply()
     }
+
+    /** Dia da última tentativa da parte dos gêneros ("<Gênero> para hoje"); separada para quem já fez a parte principal hoje. */
+    fun genreAttemptDay(): Long = prefs.getLong("genre_attempt_day", -1L)
+
+    fun markGenreAttempt(day: Long) {
+        prefs.edit().putLong("genre_attempt_day", day).apply()
+    }
 }

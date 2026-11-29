@@ -56,6 +56,7 @@ object GenreArt {
             k == "sua noite" -> "🌙"
             k == "sua madrugada" -> "🦉"
             k.startsWith("mix ") -> emojiFor(title.trim().drop(4))
+            k.endsWith(" para hoje") -> emojiFor(title.trim().dropLast(" para hoje".length))
             k.startsWith("so ") -> "🎤"
             else -> DEFAULT
         }

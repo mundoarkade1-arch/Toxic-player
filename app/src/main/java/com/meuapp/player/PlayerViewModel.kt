@@ -33,6 +33,7 @@ import com.meuapp.player.cloud.CloudAuth
 import com.meuapp.player.cloud.CloudConfig
 import com.meuapp.player.cloud.CloudErrorKind
 import com.meuapp.player.cloud.CloudHomeLogic
+import com.meuapp.player.cloud.CloudLibrary
 import com.meuapp.player.cloud.CloudManager
 import com.meuapp.player.cloud.CloudPlayback
 import com.meuapp.player.cloud.DriveApi
@@ -708,25 +709,36 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---------- Mixes do dia feitos pela IA (Etapa C): um pedido por dia; sem IA vale o mix por regras ----------
+    // ---------- Mixes do dia feitos pela IA (Etapa C): um dia, uma tentativa; sem IA vale o mix por regras ----------
     private val aiMixStore = AiMixStore(app)
     /** Mixes da IA de hoje (vazio = o Início usa os mixes por regras). */
     var aiDailyMixes by mutableStateOf<List<DailyMix>>(aiMixStore.loadFor(System.currentTimeMillis() / 86_400_000L)); private set
     private var aiMixWorking = false
 
+    private class MixPrep(
+        val songs: List<Candidate>,
+        val profile: com.meuapp.player.taste.UserTasteProfile,
+        val prompt: String,
+        val genreSections: List<Pair<String, List<Candidate>>>
+    )
+
     /**
      * Roda sozinho ao abrir o app: se ainda não houve tentativa hoje, há chave, internet e músicas, pede à IA o Mix do dia e as
-     * Descobertas do dia. UM pedido por dia: deu certo ou não, não repete até amanhã (429, erro ou resposta fora do formato =
+     * Descobertas do dia e, em seguida, uma lista "<Gênero> para hoje" para até 3 gêneros que você mais ouve (2 pedidos, com
+     * pausa entre eles). UMA tentativa por dia: deu certo ou não, não repete até amanhã (429, erro ou resposta fora do formato =
      * o Início continua com os mixes por regras). Só vão título, artista e gênero das músicas, nunca o áudio.
      */
     fun aiMixesAuto() {
         if (aiMixWorking || !aiSettings.hasKey || !cloud.online) return
         val now = System.currentTimeMillis()
         val today = now / 86_400_000L
-        if (aiMixStore.attemptDay() == today) return
+        // A parte principal (mix + descobertas) e a parte dos gêneros têm cada uma a sua tentativa por dia.
+        val mainDone = aiMixStore.attemptDay() == today
+        if (mainDone && aiMixStore.genreAttemptDay() == today) return
         val lib = cloud.tracks
         if (lib.size < 30) return
         aiMixStore.markAttempt(today)
+        aiMixStore.markGenreAttempt(today)
         aiMixWorking = true
         viewModelScope.launch {
             try {
@@ -739,14 +751,36 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     val ranked = MusicRecommendationEngine(today).recommend(cands, profile, entries, now, 300).map { it.key }
                     val songs = AiDailyMixes.shortlist(cands, ranked, { profile.isKnownArtist(it) }, today)
                     val prompt = AiDailyMixes.buildPrompt(songs, profile.topArtists(15).map { it.name }, profile.topGenres(6).map { it.name })
-                    Triple(songs, profile, prompt)
+                    // Gêneros que mais ouve (ou, sem histórico, os maiores da biblioteca), só os que têm músicas suficientes.
+                    val wanted = profile.topGenres(6).map { it.name }.ifEmpty { CloudHomeLogic.topGenres(lib, 6).map { it.name } }
+                    val sections = ArrayList<Pair<String, List<Candidate>>>()
+                    val seenGenres = HashSet<String>()
+                    for (g in wanted) {
+                        if (sections.size >= AiDailyMixes.GENRE_MIXES) break
+                        if (!seenGenres.add(CloudLibrary.normalize(g).trim())) continue
+                        val list = AiDailyMixes.genreSongs(cands, g, ranked, today)
+                        if (list.size >= AiDailyMixes.MIN_GENRE_SOURCE) sections.add(Pair(g, list))
+                    }
+                    MixPrep(songs, profile, prompt, sections)
                 }
-                val (songs, profile, prompt) = prep
-                when (val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), prompt, 0.9)) {
-                    is AiResult.Fail -> { /* sem mix da IA hoje; vale o mix por regras */ }
+                // Se a parte principal já foi feita hoje, só falta a dos gêneros: guarda o que já existe.
+                var current: List<DailyMix> = aiDailyMixes.filter { !it.id.startsWith(AiDailyMixes.GENRE_ID_PREFIX) }
+                if (!mainDone) {
+                    when (val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), prep.prompt, 0.9)) {
+                        is AiResult.Fail -> return@launch      // sem mix da IA hoje; vale o mix por regras
+                        is AiResult.Ok -> {
+                            val mixes = AiDailyMixes.build(r.text, prep.songs, { prep.profile.isKnownArtist(it) }, !prep.profile.isEmpty, !prep.profile.isEmpty)
+                            if (mixes.isNotEmpty()) { aiMixStore.save(today, mixes); aiDailyMixes = mixes; current = mixes }
+                        }
+                    }
+                    if (prep.genreSections.isNotEmpty()) delay(4_000)   // o plano grátis aceita ~15 pedidos por minuto
+                }
+                if (prep.genreSections.isEmpty()) return@launch
+                when (val r2 = GeminiClient.generate(aiSettings.key(), aiSettings.models(), AiDailyMixes.buildGenrePrompt(prep.genreSections), 0.9)) {
+                    is AiResult.Fail -> { /* ficam só os mixes já salvos */ }
                     is AiResult.Ok -> {
-                        val mixes = AiDailyMixes.build(r.text, songs, { profile.isKnownArtist(it) }, !profile.isEmpty, !profile.isEmpty)
-                        if (mixes.isNotEmpty()) { aiMixStore.save(today, mixes); aiDailyMixes = mixes }
+                        val genreMixes = AiDailyMixes.buildGenre(r2.text, prep.genreSections)
+                        if (genreMixes.isNotEmpty()) { val all = current + genreMixes; aiMixStore.save(today, all); aiDailyMixes = all }
                     }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {

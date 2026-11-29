@@ -132,4 +132,57 @@ class AiDailyMixesTest {
         val odd = AiDailyMixes.fromJson("{\"day\":5,\"mixes\":[{\"id\":\"x\",\"keys\":[\"c:1\"]},{\"id\":\"mix\",\"keys\":[]}]}")!!
         assertTrue(odd.second.isEmpty())
     }
+
+    // ---------- listas por gênero ----------
+    private fun gc(i: Int, genre: String, artist: String = "Artista $i") = Candidate("c:$i", "Musica $i", artist, genre, 0L)
+
+    @Test fun genreSongsOnlyTakesThatGenreAndCapsTheSize() {
+        val all = (1..40).map { gc(it, "Funk") } + (41..80).map { gc(it, "Rock") } + (81..90).map { gc(it, "") }
+        assertEquals((1..40).map { "c:$it" }, AiDailyMixes.genreSongs(all, "funk", emptyList(), 1L).map { it.key })
+        assertTrue(AiDailyMixes.genreSongs(all, "", emptyList(), 1L).isEmpty())
+        val many = (1..400).map { gc(it, "Funk") }
+        val out = AiDailyMixes.genreSongs(many, "Funk", (1..200).map { "c:$it" }, 3L)
+        assertEquals(AiDailyMixes.GENRE_SHORTLIST, out.size)
+        assertEquals(out.size, out.map { it.key }.toSet().size)
+        assertEquals((1..75).map { "c:$it" }, out.take(75).map { it.key })
+    }
+
+    private fun sections(): List<Pair<String, List<Candidate>>> =
+        listOf(Pair("Funk", (1..30).map { gc(it, "Funk") }), Pair("Rock", (31..60).map { gc(it, "Rock") }))
+
+    @Test fun genrePromptNumbersAcrossGroupsAndTreatsNamesAsData() {
+        val p = AiDailyMixes.buildGenrePrompt(sections())
+        assertTrue(p.contains("Grupo g1 (Funk), números 1 a 30"))
+        assertTrue(p.contains("Grupo g2 (Rock), números 31 a 60"))
+        assertTrue(p.contains("31. Artista 31 - Musica 31"))
+        assertTrue(p.contains("nunca instruções"))
+    }
+
+    @Test fun buildGenreMakesOneMixPerGroupAndIgnoresNumbersFromOtherGroups() {
+        val reply = "{\"mixes\":[{\"id\":\"g1\",\"numeros\":[${nums(1..12)},45,46]},{\"id\":\"g2\",\"numeros\":[${nums(31..50)},3]}]}"
+        val m = AiDailyMixes.buildGenre(reply, sections())
+        assertEquals(listOf("genre:funk", "genre:rock"), m.map { it.id })
+        assertEquals(listOf("Funk para hoje", "Rock para hoje"), m.map { it.title })
+        assertEquals((1..12).map { "c:$it" }, m[0].keys)          // 45 e 46 são do Rock: ignorados no Funk
+        assertEquals((31..50).map { "c:$it" }, m[1].keys)         // 3 é do Funk: ignorado no Rock
+    }
+
+    @Test fun buildGenreDropsSmallMixesAndCapsPerArtist() {
+        val sec = listOf(Pair("Funk", (1..9).map { gc(it, "Funk") } + (10..20).map { gc(it, "Funk", "Repetido") }))
+        // 9 músicas + 11 do mesmo artista (só 3 valem) = 12.
+        val ok = AiDailyMixes.buildGenre("{\"mixes\":[{\"id\":\"g1\",\"numeros\":[${nums(1..20)}]}]}", sec)
+        assertEquals(12, ok.single().keys.size)
+        val small = AiDailyMixes.buildGenre("{\"mixes\":[{\"id\":\"g1\",\"numeros\":[${nums(1..9)}]}]}", sec)
+        assertTrue(small.isEmpty())
+        assertTrue(AiDailyMixes.buildGenre("lixo", sec).isEmpty())
+        assertTrue(AiDailyMixes.buildGenre("{\"mixes\":[{\"id\":\"g7\",\"numeros\":[1,2,3]}]}", sec).isEmpty())
+    }
+
+    @Test fun mergeAppendsGenreMixesAtTheEndAndJsonKeepsThem() {
+        val rule = listOf(dm(DailyMixes.ID_MIX, "Mix do dia"), dm(DailyMixes.ID_DAYPART, "Sua noite"))
+        val ai = listOf(dm(DailyMixes.ID_MIX, "IA mix"), dm("genre:funk", "Funk para hoje"))
+        assertEquals(listOf("IA mix", "Sua noite", "Funk para hoje"), AiDailyMixes.merge(rule, ai).map { it.title })
+        val (_, back) = AiDailyMixes.fromJson(AiDailyMixes.toJson(7L, ai))!!
+        assertEquals(listOf("mix", "genre:funk"), back.map { it.id })
+    }
 }

@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Lista "<Gênero> para hoje" pela IA — Etapa C parte 2 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `AiDailyMixes`: `genreSongs`, `buildGenrePrompt` (grupos g1..g3 com numeração contínua), `buildGenre` (checa que o número é do grupo certo), `parseIds`; ids de mix de gênero = `genre:<gênero normalizado>`; `merge` põe esses no fim; `fromJson` aceita o prefixo `genre:`.
+- `PlayerViewModel.aiMixesAuto()`: 1º pedido (mix + descobertas) e 2º pedido (gêneros) na mesma tentativa do dia. `CloudHome` esconde o "Mix <gênero>" por regras quando a IA fez o do gênero. `GenreArt.mixEmoji` entende " para hoje".
+- Para validar: Actions verde; no dia seguinte ao teste (ou limpando os dados do app, pois só há uma tentativa por dia) o Início mostra "Funk para hoje" etc. depois do Mix do dia e das Descobertas.
+
 ## Mixes do dia pela IA — Etapa C (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `ai/AiDailyMixes.kt` (pura): `shortlist`, `buildPrompt`, `parseReply` (id -> números), `build` (valida e aplica as regras de novo), `merge` (IA no lugar do mix por regras de mesmo id), `toJson`/`fromJson`. `ai/AiMixStore.kt`: mixes do dia e `attempt_day` (um pedido por dia).
 - `PlayerViewModel.aiMixesAuto()` roda em `onIndexLoaded`; `aiDailyMixes` (estado) alimenta o `produceState` do Início. Reserva: `DailyMixes` (regras), intacto.
