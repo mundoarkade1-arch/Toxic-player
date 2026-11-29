@@ -50,7 +50,9 @@ object PresetLibrary {
         width: Double = 1.0, cross: Double = 0.0,
         delayL: Double = 0.0, delayR: Double = 0.0,
         // efeitos do sistema (dependem do aparelho)
-        bass: Double = 0.0, loud: Double = 0.0, virt: Double = 0.0
+        bass: Double = 0.0, loud: Double = 0.0, virt: Double = 0.0,
+        // nivelador automático: alvo em dB (de -24 a -10; mais perto de -10 = mais alto); null = desligado
+        leveler: Double? = null
     ): String {
         val j = JSONObject()
         j.put("toxic", "preset")
@@ -77,7 +79,7 @@ object PresetLibrary {
         }
         j.put("scHpf", 150.0)
         j.put("bass", bass); j.put("virt", virt)
-        j.put("tp", true); j.put("lev", false); j.put("dith", true)
+        j.put("tp", true); j.put("lev", leveler != null); j.put("levT", leveler ?: -16.0); j.put("dith", true)
         j.put("hpfOn", hpf != null); j.put("hpfF", hpf ?: 40.0); j.put("hpfS", 24); j.put("hpfT", "LINKWITZ_RILEY")
         j.put("lpfOn", false); j.put("lpfF", 16000.0); j.put("lpfS", 12); j.put("lpfT", "LINKWITZ_RILEY")
         j.put("vbOn", vb != null); j.put("vbF", vb?.first ?: 60.0); j.put("vbA", vb?.second ?: 0.5)
@@ -96,10 +98,10 @@ object PresetLibrary {
             "O mais pesado: grave bem forte e fundo, com grave virtual no máximo, limitador só nos graves e reforço do sistema. Para sentir o carro tremer. Use volume moderado.",
             build(
                 filters = listOf(ls(100.0, 10.0), pk(52.0, 7.0, 1.0), pk(80.0, 4.0, 1.3), pk(250.0, -3.0), pk(3200.0, 1.5), hs(10000.0, 2.0)),
-                pre = -5.0, thr = -28.0, ratio = 3.0, att = 20.0, rel = 200.0, mk = 8.0, limThr = -0.3,
-                mbc = listOf(-20.0, -24.0, -24.0), mbcRatio = 2.5,
-                hpf = 30.0, vb = 60.0 to 0.9, bl = 120.0 to -2.0, mono = 90.0,
-                contour = 0.35, air = 0.1, bass = 60.0, loud = 8.0
+                pre = -2.0, thr = -26.0, ratio = 3.5, att = 20.0, rel = 200.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
+                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
+                hpf = 30.0, vb = 60.0 to 0.9, bl = 110.0 to -5.0, mono = 90.0,
+                contour = 0.35, air = 0.1, bass = 60.0, loud = 8.0, leveler = -11.0
             )
         ),
         Entry(
@@ -189,10 +191,10 @@ object PresetLibrary {
             "O fone treme com o grave: reforço forte de 40 a 90 Hz, grave virtual, sub-harmônico, Bass Boost e volume bem alto. Comece com o volume baixo.",
             build(
                 filters = listOf(ls(95.0, 9.0), pk(40.0, 5.0, 1.0), pk(65.0, 5.0, 1.1), pk(250.0, -2.5), pk(4000.0, 1.0), hs(9000.0, 2.0)),
-                pre = -5.0, thr = -27.0, ratio = 2.5, att = 20.0, rel = 200.0, mk = 8.0, limThr = -0.3,
-                mbc = listOf(-22.0, -24.0, -24.0), mbcRatio = 2.2,
-                hpf = 22.0, vb = 55.0 to 0.6, sub = 70.0 to 0.3,
-                contour = 0.3, width = 1.1, cross = 0.15, bass = 70.0, loud = 8.0
+                pre = -2.0, thr = -26.0, ratio = 3.0, att = 20.0, rel = 200.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
+                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
+                hpf = 22.0, vb = 55.0 to 0.6, sub = 70.0 to 0.3, bl = 100.0 to -5.0,
+                contour = 0.3, width = 1.1, cross = 0.15, bass = 70.0, loud = 8.0, leveler = -11.0
             )
         ),
         Entry(
@@ -269,10 +271,10 @@ object PresetLibrary {
             "Caixinha pequena não entrega grave fundo, então este usa grave virtual no máximo para o ouvido sentir o grave. Corte protege contra chiado.",
             build(
                 filters = listOf(ls(130.0, 7.0), pk(90.0, 4.0, 1.2), pk(250.0, -2.0), pk(3500.0, 2.0), hs(10000.0, 2.0)),
-                pre = -5.0, thr = -28.0, ratio = 3.5, att = 15.0, rel = 180.0, mk = 8.0, limThr = -0.3,
-                mbc = listOf(-21.0, -24.0, -24.0), mbcRatio = 2.5,
-                hpf = 55.0, vb = 75.0 to 1.0, bl = 130.0 to -2.5, mono = 120.0,
-                contour = 0.3, bass = 60.0, loud = 9.0
+                pre = -2.0, thr = -26.0, ratio = 3.5, att = 15.0, rel = 180.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
+                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
+                hpf = 55.0, vb = 75.0 to 1.0, bl = 130.0 to -5.0, mono = 120.0,
+                contour = 0.3, bass = 60.0, loud = 9.0, leveler = -11.0
             )
         ),
         Entry(
