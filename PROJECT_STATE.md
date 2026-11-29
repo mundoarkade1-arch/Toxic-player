@@ -1,5 +1,12 @@
 # Estado do projeto
 
+## Playlists por artista — Etapa A (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `cloud/ArtistPlaylists.kt` (pura): `build(biblioteca, nomesReservados)` -> `SmartFile` com origem "Cantor", `MIN_TRACKS = 10`. `primaryArtist` corta feat/ft/featuring; duplas não são separadas.
+- `SmartPlaylistManager.withFolders(lib, paths, userKeys)` junta pastas + artistas (pasta tem prioridade; nome igual ao de playlist do usuário é pulado). `artistKeys` (guardado em `made_artists`) = playlists de artista criadas pelo app; entra em `origins()` e `forget()` e é poupado por `cleanupOldSmart`. `origins()` refaz o mapa quando `keysVersion` muda.
+- `CloudHome`: carrossel "Suas playlists" filtra `KIND_ARTIST`. Playlists > "Cantores" lista todas.
+- Decisão do usuário: mixes que alternam por dia só no Início. Próximas: B gênero por artista (IA com cache), C mixes pela IA (reserva: DailyMixes), D relatório de buscas sem resultado, E IA na busca, F organizar o Drive.
+- Para validar: Actions verde; Playlists > Cantores mostra artistas com 10+ músicas; buscar o nome de um artista mostra a playlist antes das músicas; Início não fica com fila enorme; apagar uma playlist de artista e sincronizar não a traz de volta.
+
 ## Ajustes em 3 itens + cartões do Início (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `SettingsScreen`: páginas 1 conta, 2 áudio, **7 App e dados** (menu com 6 IA, privacidade (janela), 4 sincronização/armazenamento, 3 atualização). `parentPage(p)`: 3, 4 e 6 voltam para 7; o resto para 0.
 - `CloudHome`: `minLines = 2` nos nomes/legendas dos cartões para a altura ser igual; `GenreArt.emojiFor/mixEmoji` (cloud/GenreArt.kt) dá a figurinha de gêneros e mixes. Regras por palavra inteira, sem acento; para um gênero novo, acrescentar uma linha em `RULES` e um caso em `GenreArtTest`.

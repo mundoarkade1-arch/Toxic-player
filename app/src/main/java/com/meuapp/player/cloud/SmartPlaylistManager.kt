@@ -12,7 +12,8 @@ import kotlinx.coroutines.withContext
 data class SmartInfo(val text: String, val report: String = "")
 
 /**
- * Playlists do app que vêm do Drive. DESDE 2026-11-22 só as PASTAS do Drive viram playlist (ver [FolderPlaylists]).
+ * Playlists do app que vêm do Drive: as PASTAS (ver [FolderPlaylists]) e, desde 2026-11-29, os ARTISTAS com 10 músicas
+ * ou mais (ver [ArtistPlaylists]). Tudo por regras, sem IA.
  * Os arquivos "playlists-inteligentes.json" (site) e "playlists-motor.json" (motor) NÃO são mais lidos: eles criavam
  * playlists de 1 ou 2 músicas. As playlists que eles já tinham criado são apagadas uma vez ([cleanupOldSmart]).
  * SEM TELA: só lógica.
@@ -52,25 +53,36 @@ class SmartPlaylistManager(
     }
 
     private var originsStamp = 0
+    private var originsVer = -1
     private var originsCache: Map<String, String> = emptyMap()
 
     /** Nomes (pela chave de SmartMatcher) das playlists que vêm das pastas do Drive. Atualizado a cada vez que as pastas são lidas. */
     @Volatile private var folderKeys: Set<String> = emptySet()
 
+    /**
+     * Nomes (pela chave de SmartMatcher) das playlists de ARTISTA que o app já criou alguma vez. Fica guardado no aparelho
+     * ("made_artists") para o app saber, logo ao abrir, quais playlists são dele e quais são do usuário.
+     */
+    @Volatile private var artistKeys: Set<String> = SmartState.namesFromJson(prefs.getString("made_artists", null))
+
+    /** Sobe a cada vez que [folderKeys] ou [artistKeys] mudam, para [origins] saber que precisa refazer o mapa. */
+    @Volatile private var keysVersion = 0
+
     /** Nome da playlist (pela chave de SmartMatcher) -> origem gravada no arquivo ("Pasta", "Cantor", "Motor"...). Só leitura. */
     fun origins(): Map<String, String> {
         val raw = prefs.getString("file", null)
-        val folders = folderKeys
-        if (raw == null) return folders.associateWith { FolderPlaylists.ORIGIN }
-        val h = raw.hashCode()
-        if (h != originsStamp) {
+        val h = raw?.hashCode() ?: 0
+        val ver = keysVersion
+        if (h != originsStamp || ver != originsVer) {
+            val out = HashMap<String, String>()
+            if (raw != null) storedFile()?.playlists?.forEach { out[SmartMatcher.key(it.name)] = it.origin }
+            for (k in folderKeys) out.putIfAbsent(k, FolderPlaylists.ORIGIN)
+            for (k in artistKeys) out.putIfAbsent(k, ArtistPlaylists.ORIGIN)
+            originsCache = out
             originsStamp = h
-            originsCache = storedFile()?.playlists?.associate { SmartMatcher.key(it.name) to it.origin } ?: emptyMap()
+            originsVer = ver
         }
-        if (folders.isEmpty()) return originsCache
-        val out = HashMap<String, String>(originsCache)
-        for (k in folders) out.putIfAbsent(k, FolderPlaylists.ORIGIN)
-        return out
+        return originsCache
     }
 
     private fun added() = SmartState.addedFromJson(prefs.getString("added", null))
@@ -79,18 +91,40 @@ class SmartPlaylistManager(
     /** O usuário apagou esta playlist: não recriar sozinha. */
     fun forget(name: String) {
         val key = SmartMatcher.key(name)
-        val isSmart = key in folderKeys || storedFile()?.playlists?.any { SmartMatcher.key(it.name) == key } == true
+        val isSmart = key in folderKeys || key in artistKeys || storedFile()?.playlists?.any { SmartMatcher.key(it.name) == key } == true
         if (!isSmart) return
         prefs.edit().putString("dismissed", SmartState.namesToJson(dismissed() + key)).apply()
     }
 
-    // ---------- pastas do Drive ----------
-    /** Monta as playlists a partir das pastas do Drive (só elas). Só conta, sem tela. Pode rodar em segundo plano. */
-    private fun withFolders(lib: List<CloudTrack>, pathsNow: Map<String, String>): SmartFile? {
+    // ---------- pastas do Drive e artistas ----------
+    /**
+     * Monta as playlists automáticas: pastas do Drive + artistas com [ArtistPlaylists.MIN_TRACKS] músicas ou mais.
+     * [userKeys] = nomes das playlists que NÃO são do app (do usuário): playlist de artista nunca usa esses nomes.
+     * Só conta, sem tela. Pode rodar em segundo plano.
+     */
+    private fun withFolders(lib: List<CloudTrack>, pathsNow: Map<String, String>, userKeys: Set<String>): SmartFile? {
         val folderFile = FolderPlaylists.build(lib, pathsNow)
-        folderKeys = folderFile?.playlists?.map { SmartMatcher.key(it.name) }?.toSet() ?: emptySet()
-        return folderFile
+        val fKeys = folderFile?.playlists?.map { SmartMatcher.key(it.name) }?.toSet() ?: emptySet()
+        // Pasta tem prioridade: artista com o mesmo nome de uma pasta ou de uma playlist do usuário não vira playlist.
+        val artistFile = ArtistPlaylists.build(lib, userKeys + fKeys)
+        val newArtist = artistFile?.playlists?.map { SmartMatcher.key(it.name) }?.toSet() ?: emptySet()
+        val allArtist = artistKeys + newArtist
+        if (fKeys != folderKeys || allArtist != artistKeys) keysVersion += 1
+        folderKeys = fKeys
+        if (allArtist != artistKeys) {
+            artistKeys = allArtist
+            prefs.edit().putString("made_artists", SmartState.namesToJson(allArtist)).apply()
+        }
+        return when {
+            folderFile == null -> artistFile
+            artistFile == null -> folderFile
+            else -> SmartFile(2, folderFile.generated + "+" + artistFile.generated, folderFile.playlists + artistFile.playlists)
+        }
     }
+
+    /** Nomes das playlists que são do usuário (todas as de agora, menos as que o app mesmo criou para artistas). Thread principal. */
+    private fun userKeysNow(): Set<String> =
+        playlists().keys.map { SmartMatcher.key(it) }.filter { it !in artistKeys }.toSet()
 
     /**
      * Limpeza automática: apaga do app as playlists que o PRÓPRIO app criou antes e que hoje não valem mais
@@ -104,6 +138,7 @@ class SmartPlaylistManager(
         storedFile()?.playlists?.forEach { oldKeys += SmartMatcher.key(it.name) }
         oldKeys += SmartState.namesFromJson(prefs.getString("made", null))
         oldKeys -= folderKeys
+        oldKeys -= artistKeys           // playlist de artista nunca é apagada por esta limpeza
         if (oldKeys.isNotEmpty()) {
             val offered = added()
             val drop = HashSet<String>()
@@ -151,7 +186,7 @@ class SmartPlaylistManager(
         val lib = library()
         if (lib.isEmpty()) return null
         val pathsNow = paths()
-        val file = withFolders(lib, pathsNow)
+        val file = withFolders(lib, pathsNow, userKeysNow())
         cleanupOldSmart(pathsNow)
         if (file == null) return SmartOutcome(emptyList())
         val skip = if (ignoreDismissed) emptySet() else dismissed()
@@ -170,8 +205,9 @@ class SmartPlaylistManager(
         val lib = library()
         if (lib.isEmpty()) return null
         val pathsNow = paths()
-        // Só as pastas do Drive viram playlist; a conta roda em segundo plano.
-        val file = withContext(Dispatchers.Default) { withFolders(lib, pathsNow) }
+        // Pastas do Drive e artistas viram playlist; a conta roda em segundo plano.
+        val userKeys = userKeysNow()   // lê as playlists do app: precisa ser na thread principal
+        val file = withContext(Dispatchers.Default) { withFolders(lib, pathsNow, userKeys) }
         cleanupOldSmart(pathsNow)
         if (file == null) return SmartOutcome(emptyList())
         val sig = signature(lib, file, pathsNow)
@@ -199,10 +235,10 @@ class SmartPlaylistManager(
     /** Importar arquivo de playlists foi desligado: agora só as pastas do Drive viram playlist. */
     @Suppress("UNUSED_PARAMETER")
     fun importText(text: String?): String =
-        "As playlists agora vêm só das pastas do Drive. Esse arquivo não é mais usado."
+        "As playlists agora vêm das pastas do Drive e dos artistas. Esse arquivo não é mais usado."
 
     // ---------- depois de sincronizar ----------
-    /** Não lê mais o Drive: só refaz as playlists das pastas. [manual] = o usuário pediu, então avisa o resultado. */
+    /** Não lê mais o Drive: só refaz as playlists das pastas e dos artistas. [manual] = o usuário pediu, então avisa o resultado. */
     fun syncFromDrive(manual: Boolean = false) { reapplyStored(announce = manual) }
 
     /** Chamado pelo CloudManager (thread principal) depois de sincronizar a biblioteca. */

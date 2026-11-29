@@ -171,7 +171,8 @@ fun CloudHome(
         Triple("Aleatório", Icons.Rounded.Shuffle, { play(CloudHomeLogic.shuffled(all, System.nanoTime(), 100)) })
     )
 
-    val myLists = if (searching) emptyList() else vm.groups(3).filter { it.count > 0 }
+    // Playlists de artista (podem ser centenas) ficam só em "Ver todas" e na busca; aqui entram curtidas, pastas e as suas.
+    val myLists = if (searching) emptyList() else vm.groups(3).filter { it.count > 0 && vm.playlistKind(it.name) != CloudHomeLogic.KIND_ARTIST }
         .sortedWith(compareBy<Folder>({ vm.playlistKind(it.name) }, { it.name.lowercase() }))
     // Busca: playlists (pastas do Drive) pelo nome ou pelo artista das músicas.
     val matchLists = rememberPlaylistMatches(vm, settled)
