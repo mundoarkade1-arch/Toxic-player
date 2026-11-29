@@ -95,13 +95,12 @@ object PresetLibrary {
     private val carroNovos: Map<String, Entry> = listOf(
         Entry(
             "Toxic Carro · Grave Estourado",
-            "O mais pesado: grave bem forte e fundo, com grave virtual no máximo, limitador só nos graves e reforço do sistema. Para sentir o carro tremer. Use volume moderado.",
+            "O mais pesado: grave forte e seco, com a batida passando inteira. Ajustado igual ao app Music Volume EQ (pré +7 dB, compressor lento de 41 ms). Use volume moderado.",
             build(
-                filters = listOf(ls(100.0, 10.0), pk(52.0, 7.0, 1.0), pk(80.0, 4.0, 1.3), pk(250.0, -3.0), pk(3200.0, 1.5), hs(10000.0, 2.0)),
-                pre = -2.0, thr = -26.0, ratio = 3.5, att = 20.0, rel = 200.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
-                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
-                hpf = 30.0, vb = 60.0 to 0.9, bl = 110.0 to -5.0, mono = 90.0,
-                contour = 0.35, air = 0.1, bass = 60.0, loud = 8.0, leveler = -11.0
+                filters = listOf(ls(90.0, 6.0), pk(55.0, 5.0, 1.1), pk(250.0, -2.0), pk(3200.0, 1.0)),
+                pre = 7.0, thr = -11.0, ratio = 2.2, att = 41.0, rel = 164.0, mk = 4.0, limThr = -0.5, limRel = 100.0,
+                hpf = 30.0, vb = 60.0 to 0.6, mono = 90.0,
+                contour = 0.2, bass = 50.0, loud = 5.0
             )
         ),
         Entry(
@@ -188,13 +187,12 @@ object PresetLibrary {
     val FONE: List<Entry> = listOf(
         Entry(
             "Toxic Fone · Grave Estourado",
-            "O fone treme com o grave: reforço forte de 40 a 90 Hz, grave virtual, sub-harmônico, Bass Boost e volume bem alto. Comece com o volume baixo.",
+            "O fone treme com o grave seco e forte, com a batida inteira. Ajustado igual ao app Music Volume EQ (pré +7 dB, compressor lento de 41 ms). Comece com o volume baixo.",
             build(
-                filters = listOf(ls(95.0, 9.0), pk(40.0, 5.0, 1.0), pk(65.0, 5.0, 1.1), pk(250.0, -2.5), pk(4000.0, 1.0), hs(9000.0, 2.0)),
-                pre = -2.0, thr = -26.0, ratio = 3.0, att = 20.0, rel = 200.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
-                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
-                hpf = 22.0, vb = 55.0 to 0.6, sub = 70.0 to 0.3, bl = 100.0 to -5.0,
-                contour = 0.3, width = 1.1, cross = 0.15, bass = 70.0, loud = 8.0, leveler = -11.0
+                filters = listOf(ls(90.0, 6.0), pk(50.0, 5.0, 1.1), pk(250.0, -2.0), pk(3200.0, 1.0)),
+                pre = 7.0, thr = -11.0, ratio = 2.2, att = 41.0, rel = 164.0, mk = 4.0, limThr = -0.5, limRel = 100.0,
+                hpf = 22.0, vb = 55.0 to 0.5,
+                contour = 0.2, cross = 0.15, bass = 60.0, loud = 5.0
             )
         ),
         Entry(
@@ -268,13 +266,12 @@ object PresetLibrary {
     val CAIXA: List<Entry> = listOf(
         Entry(
             "Toxic Caixa · Grave Estourado",
-            "Caixinha pequena não entrega grave fundo, então este usa grave virtual no máximo para o ouvido sentir o grave. Corte protege contra chiado.",
+            "Grave forte e seco para caixinha, com grave virtual para o ouvido sentir o grave. Ajustado igual ao app Music Volume EQ (pré +7 dB, compressor lento de 41 ms).",
             build(
-                filters = listOf(ls(130.0, 7.0), pk(90.0, 4.0, 1.2), pk(250.0, -2.0), pk(3500.0, 2.0), hs(10000.0, 2.0)),
-                pre = -2.0, thr = -26.0, ratio = 3.5, att = 15.0, rel = 180.0, mk = 6.0, limThr = -0.3, limRel = 60.0,
-                mbc = listOf(-30.0, -12.0, -12.0), mbcRatio = 4.0,
-                hpf = 55.0, vb = 75.0 to 1.0, bl = 130.0 to -5.0, mono = 120.0,
-                contour = 0.3, bass = 60.0, loud = 9.0, leveler = -11.0
+                filters = listOf(ls(110.0, 6.0), pk(80.0, 4.0, 1.2), pk(250.0, -2.0), pk(3200.0, 1.0)),
+                pre = 7.0, thr = -11.0, ratio = 2.2, att = 41.0, rel = 164.0, mk = 4.0, limThr = -0.5, limRel = 100.0,
+                hpf = 55.0, vb = 75.0 to 0.8, mono = 120.0,
+                contour = 0.2, bass = 55.0, loud = 6.0
             )
         ),
         Entry(

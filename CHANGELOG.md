@@ -3,7 +3,7 @@
 - Novos presets: **Grave Estourado** (carro, fone e caixa), **Tudo Forte e Equilibrado**, **Qualidade Hi-Fi**, Funk e Eletrônica, Voz e Sertanejo, Palco do Motorista, Vocal Cristalino, Espacial 3D, Festa, Voz Clara, Ambiente Espacial e Volume Baixo.
 - Os presets de grave forte usam mais recursos do motor ao mesmo tempo: EQ paramétrico, corte de graves, grave virtual, sub-harmônico (fone), limitador só nos graves, multibanda, contorno, Bass Boost e Loudness do sistema.
 - Os 3 **Grave Estourado** (carro, fone e caixa) ficaram com volume bem mais alto (mais ganho, Loudness do sistema em 8 a 9 e limitador em −0,3 dB). O do fone foi renomeado de "Grave Balançando" para "Grave Estourado".
-- Ajuste nos 3 **Grave Estourado**: o limitador só dos graves agora segura o grave mais baixo (−5 dB) e o compressor multibanda adensa só a faixa do grave, para o grave ficar cheio e constante sem derrubar o volume do resto; nivelador automático ligado (alvo −11 dB). Os outros presets não foram mexidos.
+- Ajuste nos 3 **Grave Estourado** (copiando as configurações do app Music Volume EQ): pré-amplificador +7 dB, compressor lento (ataque 41 ms, liberação 164 ms, razão 2,2, limiar −11 dB, ganho 4 dB) e Loudness no meio; sem limitador de grave rápido, sem multibanda e sem nivelador, para a batida do grave passar seca e inteira. Os outros presets não foram mexidos.
 - Os 6 presets de carro que já existiam não foram mexidos (`CarPresets.kt`).
 - Arquivos: `audio/PresetLibrary.kt` (novo), `audio/AudioFx.kt`, `ui/Screens.kt`, `PresetLibraryTest.kt` (novo). NÃO compilado nem testado no aparelho: conferir no Actions.
 
