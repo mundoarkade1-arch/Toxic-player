@@ -16,6 +16,13 @@ android {
         versionName = System.getenv("APP_VERSION") ?: "1.0.0"
         buildConfigField("String", "GH_OWNER", "\"mundoarkade1-arch\"")
         buildConfigField("String", "GH_REPO", "\"Toxic-player\"")
+        // IA (Gemini grátis). A chave vem do secret GEMINI_API_KEY do GitHub na hora de gerar o APK; nunca fica no código.
+        // Só letras, números, "_" e "-" passam (protege o build de aspas ou quebras de linha coladas sem querer).
+        val aiKey = (System.getenv("GEMINI_API_KEY") ?: "").filter { it.isLetterOrDigit() || it == '_' || it == '-' }
+        val aiModel = (System.getenv("GEMINI_MODEL") ?: "").filter { it.isLetterOrDigit() || it == '.' || it == '-' }
+            .ifBlank { "gemini-3.5-flash-lite" }
+        buildConfigField("String", "GEMINI_API_KEY", "\"$aiKey\"")
+        buildConfigField("String", "GEMINI_MODEL", "\"$aiModel\"")
     }
 
     // Assinatura: lê as senhas de variáveis de ambiente (secrets do GitHub). Nada fixo no código.

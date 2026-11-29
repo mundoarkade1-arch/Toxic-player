@@ -39,7 +39,13 @@ import com.meuapp.player.cloud.DriveApi
 import com.meuapp.player.cloud.SmartInfo
 import com.meuapp.player.cloud.SmartMatcher
 import com.meuapp.player.cloud.SmartPlaylistManager
+import com.meuapp.player.ai.AiPlaylistLogic
+import com.meuapp.player.ai.AiResult
+import com.meuapp.player.ai.AiSettings
+import com.meuapp.player.ai.AiUiState
+import com.meuapp.player.ai.GeminiClient
 import com.meuapp.player.taste.Candidate
+import com.meuapp.player.taste.MusicRecommendationEngine
 import com.meuapp.player.taste.ContextualPlaylistGenerator
 import com.meuapp.player.taste.DailyDiscoveryGate
 import com.meuapp.player.taste.ListeningHistoryStore
@@ -587,6 +593,101 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         }
         val msg = (if (existing.isEmpty()) "Playlist criada" else "Playlist atualizada") + ": ${newIds.size} músicas novas. " + gen.note
         return msg
+    }
+
+    // ---------- Assistente de IA (Etapa 2): a IA SÓ SUGERE. A playlist só nasce quando o usuário toca em "Criar". ----------
+    val aiSettings = AiSettings(app)
+    var aiState by mutableStateOf<AiUiState>(AiUiState.Idle); private set
+    /** 0 = sem chave, 1 = chave que veio no app, 2 = chave colada neste aparelho. */
+    var aiKeySource by mutableIntStateOf(aiSettings.source()); private set
+    var aiTestMessage by mutableStateOf(""); private set
+
+    fun aiSaveKey(k: String) { aiSettings.ownKey = k; aiKeySource = aiSettings.source(); aiTestMessage = "" }
+    fun aiClearKey() { aiSettings.ownKey = ""; aiKeySource = aiSettings.source(); aiTestMessage = "" }
+    fun aiReset() { if (aiState !is AiUiState.Working) aiState = AiUiState.Idle }
+
+    /** Pergunta pequena só para ver se a chave e a internet funcionam. */
+    fun aiTest() {
+        if (!aiSettings.hasKey) { aiTestMessage = "Ainda não há chave da IA."; return }
+        aiTestMessage = "Testando..."
+        viewModelScope.launch {
+            val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), "Responda somente com o JSON {\"ok\":true}")
+            aiTestMessage = when (r) {
+                is AiResult.Ok -> "A IA respondeu. Está funcionando."
+                is AiResult.Fail -> r.message
+            }
+        }
+    }
+
+    private class AiLibrary(val cands: List<Candidate>, val idByKey: Map<String, Long>, val genreByKey: Map<String, String>)
+
+    private fun aiLibrary(): AiLibrary {
+        val cands = ArrayList<Candidate>()
+        val idByKey = HashMap<String, Long>()
+        val genreByKey = HashMap<String, String>()
+        for (c in cloud.tracks) {
+            val k = "c:${c.id}"
+            cands.add(Candidate(k, c.title, c.artist, c.genre, c.addedMs)); idByKey[k] = c.numericId; genreByKey[k] = c.genre
+        }
+        for (t in tracks) {
+            if (t.cloudId != null) continue
+            val k = "l:${t.id}"
+            cands.add(Candidate(k, t.title, t.artist, "", 0L)); idByKey[k] = t.id
+        }
+        return AiLibrary(cands, idByKey, genreByKey)
+    }
+
+    /** Pede à IA uma playlist para [request]. Só preenche [aiState]; não cria nada. */
+    fun aiSuggest(request: String) {
+        if (aiState is AiUiState.Working) return
+        val text = request.trim()
+        if (text.isEmpty()) { aiState = AiUiState.Error("Escreva o que você quer ouvir."); return }
+        if (!aiSettings.hasKey) { aiState = AiUiState.Error("A IA ainda não tem chave. Coloque em Ajustes > Assistente de IA."); return }
+        val lib = aiLibrary()
+        if (lib.cands.isEmpty()) { aiState = AiUiState.Error("Ainda não tenho músicas na biblioteca. Sincronize o Drive primeiro."); return }
+        val now = System.currentTimeMillis()
+        val profile = history.profile({ lib.genreByKey[it] ?: "" }, now)
+        val entries = history.entriesByKey()
+        aiState = AiUiState.Working
+        viewModelScope.launch {
+            try {
+                val shortlist = withContext(Dispatchers.Default) {
+                    val ranked = MusicRecommendationEngine().recommend(lib.cands, profile, entries, now, AiPlaylistLogic.SHORTLIST).map { it.key }
+                    AiPlaylistLogic.shortlist(lib.cands, text, ranked)
+                }
+                val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), AiPlaylistLogic.buildPrompt(text, shortlist))
+                aiState = when (r) {
+                    is AiResult.Fail -> AiUiState.Error(r.message)
+                    is AiResult.Ok -> {
+                        val s = AiPlaylistLogic.parseReply(r.text, shortlist.size)
+                        val pairs = (s?.numbers ?: emptyList()).mapNotNull { n ->
+                            val c = shortlist[n - 1]
+                            lib.idByKey[c.key]?.let { id -> c to id }
+                        }
+                        if (s == null) AiUiState.Error("A IA respondeu de um jeito que não entendi. Tente de novo.")
+                        else if (pairs.isEmpty()) AiUiState.Error("A IA não achou músicas da sua biblioteca para esse pedido. Tente descrever de outro jeito.")
+                        else AiUiState.Ready(text, s.name.ifBlank { text.take(40) }, s.reason,
+                            pairs.map { (c, _) -> "${c.artist} - ${c.title}" }, pairs.map { (_, id) -> id })
+                    }
+                }
+            } catch (e: Exception) {
+                aiState = AiUiState.Error("Algo deu errado ao falar com a IA. Tente de novo.")
+            }
+        }
+    }
+
+    /** O usuário aprovou a sugestão: AGORA cria (ou completa) a playlist. Só acrescenta, nunca remove. */
+    fun aiApprove(name: String): String {
+        val st = aiState as? AiUiState.Ready ?: return "Não há sugestão para criar."
+        val finalName = name.trim().ifBlank { st.name }
+        if (finalName == FAVORITES) return "Escolha outro nome para a playlist."
+        val existing = playlists[finalName] ?: emptyList()
+        val add = st.ids.distinct().filter { it !in existing }
+        aiState = AiUiState.Idle
+        if (add.isEmpty()) return "Essa playlist já tem todas essas músicas."
+        playlists[finalName] = existing + add
+        savePlaylists()
+        return (if (existing.isEmpty()) "Playlist \"$finalName\" criada" else "Playlist \"$finalName\" atualizada") + ": ${add.size} músicas."
     }
 
     /**

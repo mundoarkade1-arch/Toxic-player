@@ -135,6 +135,7 @@ internal fun PlaylistsSection(vm: PlayerViewModel, goPlayer: () -> Unit, query: 
     var intentDialog by remember { mutableStateOf(false) }
     var intentText by remember { mutableStateOf("") }
     var intentResult by remember { mutableStateOf<String?>(null) }
+    var aiDialog by remember { mutableStateOf(false) }
     var kindFilter by remember { mutableIntStateOf(-1) }
     BackHandler(enabled = open != null) { onOpen(null) }
 
@@ -163,6 +164,7 @@ internal fun PlaylistsSection(vm: PlayerViewModel, goPlayer: () -> Unit, query: 
                 GlassMenu(expanded = plusMenu, onDismissRequest = { plusMenu = false }) {
                     DropdownMenuItem(text = { Text("Playlist vazia") }, onClick = { plusMenu = false; newDialog = true })
                     DropdownMenuItem(text = { Text("Por intenção (inteligente)") }, onClick = { plusMenu = false; intentDialog = true })
+                    DropdownMenuItem(text = { Text("Playlist com IA") }, onClick = { plusMenu = false; aiDialog = true })
                 }
             }
         }
@@ -217,6 +219,7 @@ internal fun PlaylistsSection(vm: PlayerViewModel, goPlayer: () -> Unit, query: 
             dismissButton = { TextButton(onClick = { intentDialog = false }) { Text("Cancelar") } }
         )
     }
+    if (aiDialog) AiPlaylistDialog(vm) { aiDialog = false }
     val resultMsg = intentResult
     if (resultMsg != null) {
         GlassDialog(

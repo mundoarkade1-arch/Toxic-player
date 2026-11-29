@@ -7,3 +7,4 @@
 - Escopo do Drive fica só em `CloudConfig.DRIVE_SCOPE`. Qualquer escopo maior exige justificativa em `docs/TOXIC_CLOUD.md`.
 - Sem backend, Firebase ou serviço pago. Sem sincronização em segundo plano periódica.
 - Não declare algo como testado sem ter executado (`gradle testDebugUnitTest assembleDebug`). Atualize `PROJECT_STATE.md` e `CHANGELOG.md` a cada mudança.
+- IA (Gemini grátis, pasta `ai/`): a chave só entra pelo secret `GEMINI_API_KEY` do Actions (`BuildConfig.GEMINI_API_KEY`) ou digitada em Ajustes; nunca no repositório, log ou mensagem. A IA só SUGERE (números de uma lista); nada é criado, apagado ou mudado sem o usuário tocar em "Criar".

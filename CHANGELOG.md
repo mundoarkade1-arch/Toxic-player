@@ -1,6 +1,12 @@
 # Changelog
 
 ## Não lançado
+### Adicionado (Etapa 2: assistente de IA grátis que SÓ SUGERE playlists)
+- **Biblioteca > Playlists > Nova playlist > "Playlist com IA"**: você escreve o que quer ouvir (ex.: "músicas tristes dos anos 2000", "aquela do Charlie Brown que fala de skate"); a IA (Gemini, plano grátis) escolhe entre as músicas que você JÁ TEM e mostra a sugestão; a playlist só nasce quando você toca em **Criar** (pode trocar o nome antes). Só acrescenta; nunca apaga nem muda nada sozinha.
+- **Chave**: vem do secret `GEMINI_API_KEY` do GitHub (o Actions coloca no app na hora de gerar o APK; `BuildConfig.GEMINI_API_KEY`), então você e sua namorada só instalam e usam. Opcional: **Ajustes > Assistente de IA** permite colar outra chave neste aparelho e tem botão "Testar a IA". Modelo: variável `GEMINI_MODEL` do GitHub (padrão `gemini-3.5-flash-lite`; se der 404 tenta `gemini-3.1-flash-lite`).
+- Biblioteca grande: manda no máximo 600 músicas (as que citam palavras do pedido + as que mais combinam com o seu gosto). A IA só devolve NÚMEROS da lista; qualquer outra coisa é ignorada.
+- Arquivos: novos `ai/AiPlaylistLogic.kt`, `ai/GeminiClient.kt`, `ai/AiSettings.kt`, `ui/AiAssistant.kt`; `PlayerViewModel.kt`, `ui/PlaylistsScreen.kt`, `ui/SettingsScreen.kt`, `app/build.gradle.kts`, `.github/workflows/build.yml`, `AGENTS.md`. Testes novos: `ai/AiPlaylistLogicTest` (9). NÃO compilado aqui e NÃO testado no aparelho.
+- Aviso: o APK é público (o app se atualiza pelas Releases do GitHub), então quem baixar consegue extrair a chave. Por isso usar só chave do plano grátis, sem cartão ligado; se vazar, apague e crie outra.
 ### Adicionado (Etapa 1 dos mixes automáticos: Mix do dia, Descubra e mix do período — sem IA, sem internet)
 - **Mix do dia** agora usa o seu histórico de escuta e perfil de gosto (antes era sorteio). **Descubra** (novo): só artistas que você ainda não ouviu, em estilos que você gosta, sem repetir músicas do Mix do dia. **Sua manhã / tarde / noite / madrugada** (novo): o que você mais ouve nesse período do dia. Aparecem em "Feito para você" no Início. Sem histórico suficiente, o Mix do dia continua sendo o sorteio de antes e os outros não aparecem.
 - Histórico passou a guardar em qual período do dia cada música foi ouvida (`HistoryEntry.dayParts`, campo `dp` no JSON; histórico antigo continua carregando, com zeros). O mix do período só aparece depois de alguns dias de uso.

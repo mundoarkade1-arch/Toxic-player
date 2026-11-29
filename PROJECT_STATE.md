@@ -1,5 +1,13 @@
 # Estado do projeto
 
+## Assistente de IA — Etapa 2 (2026-11-28) — NÃO compilado, NÃO testado no aparelho
+- Pasta `ai/`: `AiPlaylistLogic` (pura: lista curta, pedido, leitura tolerante da resposta, mensagens de erro), `GeminiClient` (HTTPS, chave no cabeçalho `x-goog-api-key`, tenta o próximo modelo no 404), `AiSettings` (chave colada em `toxic_ai` ou `BuildConfig.GEMINI_API_KEY`) e `AiUiState`.
+- `PlayerViewModel`: `aiSuggest` (só preenche `aiState`), `aiApprove` (cria a playlist), `aiTest`, `aiSaveKey/aiClearKey`.
+- Telas: `ui/AiAssistant.kt` (`AiPlaylistDialog`, `AiSettingsPage`); entrada em Playlists > Nova playlist e em Ajustes > Assistente de IA (página 6).
+- Build: `GEMINI_API_KEY` (secret) e `GEMINI_MODEL` (variável, opcional) em `.github/workflows/build.yml` > "Compilar APK assinado"; sem o secret o app compila igual, sem chave.
+- Para validar: Actions verde; Ajustes > Assistente de IA mostra "chave que veio dentro do app" e "Testar a IA" responde; pedir uma playlist, ver a sugestão, Criar, e ela aparecer em Playlists; sem internet mostra erro simples.
+- Etapa 3 (depois): relatório de buscas sem resultado.
+
 ## Mixes automáticos sem IA — Etapa 1 (2026-11-28) — NÃO compilado, NÃO testado no aparelho
 - `taste/DailyMixes.kt` (lógica pura): `build(candidatos, perfil, histórico, agora, hora)` devolve `DailyMix` (Mix do dia, Descubra, mix do período). Usa `MusicRecommendationEngine` (semente = número do dia). Mínimos: 10 / 8 / 6 músicas, senão o mix não aparece.
 - `ListeningHistory`: `DayPart` (0 madrugada, 1 manhã, 2 tarde, 3 noite) e `HistoryEntry.dayParts`; só escuta completa ou pela metade conta.

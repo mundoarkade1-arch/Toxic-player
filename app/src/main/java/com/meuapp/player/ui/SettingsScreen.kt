@@ -36,6 +36,7 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
             SettingsRow(Icons.Rounded.Cloud, "Conta do Google", if (vm.cloud.connected) "Conectado: ${vm.cloud.accountEmail.ifBlank { "conta Google" }}" else "Entrar com o Google", false) { page = 1 }
             SettingsRow(Icons.Rounded.Tune, "Áudio e equalizador", "Equalizador, dinâmica, efeitos e presets", false) { page = 2 }
             SettingsRow(Icons.Rounded.SystemUpdate, "Atualização do app", "Versão instalada e novas versões", vm.update != null) { page = 3 }
+            SettingsRow(Icons.Rounded.AutoAwesome, "Assistente de IA", if (vm.aiKeySource != 0) "Pronto: sugere playlists e você aprova" else "Falta a chave da IA", false) { page = 6 }
             SettingsRow(Icons.Rounded.Lock, "Privacidade", "Apagar o que o app aprendeu sobre o que você ouve", false) { askClear = true }
             Spacer(Modifier.height(6.dp))
             Title("AVANÇADO")
@@ -45,12 +46,13 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(start = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { page = 0 }) { Icon(Icons.Rounded.ArrowBack, "Voltar para Ajustes", tint = Neon.Green) }
-                Text(when (page) { 1 -> "Conta do Google"; 2 -> "Áudio e equalizador"; 4 -> "Avançado"; else -> "Atualização do app" }, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(when (page) { 1 -> "Conta do Google"; 2 -> "Áudio e equalizador"; 4 -> "Avançado"; 6 -> "Assistente de IA"; else -> "Atualização do app" }, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (page) {
                     1 -> Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) { CloudSettings(vm) }
                     2 -> MesaScreen(vm)
+                    6 -> AiSettingsPage(vm)
                     4 -> Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) { CloudSettings(vm, advanced = true) }
                     else -> UpdateScreen(vm)
                 }
