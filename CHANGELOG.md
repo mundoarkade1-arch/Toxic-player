@@ -1,9 +1,9 @@
 # Changelog
 
 ## Não lançado
-### Adicionado (atalhos do Drive)
-- O app agora lê **atalhos** do Drive: a música com um atalho em outra pasta aparece nas duas (playlist da pasta, tela de pastas e busca), conta para o mínimo de 20 e continua sendo UMA só na biblioteca. Toca o arquivo original. Os atalhos são lidos por inteiro a cada sincronização; se falhar, vale o que já estava. O app continua só LENDO o Drive. (`cloud/Shortcuts.kt`, `DriveApi.listShortcuts`, `CloudTrack.shortcutParents`)
-- Teste novo: `ShortcutsTest` (5).
+### Corrigido (ajustes visuais, 2026-11-29)
+- **Teclado da busca**: ao tocar numa playlist, pasta, música, artista, gênero ou atalho no Início, o teclado fecha; a tecla de lupa do teclado também o fecha; e qualquer `SearchField` fecha o teclado ao sair da tela (`ui/Screens.kt`, `ui/CloudHome.kt`).
+- **Número de músicas cortado nos cartões**: o texto com o número de músicas agora pode ocupar até 2 linhas (cartões de playlist do Início e da lista de Playlists, artistas, resultados de playlist e pasta na busca) e o subtítulo dos mixes até 3 linhas; os subtítulos dos mixes da IA ficaram mais curtos (`ui/CloudHome.kt`, `ui/PlaylistsScreen.kt`, `ui/PlaylistSearchResults.kt`, `ai/AiDailyMixes.kt`). NÃO compilado aqui e NÃO testado no aparelho; se ainda cortar, pedir um print de qual cartão.
 ### Adicionado (Etapa D: relatório de buscas sem resultado)
 - Quando a busca do Início não acha nada (nem playlist, nem pasta, nem música), o app anota o texto em segundo plano, depois de 1,5 s sem mudar, só com internet e biblioteca carregada, e ignora busca com menos de 2 letras. O mesmo texto (sem acento/maiúscula/espaço a mais) soma na mesma linha (quantas vezes e quando foi a última). Guarda no máximo 200 textos de até 60 letras. Fica só neste aparelho (`toxic_search_misses`). (`cloud/SearchMissLog.kt` pura, `cloud/SearchMissStore.kt`, `PlayerViewModel.recordSearchMiss`, gancho em `ui/CloudHome.kt`)
 - Tela nova em Ajustes > App e dados > **Buscas sem resultado** (página 8): lista das mais buscadas primeiro, botão "Copiar a lista" (para levar ao site/IA de organização do Drive que o usuário vai fazer à parte) e "Apagar a lista" (pede confirmação). (`ui/SearchMissesPage.kt`, `ui/SettingsScreen.kt`)

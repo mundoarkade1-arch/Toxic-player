@@ -142,14 +142,14 @@ object AiDailyMixes {
             val keys = pick(nums, songs, MAX_PER_ARTIST_MIX, used) { true }
             if (keys.size >= MIN_MIX) {
                 used += keys
-                val sub = if (hasHistory) "Feito pela IA com o que você mais ouve" else "Feito pela IA com variedade da sua biblioteca"
+                val sub = if (hasHistory) "Feito pela IA com o que você ouve" else "Feito pela IA, com variedade"
                 out += DailyMix(DailyMixes.ID_MIX, "Mix do dia", sub, keys, MIX_HUE)
             }
         }
         if (allowDiscover) parsed[DailyMixes.ID_DISCOVER]?.let { nums ->
             val keys = pick(nums, songs, MAX_PER_ARTIST_DISCOVER, used) { !isKnownArtist(it.artist) }
             if (keys.size >= MIN_DISCOVER) {
-                out += DailyMix(DailyMixes.ID_DISCOVER, "Descobertas do dia", "Artistas novos no estilo que você gosta, escolhidos pela IA", keys, DISCOVER_HUE)
+                out += DailyMix(DailyMixes.ID_DISCOVER, "Descobertas do dia", "Artistas novos, escolhidos pela IA", keys, DISCOVER_HUE)
             }
         }
         return out
@@ -246,7 +246,7 @@ object AiDailyMixes {
                 if (keys.size >= MIN_GENRE_MIX) {
                     out += DailyMix(
                         GENRE_ID_PREFIX + CloudLibrary.normalize(genre).trim(), "$genre para hoje",
-                        "Escolhida pela IA com as suas músicas de $genre", keys, CloudHomeLogic.hueOf(genre)
+                        "Feita pela IA com suas músicas", keys, CloudHomeLogic.hueOf(genre)
                     )
                 }
             }

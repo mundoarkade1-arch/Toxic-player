@@ -185,7 +185,7 @@ internal fun PlaylistsSection(vm: PlayerViewModel, goPlayer: () -> Unit, query: 
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).clickable { onOpen(name) }) {
                         PlaylistCover(vm, name, Modifier.fillMaxWidth().aspectRatio(1f), 52.dp)
                         Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                        Text(plural(g.count) + kindSuffix(kindOf[name] ?: CloudHomeLogic.KIND_MINE), fontSize = 11.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(plural(g.count) + kindSuffix(kindOf[name] ?: CloudHomeLogic.KIND_MINE), fontSize = 11.sp, color = Neon.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 4.dp))
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))

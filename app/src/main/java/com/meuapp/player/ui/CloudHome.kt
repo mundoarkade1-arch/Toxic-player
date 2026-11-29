@@ -34,6 +34,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,12 +78,19 @@ private fun gradient(hue: Float) = Brush.linearGradient(listOf(Color.hsv(hue, 0.
  * [onBrowse] abre a lista de músicas: view 0 todas, 1 artistas, 2 álbuns, 3 gêneros, 4 recentes, 5 pastas; key opcional ("A:nome", "G:nome").
  * Tocar uma música abre o Player ([goPlayer]).
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun CloudHome(
     vm: PlayerViewModel, cloud: CloudManager, goPlayer: () -> Unit, onDevice: () -> Unit,
     query: String, onQuery: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit, onSeePlaylists: () -> Unit, onBrowse: (Int, String?) -> Unit
 ) {
+    // Ao tocar em algo (playlist, pasta, música, atalho), o teclado da busca fecha.
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val closeKeyboard: () -> Unit = { focus.clearFocus(); keyboard?.hide() }
+    val openPlaylist: (String) -> Unit = { n -> closeKeyboard(); onOpenPlaylist(n) }
+    val browse: (Int, String?) -> Unit = { m, k -> closeKeyboard(); onBrowse(m, k) }
     // Sem internet, o Início mostra só o que está salvo no aparelho.
     val all = remember(cloud.tracks, cloud.online, cloud.offlineIds) {
         if (cloud.online) cloud.tracks else cloud.tracks.filter { it.id in cloud.offlineIds }
@@ -167,7 +176,7 @@ fun CloudHome(
 
     fun play(list: List<CloudTrack>, index: Int = 0) {
         val pl = list.mapNotNull { cloud.trackByNumericId(it.numericId) }
-        if (pl.isNotEmpty()) { vm.playList(pl, index.coerceIn(0, pl.size - 1)); goPlayer() }
+        if (pl.isNotEmpty()) { vm.playList(pl, index.coerceIn(0, pl.size - 1)); closeKeyboard(); goPlayer() }
     }
 
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
@@ -206,18 +215,18 @@ fun CloudHome(
         if (searching) {
             if (matchLists.isNotEmpty()) {
                 item { Section("Playlists · ${matchLists.size}") }
-                items(matchLists, key = { "pl:" + it.path }) { g -> PlaylistSearchRow(vm, g, onOpenPlaylist) }
+                items(matchLists, key = { "pl:" + it.path }) { g -> PlaylistSearchRow(vm, g, openPlaylist) }
             }
             if (folderHits.isNotEmpty()) {
                 item { Section("Pastas · ${folderHits.size}") }
-                items(folderHits, key = { "fd:" + it.key }) { h -> FolderSearchRow(vm, h) { k -> onBrowse(5, k) } }
+                items(folderHits, key = { "fd:" + it.key }) { h -> FolderSearchRow(vm, h) { k -> browse(5, k) } }
             }
             if (found.isEmpty() && matchLists.isEmpty() && folderHits.isEmpty()) {
                 if (searchReady) item { EmptyState(Icons.Rounded.Search, "Nada encontrado para \"${query.trim()}\".") }
             } else if (found.isNotEmpty()) {
                 item { Section("Músicas · ${plural(found.size)}") }
                 items(found.size, key = { found[it].id }) { i ->
-                    CloudTrackRow(vm, cloud, found[i]) { vm.playList(foundPlayer, i); goPlayer() }
+                    CloudTrackRow(vm, cloud, found[i]) { vm.playList(foundPlayer, i); closeKeyboard(); goPlayer() }
                 }
             }
             return@LazyColumn
@@ -245,12 +254,12 @@ fun CloudHome(
         }
         if (myLists.isNotEmpty()) {
             item { SectionRow("Suas playlists", "Ver todas", onSeePlaylists) }
-            item { PlaylistRow(vm, myLists, onOpenPlaylist) }
+            item { PlaylistRow(vm, myLists, openPlaylist) }
         }
         item { Section("Suas músicas") }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(BROWSE_CHIPS) { (label, mode) -> Chip(label) { onBrowse(mode, null) } }
+                items(BROWSE_CHIPS) { (label, mode) -> Chip(label) { browse(mode, null) } }
             }
         }
         if (mixes.isNotEmpty()) {
@@ -274,7 +283,7 @@ fun CloudHome(
                         val artistTracks = remember(all, a.name, cloud.playerTracks) {
                             CloudHomeLogic.byArtist(all, a.name).mapNotNull { cloud.trackByNumericId(it.numericId) }
                         }
-                        ArtistCard(a.name, a.count, artistTracks) { onBrowse(1, "A:${a.name}") }
+                        ArtistCard(a.name, a.count, artistTracks) { browse(1, "A:${a.name}") }
                     }
                 }
             }
@@ -287,7 +296,7 @@ fun CloudHome(
                         Box(
                             Modifier.weight(1f).height(88.dp).clip(RoundedCornerShape(20.dp)).background(gradient(CloudHomeLogic.hueOf(g.name)))
                                 .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
-                                .clickable { onBrowse(3, "G:${g.name}") }.padding(14.dp)
+                                .clickable { browse(3, "G:${g.name}") }.padding(14.dp)
                         ) {
                             Text(GenreArt.emojiFor(g.name), fontSize = 38.sp, modifier = Modifier.align(Alignment.CenterEnd))
                             Text(g.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
@@ -349,7 +358,7 @@ private fun PlaylistRow(vm: PlayerViewModel, lists: List<Folder>, onOpen: (Strin
                     g.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
                 )
-                Text(plural(g.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 1, modifier = Modifier.padding(start = 2.dp, top = 2.dp, bottom = 2.dp))
+                Text(plural(g.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 2, modifier = Modifier.padding(start = 2.dp, top = 2.dp, bottom = 4.dp))
             }
         }
     }
@@ -370,7 +379,7 @@ private fun MixCard(m: Mix, onClick: () -> Unit) {
             ) { Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
             Text(m.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.align(Alignment.BottomStart), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Text(m.subtitle, fontSize = 11.sp, color = Neon.Dim, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(m.subtitle, fontSize = 11.sp, color = Neon.Dim, minLines = 2, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
     }
 }
 
@@ -407,6 +416,6 @@ private fun ArtistCard(name: String, count: Int, tracks: List<Track>, onClick: (
                 .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
         ) { Text(name.take(1).uppercase(), fontSize = 36.sp, fontWeight = FontWeight.Bold) }
         Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        Text(plural(count), fontSize = 11.sp, color = Neon.Dim)
+        Text(plural(count), fontSize = 11.sp, color = Neon.Dim, maxLines = 2)
     }
 }

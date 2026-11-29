@@ -100,7 +100,7 @@ internal fun FolderSearchRow(vm: PlayerViewModel, h: FolderHit, onOpen: (String)
         TracksCover(tracks, h.name, false, Modifier.size(64.dp), 24.dp, RoundedCornerShape(12.dp))
         Column(Modifier.weight(1f)) {
             Text(h.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("Pasta · " + plural(h.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+            Text("Pasta · " + plural(h.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = Neon.Dim)
     }
@@ -116,7 +116,7 @@ internal fun PlaylistSearchRow(vm: PlayerViewModel, g: Folder, onOpen: (String) 
         PlaylistCover(vm, g.name, Modifier.size(64.dp), 24.dp, RoundedCornerShape(12.dp))
         Column(Modifier.weight(1f)) {
             Text(g.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("Playlist · " + plural(g.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+            Text("Playlist · " + plural(g.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = Neon.Dim)
     }

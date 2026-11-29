@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -37,8 +38,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +54,7 @@ import com.meuapp.player.FAVORITES
 import com.meuapp.player.PlayerViewModel
 import com.meuapp.player.Track
 import com.meuapp.player.audio.AudioFx
-import com.meuapp.player.audio.PresetLibrary
+import com.meuapp.player.audio.CarPresets
 import com.meuapp.player.audio.Crossover
 import com.meuapp.player.audio.XoverType
 import com.meuapp.player.audio.DspCore
@@ -351,10 +355,18 @@ internal fun EmptyState(icon: ImageVector, text: String) {
     }
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun SearchField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    // Quando a busca sai da tela (por exemplo ao abrir uma playlist), o teclado fecha junto.
+    DisposableEffect(Unit) { onDispose { keyboard?.hide() } }
     OutlinedTextField(
         value = value, onValueChange = onChange, singleLine = true, shape = CircleShape,
+        // A tecla de lupa do teclado fecha o teclado e deixa os resultados à mostra.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); keyboard?.hide() }),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White.copy(alpha = 0.10f), unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
             focusedBorderColor = Neon.Green.copy(alpha = 0.75f), unfocusedBorderColor = Color.White.copy(alpha = 0.16f),
@@ -1432,6 +1444,14 @@ private fun CarSection() {
     GhostButton("Zerar só os ajustes de carro (EQ fica como está)", Modifier.fillMaxWidth()) { AudioFx.resetCar() }
 }
 
+private val CAR_PRESET_INFO = mapOf(
+    "Toxic Carro · Grave Forte + Voz" to "O seu: grave forte e vibrante (60 a 100 Hz) com voz e instrumentos bem à frente. Para alto-falante de porta, sem subwoofer.",
+    "Toxic Carro · Vibração Máxima" to "Grave bem mais forte e com mais grave virtual, para sentir o carro vibrar. Use com volume moderado.",
+    "Toxic Carro · Equilibrado" to "Som natural, com um pouco mais de grave e voz clara. Bom para o dia a dia.",
+    "Toxic Carro · Kit 2 Vias" to "Para kit 2 vias (woofer + tweeter): grave firme sem deixar o agudo agressivo.",
+    "Toxic Carro · Com Subwoofer" to "Para quando você instalar o subwoofer: corte baixo, sub-harmônico e grave em mono.",
+    "Toxic Carro · Volume Baixo" to "Contorno de loudness: mantém grave e brilho quando você ouve baixinho."
+)
 
 /** Cartão de um preset pronto: mostra claramente se ele está valendo agora. */
 @Composable
@@ -1493,22 +1513,13 @@ private fun PresetSection() {
             }
         }
     }
-    var cat by remember { mutableStateOf(0) }
-    val cats = PresetLibrary.Cat.values()
-    SegmentedTabs(cats.map { it.label }, cat) { cat = it }
-    val catTitle = when (cats[cat]) {
-        PresetLibrary.Cat.CARRO -> "PRESETS PARA CARRO"
-        PresetLibrary.Cat.FONE -> "PRESETS PARA FONE DE OUVIDO"
-        PresetLibrary.Cat.CAIXA -> "PRESETS PARA CAIXA DE SOM"
-    }
-    Panel(catTitle, "Toque para aplicar; o que está valendo aparece como ATIVO") {
-        PresetLibrary.byCat(cats[cat]).forEach { e ->
-            PresetCard(e.name, e.info, AudioFx.isActive(e.name)) {
-                msg = if (AudioFx.applyCarPreset(e.name)) "\"${e.name}\" aplicado e valendo agora" else "Preset não encontrado"
+    Panel("PRESETS DE CARRO", "Prontos para alto-falante de porta; o que está valendo aparece como ATIVO") {
+        CarPresets.ALL.keys.forEach { n ->
+            PresetCard(n, CAR_PRESET_INFO[n].orEmpty(), AudioFx.isActive(n)) {
+                msg = if (AudioFx.applyCarPreset(n)) "\"$n\" aplicado e valendo agora" else "Preset não encontrado"
             }
         }
         Text("Mexeu em qualquer controle depois? O selo ATIVO some e o painel passa a mostrar Personalizado.", fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.padding(top = 8.dp))
-        Text("Os que usam Bass Boost e Loudness dependem do seu aparelho: se o celular não tiver esses efeitos, o resto do preset continua funcionando.", fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.padding(top = 4.dp))
     }
     Panel("PRESETS PRONTOS", "Aplicam-se ao EQ gráfico (zeram o resto)", startOpen = false) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
