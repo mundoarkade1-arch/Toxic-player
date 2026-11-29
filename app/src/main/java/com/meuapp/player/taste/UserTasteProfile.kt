@@ -40,8 +40,10 @@ class UserTasteProfile private constructor(
         const val HALF_LIFE_DAYS = 60.0
         private const val DAY_MS = 86_400_000.0
 
+        private val MARKS = Regex("\\p{M}+")
+
         fun norm(s: String): String =
-            Normalizer.normalize(s.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            Normalizer.normalize(s.trim().lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
 
         private fun isUnknown(a: String) = a.isBlank() || a.equals("Artista desconhecido", true) || a.equals("<unknown>", true)
 

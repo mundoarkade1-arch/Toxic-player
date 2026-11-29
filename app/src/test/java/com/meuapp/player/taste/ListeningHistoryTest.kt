@@ -77,4 +77,28 @@ class ListeningHistoryTest {
         val ok = ListeningHistory.parse("""{"formato":"toxic-history","v":1,"entradas":[{"k":""},{"k":"x","p":2},5]}""")
         assertEquals(1, ok.size); assertEquals(2, ok.get("x")!!.plays)
     }
+
+    @Test fun dayPartBoundaries() {
+        assertEquals(0, DayPart.of(0)); assertEquals(0, DayPart.of(4)); assertEquals(1, DayPart.of(5)); assertEquals(1, DayPart.of(11))
+        assertEquals(2, DayPart.of(12)); assertEquals(2, DayPart.of(17)); assertEquals(3, DayPart.of(18)); assertEquals(3, DayPart.of(23))
+    }
+
+    @Test fun recordCountsDayPartOnlyForRealListens() {
+        val h = ListeningHistory()
+        h.record("c:1", "A", "X", PlayOutcome.COMPLETE, 200_000, 1, hour = 8)
+        h.record("c:1", "A", "X", PlayOutcome.PARTIAL, 100_000, 2, hour = 9)
+        h.record("c:1", "A", "X", PlayOutcome.SKIP_EARLY, 2_000, 3, hour = 21)
+        h.record("c:1", "A", "X", PlayOutcome.SKIP, 20_000, 4, hour = 21)
+        assertEquals(listOf(0, 2, 0, 0), h.get("c:1")!!.dayParts)
+    }
+
+    @Test fun dayPartsSurviveJsonAndOldJsonStillLoads() {
+        val h = ListeningHistory()
+        h.record("c:1", "A", "X", PlayOutcome.COMPLETE, 1, 1, hour = 20)
+        assertEquals(listOf(0, 0, 0, 1), ListeningHistory.parse(h.toJson()).get("c:1")!!.dayParts)
+        val old = """{"formato":"toxic-history","v":1,"entradas":[{"k":"c:2","t":"T","a":"Y","p":1,"c":1}]}"""
+        assertEquals(DayPart.EMPTY, ListeningHistory.parse(old).get("c:2")!!.dayParts)
+        val broken = """{"formato":"toxic-history","v":1,"entradas":[{"k":"c:3","dp":[1,2]}]}"""
+        assertEquals(DayPart.EMPTY, ListeningHistory.parse(broken).get("c:3")!!.dayParts)
+    }
 }

@@ -1,5 +1,12 @@
 # Estado do projeto
 
+## Mixes automáticos sem IA — Etapa 1 (2026-11-28) — NÃO compilado, NÃO testado no aparelho
+- `taste/DailyMixes.kt` (lógica pura): `build(candidatos, perfil, histórico, agora, hora)` devolve `DailyMix` (Mix do dia, Descubra, mix do período). Usa `MusicRecommendationEngine` (semente = número do dia). Mínimos: 10 / 8 / 6 músicas, senão o mix não aparece.
+- `ListeningHistory`: `DayPart` (0 madrugada, 1 manhã, 2 tarde, 3 noite) e `HistoryEntry.dayParts`; só escuta completa ou pela metade conta.
+- `ui/CloudHome.kt`: `produceState` calcula em segundo plano; enquanto isso (ou sem histórico) vale o Mix do dia sorteado de antes.
+- Plano combinado: Etapa 2 = IA gratuita (Gemini/Groq) só SUGERINDO, usuário aprova; chave digitada nas Ajustes, nunca no código. Etapa 3 = relatório de buscas sem resultado (registrar buscas vazias localmente).
+- Para validar: Actions verde; tocar músicas por alguns dias; Início > "Feito para você" com Mix do dia, Descubra e Sua manhã/tarde/noite.
+
 ## Capas sob demanda, artistas, voltar do player, busca inteligente (2026-11-28) — NÃO compilado, NÃO testado no aparelho
 - `rememberCover` (Screens.kt): estado + `LaunchedEffect`; sem capa lê `CoverLoader.version` para tentar de novo; se segue sem capa chama `CoverLoader.request(cloudId)` (hook preenchido por `CloudManager`, que tem a fila `requestCover` com 2 leitores, mais novo primeiro, uma vez por música por abertura, para em erro de rede/sessão). `CloudStorage.saveCover/deleteCover/clearCovers` avisam `CoverLoader` (chave do cache inclui a "geração" da capa de cada música).
 - `TracksCover` (PlaylistsScreen.kt) = mosaico de 4 capas diferentes para qualquer lista de músicas; `PlaylistCover` e a capa de pasta nos resultados de busca usam. `FirstCover` (ArtistCover.kt) = uma foto (primeira capa achada) para artista/álbum/pasta.

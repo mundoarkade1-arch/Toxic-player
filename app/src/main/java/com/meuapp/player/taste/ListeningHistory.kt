@@ -19,6 +19,21 @@ object PlayClassifier {
     }
 }
 
+/** Período do dia em que a música foi ouvida: 0 madrugada (0-4h), 1 manhã (5-11h), 2 tarde (12-17h), 3 noite (18-23h). */
+object DayPart {
+    const val COUNT = 4
+    val EMPTY: List<Int> = List(COUNT) { 0 }
+
+    fun of(hour: Int): Int = when (hour) { in 5..11 -> 1; in 12..17 -> 2; in 18..23 -> 3; else -> 0 }
+
+    /** Hora (0-23) no fuso do aparelho. */
+    fun hourOf(millis: Long): Int =
+        java.util.Calendar.getInstance().apply { timeInMillis = millis }.get(java.util.Calendar.HOUR_OF_DAY)
+
+    fun title(part: Int): String = when (part) { 1 -> "Sua manhã"; 2 -> "Sua tarde"; 3 -> "Sua noite"; else -> "Sua madrugada" }
+    fun label(part: Int): String = when (part) { 1 -> "de manhã"; 2 -> "à tarde"; 3 -> "à noite"; else -> "de madrugada" }
+}
+
 /** Tudo que o app sabe sobre as escutas de UMA música. [key] é estável: "c:<idDoDrive>" ou "l:<idLocal>". */
 data class HistoryEntry(
     val key: String,
@@ -32,7 +47,9 @@ data class HistoryEntry(
     val repeats: Int = 0,
     val listenedMs: Long = 0L,
     val lastPlayedAt: Long = 0L,
-    val favorite: Boolean = false
+    val favorite: Boolean = false,
+    /** Quantas escutas de verdade (completa ou pela metade) em cada período do dia (veja [DayPart]). */
+    val dayParts: List<Int> = DayPart.EMPTY
 ) {
     /** Peso de gosto desta música. Pulos pesam pouco e o resultado nunca fica abaixo de zero. */
     fun score(): Double {
@@ -56,9 +73,13 @@ class ListeningHistory(initial: Collection<HistoryEntry> = emptyList(), private 
     fun get(key: String): HistoryEntry? = map[key]
 
     fun record(key: String, title: String, artist: String, outcome: PlayOutcome, listenedMs: Long,
-               now: Long, repeated: Boolean = false) {
+               now: Long, repeated: Boolean = false, hour: Int = -1) {
         if (key.isBlank()) return
         val e = map[key] ?: HistoryEntry(key, title, artist)
+        val parts = if (outcome == PlayOutcome.COMPLETE || outcome == PlayOutcome.PARTIAL) {
+            val p = DayPart.of(if (hour in 0..23) hour else DayPart.hourOf(now))
+            e.dayParts.toMutableList().also { it[p] = it[p] + 1 }
+        } else e.dayParts
         val updated = e.copy(
             title = title.ifBlank { e.title },
             artist = artist.ifBlank { e.artist },
@@ -69,7 +90,8 @@ class ListeningHistory(initial: Collection<HistoryEntry> = emptyList(), private 
             earlySkips = e.earlySkips + if (outcome == PlayOutcome.SKIP_EARLY) 1 else 0,
             repeats = e.repeats + if (repeated) 1 else 0,
             listenedMs = e.listenedMs + (if (listenedMs > 0) listenedMs else 0L),
-            lastPlayedAt = now
+            lastPlayedAt = now,
+            dayParts = parts
         )
         map.remove(key); map[key] = updated      // vai para o fim = mais recente
         trim()
@@ -107,12 +129,19 @@ class ListeningHistory(initial: Collection<HistoryEntry> = emptyList(), private 
             .put("k", e.key).put("t", e.title).put("a", e.artist)
             .put("p", e.plays).put("c", e.completes).put("pa", e.partials)
             .put("s", e.skips).put("es", e.earlySkips).put("r", e.repeats)
-            .put("ms", e.listenedMs).put("lp", e.lastPlayedAt).put("f", e.favorite))
+            .put("ms", e.listenedMs).put("lp", e.lastPlayedAt).put("f", e.favorite)
+            .put("dp", JSONArray(e.dayParts)))
         return JSONObject().put("formato", FORMAT).put("v", 1).put("entradas", arr).toString()
     }
 
     companion object {
         const val FORMAT = "toxic-history"
+
+        /** Histórico antigo (sem "dp") ou campo estragado vira zeros. */
+        private fun readParts(a: JSONArray?): List<Int> {
+            if (a == null || a.length() != DayPart.COUNT) return DayPart.EMPTY
+            return List(DayPart.COUNT) { i -> a.optInt(i).coerceAtLeast(0) }
+        }
 
         /** Leitor tolerante: texto inválido ou campo faltando nunca derruba o app (volta histórico vazio). */
         fun parse(text: String?, maxEntries: Int = 1500): ListeningHistory {
@@ -128,7 +157,7 @@ class ListeningHistory(initial: Collection<HistoryEntry> = emptyList(), private 
                     if (k.isBlank()) continue
                     list.add(HistoryEntry(k, o.optString("t"), o.optString("a"),
                         o.optInt("p"), o.optInt("c"), o.optInt("pa"), o.optInt("s"), o.optInt("es"), o.optInt("r"),
-                        o.optLong("ms"), o.optLong("lp"), o.optBoolean("f")))
+                        o.optLong("ms"), o.optLong("lp"), o.optBoolean("f"), readParts(o.optJSONArray("dp"))))
                 }
                 ListeningHistory(list, maxEntries)
             } catch (e: Exception) {

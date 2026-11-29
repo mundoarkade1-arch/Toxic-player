@@ -29,6 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,11 @@ import com.meuapp.player.cloud.CloudManager
 import com.meuapp.player.cloud.CloudTrack
 import com.meuapp.player.cloud.PlaylistSearch
 import com.meuapp.player.cloud.SyncProgress
+import com.meuapp.player.taste.Candidate
+import com.meuapp.player.taste.DailyMix
+import com.meuapp.player.taste.DailyMixes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 private class Mix(val title: String, val subtitle: String, val tracks: List<CloudTrack>, val hue: Float)
@@ -77,9 +83,29 @@ fun CloudHome(
     val artists = remember(all) { CloudHomeLogic.topArtists(all, 12) }
     val genres = remember(all) { CloudHomeLogic.topGenres(all, 10) }
     val rediscover = remember(all) { CloudHomeLogic.shuffled(all, seed + 7, 15) }
-    val mixes = remember(all) {
+    // Mix do dia, Descubra e mix do período (manhã/tarde/noite): vêm do histórico de escuta, sem internet.
+    // O cálculo roda em segundo plano; enquanto não termina (ou se falhar), vale o mix aleatório de antes.
+    val personal by produceState(emptyList<DailyMix>(), all, seed) {
+        val cands = ArrayList<Candidate>(all.size)
+        val genreByKey = HashMap<String, String>()
+        for (c in all) { val k = "c:${c.id}"; cands.add(Candidate(k, c.title, c.artist, c.genre, c.addedMs)); genreByKey[k] = c.genre }
+        val entries = vm.history.entriesByKey()
+        val profile = vm.history.profile({ genreByKey[it] ?: "" })
+        val now = System.currentTimeMillis()
+        val hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        value = withContext(Dispatchers.Default) {
+            try { DailyMixes.build(cands, profile, entries, now, hr) } catch (e: Exception) { emptyList() }
+        }
+    }
+    val mixes = remember(all, personal) {
         val out = ArrayList<Mix>()
-        if (all.isNotEmpty()) out += Mix("Mix do dia", "Músicas variadas da sua biblioteca", CloudHomeLogic.shuffled(all, seed, 40), 150f)
+        val byKey = all.associateBy { "c:${it.id}" }
+        for (m in personal) {
+            val list = m.keys.mapNotNull { byKey[it] }
+            if (list.isNotEmpty()) out += Mix(m.title, m.subtitle, list, m.hue)
+        }
+        if (out.none { it.title == "Mix do dia" } && all.isNotEmpty())
+            out.add(0, Mix("Mix do dia", "Músicas variadas da sua biblioteca", CloudHomeLogic.shuffled(all, seed, 40), 150f))
         genres.take(3).forEachIndexed { i, g ->
             out += Mix("Mix ${g.name}", "${g.count} músicas", CloudHomeLogic.shuffled(CloudHomeLogic.byGenre(all, g.name), seed + i + 1, 40), CloudHomeLogic.hueOf(g.name))
         }
