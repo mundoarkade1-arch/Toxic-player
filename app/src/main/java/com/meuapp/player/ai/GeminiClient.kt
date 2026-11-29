@@ -18,17 +18,17 @@ sealed class AiResult {
 object GeminiClient {
     private const val BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 
-    suspend fun generate(key: String, models: List<String>, prompt: String): AiResult = withContext(Dispatchers.IO) {
+    suspend fun generate(key: String, models: List<String>, prompt: String, temperature: Double = 0.7): AiResult = withContext(Dispatchers.IO) {
         var last: AiResult = AiResult.Fail("Nenhum modelo de IA configurado.")
         for (m in models.filter { it.isNotBlank() }.distinct()) {
-            val r = call(key, m, prompt)
+            val r = call(key, m, prompt, temperature)
             if (r is AiResult.Fail && r.notFound) { last = r; continue }
             return@withContext r
         }
         last
     }
 
-    private fun call(key: String, model: String, prompt: String): AiResult {
+    private fun call(key: String, model: String, prompt: String, temperature: Double): AiResult {
         var conn: HttpURLConnection? = null
         return try {
             val c = URL(BASE + model + ":generateContent").openConnection() as HttpURLConnection
@@ -39,7 +39,7 @@ object GeminiClient {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             c.setRequestProperty("x-goog-api-key", key)
-            c.outputStream.use { it.write(AiPlaylistLogic.requestBody(prompt).toByteArray(Charsets.UTF_8)) }
+            c.outputStream.use { it.write(AiPlaylistLogic.requestBody(prompt, temperature).toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             if (code !in 200..299) {
                 AiResult.Fail(AiPlaylistLogic.messageFor(code), notFound = code == 404)

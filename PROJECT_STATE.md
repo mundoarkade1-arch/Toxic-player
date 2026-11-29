@@ -1,5 +1,11 @@
 # Estado do projeto
 
+## Gênero por artista com IA — Etapa B parte 1 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `ai/ArtistGenreLogic.kt` (pura): lista fechada `GENRES`, `normalizeGenre`, `pending(tracks, known)`, `effectiveGenre(track, cache)`, `buildPrompt`, `parseReply` (número -> gênero), cache em JSON. `ai/ArtistGenreStore.kt`: cache em `toxic_artist_genres` (chave = `SmartMatcher.key(artista principal)`).
+- `PlayerViewModel.organizeGenres()`: lotes de 80, pausa de 4 s entre pedidos, para no 1º erro; `genreWorking`, `genreMessage`, `genreArtistCount`. Botão em `AiSettingsPage`.
+- Ainda NÃO ligado às telas. Parte 2: usar `effectiveGenre` em `CloudHome` (topGenres/byGenre/Candidate.genre), `PlayerViewModel` (aiLibrary, mixes) e criar playlists fixas por gênero (origem nova, ex. "Gênero", mínimo 20; acrescentar o caso em `CloudHomeLogic.playlistKind` e um filtro em Playlists).
+- Para validar: Actions verde; Ajustes > App e dados > Assistente de IA > "Organizar gêneros" mostra progresso e termina com "Pronto: N artistas organizados"; tocar de novo diz que todos já têm gênero.
+
 ## Playlists por artista — Etapa A (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `cloud/ArtistPlaylists.kt` (pura): `build(biblioteca, nomesReservados)` -> `SmartFile` com origem "Cantor", `MIN_TRACKS = 10`. `artistsOf(artista, título)` separa feat/ft/featuring, vírgula, ";", " x ", " vs " e "(feat. X)" do título: a música entra na playlist de cada artista; duplas ("&", "e") não são separadas.
 - `SmartPlaylistManager.withFolders(lib, paths, userKeys)` junta pastas + artistas (pasta tem prioridade; nome igual ao de playlist do usuário é pulado). `artistKeys` (guardado em `made_artists`) = playlists de artista criadas pelo app; entra em `origins()` e `forget()` e é poupado por `cleanupOldSmart`. `origins()` refaz o mapa quando `keysVersion` muda.

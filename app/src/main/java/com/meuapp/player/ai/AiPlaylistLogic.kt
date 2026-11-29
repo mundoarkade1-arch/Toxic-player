@@ -86,10 +86,10 @@ object AiPlaylistLogic {
     }
 
     /** Corpo do pedido para o Gemini (pede JSON direto). */
-    fun requestBody(prompt: String): String =
+    fun requestBody(prompt: String, temperature: Double = 0.7): String =
         JSONObject()
             .put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
-            .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0.7))
+            .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", temperature))
             .toString()
 
     /** Texto da resposta do Gemini (junta as partes; ignora as partes de "pensamento"). */

@@ -40,6 +40,8 @@ import com.meuapp.player.cloud.SmartInfo
 import com.meuapp.player.cloud.SmartMatcher
 import com.meuapp.player.cloud.SmartPlaylistManager
 import com.meuapp.player.ai.AiPlaylistLogic
+import com.meuapp.player.ai.ArtistGenreLogic
+import com.meuapp.player.ai.ArtistGenreStore
 import com.meuapp.player.ai.AiResult
 import com.meuapp.player.ai.AiSettings
 import com.meuapp.player.ai.AiUiState
@@ -615,6 +617,66 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             aiTestMessage = when (r) {
                 is AiResult.Ok -> "A IA respondeu. Está funcionando."
                 is AiResult.Fail -> r.message
+            }
+        }
+    }
+
+    // ---------- Gêneros por artista (Etapa B): a IA descobre o gênero; o resultado fica guardado no aparelho ----------
+    val artistGenres = ArtistGenreStore(app)
+    var genreWorking by mutableStateOf(false); private set
+    var genreMessage by mutableStateOf(""); private set
+    var genreArtistCount by mutableIntStateOf(artistGenres.all().size); private set
+    private var genreStop = false
+
+    fun stopOrganizeGenres() { if (genreWorking) { genreStop = true; genreMessage = "Parando depois do pedido atual..." } }
+
+    /**
+     * Pergunta à IA o gênero dos artistas que ainda não têm (só artistas com música sem gênero nas tags), 80 por vez.
+     * Só manda NOMES. Para no primeiro erro (limite grátis, sem internet, resposta fora do formato) sem repetir pedido;
+     * o que já foi organizado fica guardado e o usuário continua depois. Nunca muda o gênero das tags.
+     */
+    fun organizeGenres() {
+        if (genreWorking) return
+        if (!aiSettings.hasKey) { genreMessage = "A IA ainda não tem chave. Coloque em Ajustes > Assistente de IA."; return }
+        val todo = ArtistGenreLogic.pending(cloud.tracks.toList(), artistGenres.all().keys)
+        if (todo.isEmpty()) { genreMessage = "Todos os artistas já têm gênero."; return }
+        genreWorking = true
+        genreStop = false
+        genreMessage = "Organizando... 0 de ${todo.size} artistas"
+        viewModelScope.launch {
+            var done = 0
+            try {
+                val batches = todo.chunked(ArtistGenreLogic.BATCH)
+                for ((i, names) in batches.withIndex()) {
+                    if (genreStop) { genreMessage = "Parado. $done de ${todo.size} artistas organizados. Toque de novo para continuar."; return@launch }
+                    genreMessage = "Organizando... $done de ${todo.size} artistas"
+                    when (val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), ArtistGenreLogic.buildPrompt(names), 0.2)) {
+                        is AiResult.Fail -> {
+                            genreMessage = r.message + " ($done de ${todo.size} organizados. Toque de novo para continuar.)"
+                            return@launch
+                        }
+                        is AiResult.Ok -> {
+                            val parsed = ArtistGenreLogic.parseReply(r.text, names.size)
+                            if (parsed == null || parsed.size < names.size / 2) {
+                                genreMessage = "A IA respondeu fora do formato. ($done de ${todo.size} organizados. Tente de novo mais tarde.)"
+                                return@launch
+                            }
+                            val add = HashMap<String, String>()
+                            names.forEachIndexed { idx, n -> add[ArtistGenreLogic.keyOf(n)] = parsed[idx + 1] ?: ArtistGenreLogic.OTHER }
+                            artistGenres.putAll(add)
+                            genreArtistCount = artistGenres.all().size
+                            done += names.size
+                        }
+                    }
+                    if (i < batches.lastIndex) delay(4_000)   // o plano grátis aceita ~15 pedidos por minuto
+                }
+                genreMessage = "Pronto: $done artistas organizados."
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                genreMessage = "Não deu certo agora. Tente de novo mais tarde."
+            } finally {
+                genreWorking = false
             }
         }
     }

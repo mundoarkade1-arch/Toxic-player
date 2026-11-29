@@ -120,5 +120,23 @@ internal fun AiSettingsPage(vm: PlayerViewModel) {
         }
         GhostButton("Testar a IA", Modifier.fillMaxWidth()) { vm.aiTest() }
         if (vm.aiTestMessage.isNotBlank()) Text(vm.aiTestMessage, fontSize = 14.sp)
+        Text("Organizar gêneros", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            "A IA descobre o gênero de cada artista que ainda não tem gênero (Funk, Sertanejo, Rock...). " +
+                "Ela recebe só os NOMES dos artistas, nunca o áudio, e o resultado fica guardado neste aparelho. " +
+                "Se o limite grátis acabar, ela para e você continua depois.",
+            fontSize = 12.sp, color = Neon.Dim
+        )
+        if (vm.genreArtistCount > 0) Text("${vm.genreArtistCount} artistas já organizados.", fontSize = 13.sp)
+        if (vm.genreWorking) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Neon.Green)
+                Text(vm.genreMessage, fontSize = 14.sp)
+            }
+            GhostButton("Parar", Modifier.fillMaxWidth()) { vm.stopOrganizeGenres() }
+        } else {
+            GhostButton("Organizar gêneros", Modifier.fillMaxWidth()) { vm.organizeGenres() }
+            if (vm.genreMessage.isNotBlank()) Text(vm.genreMessage, fontSize = 14.sp)
+        }
     }
 }
