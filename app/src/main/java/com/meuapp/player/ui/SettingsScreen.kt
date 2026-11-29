@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.sp
 import com.meuapp.player.PlayerViewModel
 
 /**
- * Ajustes: conta do Google, áudio (equalizador), atualização, privacidade e "Avançado" (bastidores).
+ * Ajustes, com só 3 itens na tela principal: Conta do Google, Áudio e equalizador e "App e dados".
+ * "App e dados" (página 7) junta: Assistente de IA (6), Privacidade (janela), Sincronização e armazenamento (4)
+ * e Atualização do app (3). O voltar das páginas 3, 4 e 6 leva para a 7; das demais, para a principal.
  * As músicas salvas no aparelho ficam na aba Biblioteca. [startPage] abre direto numa página.
  */
 @Composable
@@ -29,30 +31,34 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
     var page by remember(startPage) { mutableIntStateOf(startPage) }
     var askClear by remember { mutableStateOf(false) }
     var clearDone by remember { mutableStateOf(false) }
-    BackHandler(enabled = page != 0) { page = 0 }
+    BackHandler(enabled = page != 0) { page = parentPage(page) }
     if (page == 0) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PageHeader("TOXIC PLAYER", "Ajustes")
             SettingsRow(Icons.Rounded.Cloud, "Conta do Google", if (vm.cloud.connected) "Conectado: ${vm.cloud.accountEmail.ifBlank { "conta Google" }}" else "Entrar com o Google", false) { page = 1 }
             SettingsRow(Icons.Rounded.Tune, "Áudio e equalizador", "Equalizador, dinâmica, efeitos e presets", false) { page = 2 }
-            SettingsRow(Icons.Rounded.SystemUpdate, "Atualização do app", "Versão instalada e novas versões", vm.update != null) { page = 3 }
-            SettingsRow(Icons.Rounded.AutoAwesome, "Assistente de IA", if (vm.aiKeySource != 0) "Pronto: sugere playlists e você aprova" else "Falta a chave da IA", false) { page = 6 }
-            SettingsRow(Icons.Rounded.Lock, "Privacidade", "Apagar o que o app aprendeu sobre o que você ouve", false) { askClear = true }
-            Spacer(Modifier.height(6.dp))
-            Title("AVANÇADO")
-            SettingsRow(Icons.Rounded.Build, "Sincronização e armazenamento", "Sincronizar, cache e downloads", false) { page = 4 }
+            SettingsRow(Icons.Rounded.Apps, "App e dados", "Assistente de IA, privacidade, sincronização e atualização", vm.update != null) { page = 7 }
         }
     } else {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(start = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { page = 0 }) { Icon(Icons.Rounded.ArrowBack, "Voltar para Ajustes", tint = Neon.Green) }
-                Text(when (page) { 1 -> "Conta do Google"; 2 -> "Áudio e equalizador"; 4 -> "Avançado"; 6 -> "Assistente de IA"; else -> "Atualização do app" }, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = { page = parentPage(page) }) { Icon(Icons.Rounded.ArrowBack, "Voltar para Ajustes", tint = Neon.Green) }
+                Text(when (page) { 1 -> "Conta do Google"; 2 -> "Áudio e equalizador"; 4 -> "Sincronização e armazenamento"; 6 -> "Assistente de IA"; 7 -> "App e dados"; else -> "Atualização do app" }, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (page) {
                     1 -> Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) { CloudSettings(vm) }
                     2 -> MesaScreen(vm)
                     6 -> AiSettingsPage(vm)
+                    7 -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        SettingsRow(Icons.Rounded.AutoAwesome, "Assistente de IA", if (vm.aiKeySource != 0) "Pronto: sugere playlists e você aprova" else "Falta a chave da IA", false) { page = 6 }
+                        SettingsRow(Icons.Rounded.Lock, "Privacidade", "Apagar o que o app aprendeu sobre o que você ouve", false) { askClear = true }
+                        SettingsRow(Icons.Rounded.Build, "Sincronização e armazenamento", "Sincronizar, cache e downloads", false) { page = 4 }
+                        SettingsRow(Icons.Rounded.SystemUpdate, "Atualização do app", "Versão instalada e novas versões", vm.update != null) { page = 3 }
+                    }
                     4 -> Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) { CloudSettings(vm, advanced = true) }
                     else -> UpdateScreen(vm)
                 }
@@ -83,6 +89,9 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
         )
     }
 }
+
+/** Para onde o voltar leva: IA (6), sincronização (4) e atualização (3) voltam para "App e dados" (7); o resto, para Ajustes. */
+private fun parentPage(page: Int): Int = if (page == 3 || page == 4 || page == 6) 7 else 0
 
 @Composable
 private fun SettingsRow(icon: ImageVector, title: String, sub: String, badge: Boolean, onClick: () -> Unit) {

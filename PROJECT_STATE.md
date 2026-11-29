@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Ajustes em 3 itens + cartões do Início (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `SettingsScreen`: páginas 1 conta, 2 áudio, **7 App e dados** (menu com 6 IA, privacidade (janela), 4 sincronização/armazenamento, 3 atualização). `parentPage(p)`: 3, 4 e 6 voltam para 7; o resto para 0.
+- `CloudHome`: `minLines = 2` nos nomes/legendas dos cartões para a altura ser igual; `GenreArt.emojiFor/mixEmoji` (cloud/GenreArt.kt) dá a figurinha de gêneros e mixes. Regras por palavra inteira, sem acento; para um gênero novo, acrescentar uma linha em `RULES` e um caso em `GenreArtTest`.
+- Para validar: Ajustes mostra 3 itens; App e dados abre os 4; voltar da IA vai para App e dados; Início com cartões de playlist da mesma altura; mixes e gêneros com figurinha.
+
 ## Busca sem travar (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `CloudHome`: `settled` (busca com atraso de 300 ms), `searchIndex` (produceState em Dispatchers.Default) e `foundResult` (resultado + texto a que pertence; `searchReady`). `rememberPlaylistMatches`/`rememberFolderMatches` recebem `settled`.
 - `CloudLibrary.searchIndex/searchIn` devem seguir a mesma regra de `filter` (teste `CloudSearchIndexTest`).

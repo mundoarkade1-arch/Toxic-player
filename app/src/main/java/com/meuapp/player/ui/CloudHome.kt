@@ -53,6 +53,7 @@ import com.meuapp.player.cloud.CloudHomeLogic
 import com.meuapp.player.cloud.CloudLibrary
 import com.meuapp.player.cloud.CloudManager
 import com.meuapp.player.cloud.CloudTrack
+import com.meuapp.player.cloud.GenreArt
 import com.meuapp.player.cloud.PlaylistSearch
 import com.meuapp.player.cloud.SyncProgress
 import com.meuapp.player.taste.Candidate
@@ -272,7 +273,8 @@ fun CloudHome(
                                 .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
                                 .clickable { onBrowse(3, "G:${g.name}") }.padding(14.dp)
                         ) {
-                            Text(g.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(GenreArt.emojiFor(g.name), fontSize = 38.sp, modifier = Modifier.align(Alignment.CenterEnd))
+                            Text(g.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 48.dp))
                             Text("${g.count}", fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.align(Alignment.BottomStart))
                         }
                     }
@@ -328,7 +330,7 @@ private fun PlaylistRow(vm: PlayerViewModel, lists: List<Folder>, onOpen: (Strin
             Column(Modifier.width(158.dp).glass(24.dp).clickable { onOpen(g.name) }.padding(8.dp)) {
                 PlaylistCover(vm, g.name, Modifier.size(142.dp), 48.dp)
                 Text(
-                    g.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    g.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
                 )
                 Text(plural(g.count), fontSize = 12.sp, color = Neon.Dim, maxLines = 1, modifier = Modifier.padding(start = 2.dp, top = 2.dp, bottom = 2.dp))
@@ -344,13 +346,15 @@ private fun MixCard(m: Mix, onClick: () -> Unit) {
             Modifier.size(158.dp).clip(RoundedCornerShape(22.dp)).background(gradient(m.hue))
                 .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(22.dp)).padding(14.dp)
         ) {
+            // Figurinha que lembra o assunto do mix (violão no rock, microfone no rap...). Ver [GenreArt].
+            Text(GenreArt.mixEmoji(m.title), fontSize = 40.sp, modifier = Modifier.align(Alignment.TopStart))
             Box(
                 Modifier.size(34.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f)).align(Alignment.TopEnd),
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
-            Text(m.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.align(Alignment.BottomStart), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(m.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.align(Alignment.BottomStart), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Text(m.subtitle, fontSize = 11.sp, color = Neon.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(m.subtitle, fontSize = 11.sp, color = Neon.Dim, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
@@ -386,7 +390,7 @@ private fun ArtistCard(name: String, count: Int, tracks: List<Track>, onClick: (
             Modifier.size(110.dp).clip(CircleShape).background(gradient(CloudHomeLogic.hueOf(name)))
                 .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
         ) { Text(name.take(1).uppercase(), fontSize = 36.sp, fontWeight = FontWeight.Bold) }
-        Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         Text(plural(count), fontSize = 11.sp, color = Neon.Dim)
     }
 }
