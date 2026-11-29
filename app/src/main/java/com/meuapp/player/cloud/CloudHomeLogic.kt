@@ -64,13 +64,15 @@ object CloudHomeLogic {
     const val KIND_FOLDER = 2
     const val KIND_MOTOR = 3
     const val KIND_ARTIST = 4
+    const val KIND_GENRE = 5
 
-    /** Tipo da playlist pela origem que o site/motor gravou no arquivo ("Pasta", "Cantor", "Motor"). Sem origem: criada no app. */
+    /** Tipo da playlist pela origem que o site/motor gravou no arquivo ("Pasta", "Cantor", "Gênero", "Motor"). Sem origem: criada no app. */
     fun playlistKind(isFavorites: Boolean, origin: String?): Int {
         if (isFavorites) return KIND_FAV
         return when (origin?.trim()?.lowercase()) {
             "pasta" -> KIND_FOLDER
             "cantor" -> KIND_ARTIST
+            "genero", "gênero" -> KIND_GENRE
             "motor" -> KIND_MOTOR
             else -> KIND_MINE
         }

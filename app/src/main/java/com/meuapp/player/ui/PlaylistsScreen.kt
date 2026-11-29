@@ -243,13 +243,15 @@ private val KIND_CHIPS = listOf(
     CloudHomeLogic.KIND_MINE to "Minhas",
     CloudHomeLogic.KIND_FOLDER to "Pastas",
     CloudHomeLogic.KIND_MOTOR to "Motor",
-    CloudHomeLogic.KIND_ARTIST to "Cantores"
+    CloudHomeLogic.KIND_ARTIST to "Cantores",
+    CloudHomeLogic.KIND_GENRE to "Gêneros"
 )
 
 /** Complemento do rótulo do cartão: de onde vem a playlist (as criadas por você ficam sem complemento). */
 internal fun kindSuffix(kind: Int): String = when (kind) {
     CloudHomeLogic.KIND_FOLDER -> " \u00B7 pasta"
     CloudHomeLogic.KIND_ARTIST -> " \u00B7 cantor"
+    CloudHomeLogic.KIND_GENRE -> " \u00B7 gênero"
     CloudHomeLogic.KIND_MOTOR -> " \u00B7 motor"
     else -> ""
 }

@@ -252,6 +252,8 @@ class HomeLogicTest {
         assertEquals(CloudHomeLogic.KIND_FOLDER, CloudHomeLogic.playlistKind(false, " pasta "))
         assertEquals(CloudHomeLogic.KIND_ARTIST, CloudHomeLogic.playlistKind(false, "Cantor"))
         assertEquals(CloudHomeLogic.KIND_MOTOR, CloudHomeLogic.playlistKind(false, "Motor"))
+        assertEquals(CloudHomeLogic.KIND_GENRE, CloudHomeLogic.playlistKind(false, "Gênero"))
+        assertEquals(CloudHomeLogic.KIND_GENRE, CloudHomeLogic.playlistKind(false, " genero "))
         assertEquals(CloudHomeLogic.KIND_MINE, CloudHomeLogic.playlistKind(false, null))
         assertEquals(CloudHomeLogic.KIND_MINE, CloudHomeLogic.playlistKind(false, "Top 200"))
     }
@@ -269,7 +271,7 @@ class HomeLogicTest {
         assertEquals("", CloudHomeLogic.genreFromPath(null))
     }
     @Test fun playlistKindsAreInDisplayOrder() {
-        val order = listOf(CloudHomeLogic.KIND_FAV, CloudHomeLogic.KIND_MINE, CloudHomeLogic.KIND_FOLDER, CloudHomeLogic.KIND_MOTOR, CloudHomeLogic.KIND_ARTIST)
+        val order = listOf(CloudHomeLogic.KIND_FAV, CloudHomeLogic.KIND_MINE, CloudHomeLogic.KIND_FOLDER, CloudHomeLogic.KIND_MOTOR, CloudHomeLogic.KIND_ARTIST, CloudHomeLogic.KIND_GENRE)
         assertEquals(order.sorted(), order)
     }
 

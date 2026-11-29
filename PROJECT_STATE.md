@@ -1,5 +1,12 @@
 # Estado do projeto
 
+## Gênero automático + playlists por gênero — Etapa B parte 2 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `CloudManager.applyTracks`: música sem gênero ganha o gênero da pasta e, se ainda faltar, o da IA (`genreByArtist` = cache de `ArtistGenreStore`, ligado no `init` do `PlayerViewModel`). `reapplyGenres()` refaz a lista depois de novos gêneros. Guarda `rawTracks` (lista original do índice).
+- `PlayerViewModel.organizeGenres(auto)` / `organizeGenresAuto()`: roda ao abrir (`onIndexLoaded`) e após sincronizar (`onSynced`); `autoGenreFailed` impede nova tentativa na mesma abertura depois de um erro. Ao terminar com algo novo: `cloud.reapplyGenres()` e `smart.reapplyStored()`.
+- `cloud/GenrePlaylists.kt` (pura): `build(biblioteca, nomesReservados)`; `MIN_TRACKS = 20`; usa `ArtistGenreLogic.normalizeGenre` (memoizado por texto). `SmartPlaylistManager.withFolders` junta pastas + gêneros + artistas; `genreKeys` guardado em `made_genres` (entra em `origins()`, `forget()`, limpeza e `userKeysNow`). `CloudHomeLogic.KIND_GENRE = 5`; chip "Gêneros" em Playlists.
+- Para validar: Actions verde; Playlists > "Gêneros" mostra Funk/Sertanejo/Rock... (só gêneros com 20+ músicas); digitar "funk" na busca mostra a playlist de funk antes das músicas; "Navegue por gênero" no Início agora inclui artistas organizados pela IA; abrir o app com artista novo organiza sozinho (aviso em Ajustes > Assistente de IA).
+- Próximas: C mixes diários pela IA (reserva: DailyMixes), D relatório de buscas sem resultado, E IA na busca, F organizar o Drive.
+
 ## Gênero por artista com IA — Etapa B parte 1 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `ai/ArtistGenreLogic.kt` (pura): lista fechada `GENRES`, `normalizeGenre`, `pending(tracks, known)`, `effectiveGenre(track, cache)`, `buildPrompt`, `parseReply` (número -> gênero), cache em JSON. `ai/ArtistGenreStore.kt`: cache em `toxic_artist_genres` (chave = `SmartMatcher.key(artista principal)`).
 - `PlayerViewModel.organizeGenres()`: lotes de 80, pausa de 4 s entre pedidos, para no 1º erro; `genreWorking`, `genreMessage`, `genreArtistCount`. Botão em `AiSettingsPage`.

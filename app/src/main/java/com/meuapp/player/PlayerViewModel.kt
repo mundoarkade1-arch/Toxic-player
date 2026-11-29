@@ -194,8 +194,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         AudioFx.init(app)
         loadPlaylists()
         try { connectivity?.registerDefaultNetworkCallback(netCallback) } catch (e: Exception) { /* sem monitor de rede: retomada só manual */ }
-        cloud.onIndexLoaded = { syncOrRestore(); refreshCurrent(); refreshQueue(); smart.reapplyStored(); runDailyDiscoveries(); cloud.maybeAutoSync() }
-        cloud.onSynced = { smart.onLibrarySynced() }
+        cloud.onIndexLoaded = { syncOrRestore(); refreshCurrent(); refreshQueue(); smart.reapplyStored(); runDailyDiscoveries(); cloud.maybeAutoSync(); organizeGenresAuto() }
+        cloud.onSynced = { smart.onLibrarySynced(); organizeGenresAuto() }
         val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
         val future = MediaController.Builder(app, token).buildAsync()
         future.addListener({
@@ -627,37 +627,56 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     var genreMessage by mutableStateOf(""); private set
     var genreArtistCount by mutableIntStateOf(artistGenres.all().size); private set
     private var genreStop = false
+    /** Depois de um erro, o modo automático não tenta de novo até o app ser aberto outra vez (nunca faz laço de pedidos). */
+    private var autoGenreFailed = false
+
+    init {
+        // O gênero descoberto pela IA entra nas músicas sem gênero (só na memória). Vem depois de [artistGenres] de propósito.
+        cloud.genreByArtist = { artistGenres.all() }
+        cloud.reapplyGenres()
+    }
 
     fun stopOrganizeGenres() { if (genreWorking) { genreStop = true; genreMessage = "Parando depois do pedido atual..." } }
+
+    /** Modo automático: roda sozinho ao abrir o app e depois de sincronizar. Só se há chave, internet e artista novo sem gênero. */
+    fun organizeGenresAuto() {
+        if (autoGenreFailed || genreWorking || !aiSettings.hasKey || !cloud.online) return
+        organizeGenres(auto = true)
+    }
 
     /**
      * Pergunta à IA o gênero dos artistas que ainda não têm (só artistas com música sem gênero nas tags), 80 por vez.
      * Só manda NOMES. Para no primeiro erro (limite grátis, sem internet, resposta fora do formato) sem repetir pedido;
-     * o que já foi organizado fica guardado e o usuário continua depois. Nunca muda o gênero das tags.
+     * o que já foi organizado fica guardado e continua depois. Nunca muda o gênero das tags.
+     * [auto] = foi o app que começou (sem o usuário tocar): não mostra aviso quando não há nada a fazer.
      */
-    fun organizeGenres() {
+    fun organizeGenres(auto: Boolean = false) {
         if (genreWorking) return
-        if (!aiSettings.hasKey) { genreMessage = "A IA ainda não tem chave. Coloque em Ajustes > Assistente de IA."; return }
-        val todo = ArtistGenreLogic.pending(cloud.tracks.toList(), artistGenres.all().keys)
-        if (todo.isEmpty()) { genreMessage = "Todos os artistas já têm gênero."; return }
+        if (!aiSettings.hasKey) { if (!auto) genreMessage = "A IA ainda não tem chave. Coloque em Ajustes > Assistente de IA."; return }
         genreWorking = true
         genreStop = false
-        genreMessage = "Organizando... 0 de ${todo.size} artistas"
+        if (!auto) genreMessage = "Organizando..."
+        val lib = cloud.tracks
         viewModelScope.launch {
             var done = 0
             try {
+                // A conta de quem falta organizar roda em segundo plano para não travar a tela.
+                val todo = withContext(Dispatchers.Default) { ArtistGenreLogic.pending(lib, artistGenres.all().keys) }
+                if (todo.isEmpty()) { if (!auto) genreMessage = "Todos os artistas já têm gênero."; return@launch }
                 val batches = todo.chunked(ArtistGenreLogic.BATCH)
                 for ((i, names) in batches.withIndex()) {
                     if (genreStop) { genreMessage = "Parado. $done de ${todo.size} artistas organizados. Toque de novo para continuar."; return@launch }
                     genreMessage = "Organizando... $done de ${todo.size} artistas"
                     when (val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), ArtistGenreLogic.buildPrompt(names), 0.2)) {
                         is AiResult.Fail -> {
+                            autoGenreFailed = true
                             genreMessage = r.message + " ($done de ${todo.size} organizados. Toque de novo para continuar.)"
                             return@launch
                         }
                         is AiResult.Ok -> {
                             val parsed = ArtistGenreLogic.parseReply(r.text, names.size)
                             if (parsed == null || parsed.size < names.size / 2) {
+                                autoGenreFailed = true
                                 genreMessage = "A IA respondeu fora do formato. ($done de ${todo.size} organizados. Tente de novo mais tarde.)"
                                 return@launch
                             }
@@ -674,9 +693,14 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                autoGenreFailed = true
                 genreMessage = "Não deu certo agora. Tente de novo mais tarde."
             } finally {
                 genreWorking = false
+                if (done > 0) {
+                    // Os gêneros novos entram nas músicas e as playlists por gênero são refeitas.
+                    try { cloud.reapplyGenres(); smart.reapplyStored() } catch (e: Exception) { /* nunca derruba o app */ }
+                }
             }
         }
     }

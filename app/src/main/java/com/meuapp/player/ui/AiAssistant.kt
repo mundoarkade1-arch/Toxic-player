@@ -124,7 +124,8 @@ internal fun AiSettingsPage(vm: PlayerViewModel) {
         Text(
             "A IA descobre o gênero de cada artista que ainda não tem gênero (Funk, Sertanejo, Rock...). " +
                 "Ela recebe só os NOMES dos artistas, nunca o áudio, e o resultado fica guardado neste aparelho. " +
-                "Se o limite grátis acabar, ela para e você continua depois.",
+                "Isso roda sozinho quando você abre o app e aparece artista novo; o botão abaixo só força agora. " +
+                "Se o limite grátis acabar, ela para e tenta de novo na próxima vez.",
             fontSize = 12.sp, color = Neon.Dim
         )
         if (vm.genreArtistCount > 0) Text("${vm.genreArtistCount} artistas já organizados.", fontSize = 13.sp)

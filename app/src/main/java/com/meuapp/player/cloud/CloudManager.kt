@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.meuapp.player.CoverLoader
+import com.meuapp.player.ai.ArtistGenreLogic
 import com.meuapp.player.Track
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +45,9 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
     // ---------- rede ----------
     /** Há internet agora? Sem rede o app mostra só o que está salvo no aparelho. */
     var online by mutableStateOf(true); private set
+    /** Gênero que a IA descobriu para cada artista (chave -> gênero). Só vale para música sem gênero nas tags nem na pasta. */
+    var genreByArtist: () -> Map<String, String> = { emptyMap() }
+    private var rawTracks: List<CloudTrack> = emptyList()
 
     private fun watchNetwork() {
         try {
@@ -160,9 +164,15 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         val paths = repo.pathsFor(l0)
         // Música sem gênero nas tags: usa a pasta ("Artistas/Sertanejo/Cantor/..." vira "Sertanejo").
         // Só na memória: o índice guardado no aparelho não muda.
+        // Ainda sem gênero: usa o que a IA descobriu para o artista (ordem: tags, pasta, IA). Também só na memória.
+        rawTracks = l0
+        val ai = genreByArtist()
         val l = l0.map { t ->
             if (t.genre.isNotBlank()) t
-            else CloudHomeLogic.genreFromPath(paths[t.parentId]).let { g -> if (g.isEmpty()) t else t.copy(genre = g) }
+            else {
+                val g = CloudHomeLogic.genreFromPath(paths[t.parentId]).ifEmpty { if (ai.isEmpty()) "" else ArtistGenreLogic.effectiveGenre(t, ai) }
+                if (g.isEmpty()) t else t.copy(genre = g)
+            }
         }
         tracks = l
         folderPaths = paths
@@ -170,6 +180,11 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         val pt = l.map(::toTrack)
         playerTracks = pt
         byNumeric = pt.associateBy { it.id }
+    }
+
+    /** Refaz o gênero das músicas com o que a IA descobriu há pouco. Thread principal. */
+    fun reapplyGenres() {
+        if (rawTracks.isNotEmpty()) applyTracks(rawTracks)
     }
 
     private fun toTrack(c: CloudTrack) = Track(
