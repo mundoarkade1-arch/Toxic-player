@@ -56,6 +56,27 @@ object CloudLibrary {
         return tokens.all { hay.contains(it) }
     }
 
+    /**
+     * Texto de busca de cada música (id -> título, artista, álbum, arquivo e pasta, já sem acento e em minúscula).
+     * É feito UMA vez (em segundo plano) quando a biblioteca muda; assim cada busca só compara texto,
+     * em vez de refazer a limpeza de todos os campos de todas as músicas a cada letra digitada.
+     */
+    fun searchIndex(list: List<CloudTrack>, paths: Map<String, String>): HashMap<String, String> {
+        val out = HashMap<String, String>(list.size * 2 + 16)
+        for (t in list) {
+            val path = if (paths.isNotEmpty()) " " + normalize(paths[t.parentId] ?: if (t.parentId.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT) else ""
+            out[t.id] = normalize(t.title) + " " + normalize(t.artist) + " " + normalize(t.album) + " " + normalize(t.fileName) + path
+        }
+        return out
+    }
+
+    /** Mesma regra de [filter] para o texto buscado (todas as palavras, em qualquer ordem), usando o [searchIndex] pronto. */
+    fun searchIn(list: List<CloudTrack>, query: String, index: Map<String, String>): List<CloudTrack> {
+        val tokens = normalize(query.trim()).split(' ').filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return list
+        return list.filter { t -> index[t.id]?.let { h -> tokens.all { h.contains(it) } } ?: false }
+    }
+
     fun sort(list: List<CloudTrack>, mode: Int): List<CloudTrack> = when (mode) {
         SORT_ARTIST -> list.sortedWith(compareBy({ normalize(it.artist) }, { normalize(it.album) }, { normalize(it.title) }))
         SORT_ALBUM -> list.sortedWith(compareBy({ normalize(it.album) }, { normalize(it.title) }))

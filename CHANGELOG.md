@@ -1,6 +1,10 @@
 # Changelog
 
 ## Não lançado
+### Corrigido (barra de busca travada ao digitar)
+- **Sintoma**: digitar na busca do Início demorava muito (e o teclado demorava para abrir). **Causa**: a cada letra o app refazia, na thread principal (a mesma que desenha o teclado), a busca de músicas (limpando acento/maiúscula de 5 campos de TODAS as músicas), a ordenação (que limpava o texto de novo a cada comparação), a busca de playlists e a de pastas; sem internet ainda recriava a lista inteira e os mixes.
+- **Correção** (`ui/CloudHome.kt`, `cloud/CloudLibrary.kt`): o campo de texto responde na hora; a busca só roda 300 ms depois da última letra; a busca de músicas roda em segundo plano usando um índice de texto (`CloudLibrary.searchIndex`/`searchIn`, mesma regra do `filter`) feito uma vez quando a biblioteca muda; a ordenação calcula a relevância uma vez por música; "Nada encontrado" só aparece quando a busca terminou; "Curtidas" só é calculado ao tocar; a lista de playlists do Início não é refeita durante a busca. Busca de playlists e pastas continua na thread principal, mas só 1 vez por pausa.
+- Teste novo: `CloudSearchIndexTest` (4). NÃO compilado aqui e NÃO testado no aparelho.
 ### Adicionado (Etapa 2: assistente de IA grátis que SÓ SUGERE playlists)
 - **Biblioteca > Playlists > Nova playlist > "Playlist com IA"**: você escreve o que quer ouvir (ex.: "músicas tristes dos anos 2000", "aquela do Charlie Brown que fala de skate"); a IA (Gemini, plano grátis) escolhe entre as músicas que você JÁ TEM e mostra a sugestão; a playlist só nasce quando você toca em **Criar** (pode trocar o nome antes). Só acrescenta; nunca apaga nem muda nada sozinha.
 - **Chave**: vem do secret `GEMINI_API_KEY` do GitHub (o Actions coloca no app na hora de gerar o APK; `BuildConfig.GEMINI_API_KEY`), então você e sua namorada só instalam e usam. Opcional: **Ajustes > Assistente de IA** permite colar outra chave neste aparelho e tem botão "Testar a IA". Modelo: variável `GEMINI_MODEL` do GitHub (padrão `gemini-3.5-flash-lite`; se der 404 tenta `gemini-3.1-flash-lite`).

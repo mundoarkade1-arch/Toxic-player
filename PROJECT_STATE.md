@@ -1,5 +1,11 @@
 # Estado do projeto
 
+## Busca sem travar (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `CloudHome`: `settled` (busca com atraso de 300 ms), `searchIndex` (produceState em Dispatchers.Default) e `foundResult` (resultado + texto a que pertence; `searchReady`). `rememberPlaylistMatches`/`rememberFolderMatches` recebem `settled`.
+- `CloudLibrary.searchIndex/searchIn` devem seguir a mesma regra de `filter` (teste `CloudSearchIndexTest`).
+- Pendente se ainda travar: mover busca de playlists/pastas para segundo plano (cuidado: `vm.tracksIn` lê estado do ViewModel) e pré-calcular as chaves de playlists.
+- Para validar: digitar "ch", "brown charlie", "cbj" no Início; o campo deve acompanhar o dedo, e os resultados aparecem logo depois de parar de digitar.
+
 ## Assistente de IA — Etapa 2 (2026-11-28) — NÃO compilado, NÃO testado no aparelho
 - Pasta `ai/`: `AiPlaylistLogic` (pura: lista curta, pedido, leitura tolerante da resposta, mensagens de erro), `GeminiClient` (HTTPS, chave no cabeçalho `x-goog-api-key`, tenta o próximo modelo no 404), `AiSettings` (chave colada em `toxic_ai` ou `BuildConfig.GEMINI_API_KEY`) e `AiUiState`.
 - `PlayerViewModel`: `aiSuggest` (só preenche `aiState`), `aiApprove` (cria a playlist), `aiTest`, `aiSaveKey/aiClearKey`.

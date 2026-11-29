@@ -28,9 +28,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +59,7 @@ import com.meuapp.player.taste.Candidate
 import com.meuapp.player.taste.DailyMix
 import com.meuapp.player.taste.DailyMixes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
@@ -77,7 +81,9 @@ fun CloudHome(
     onOpenPlaylist: (String) -> Unit, onSeePlaylists: () -> Unit, onBrowse: (Int, String?) -> Unit
 ) {
     // Sem internet, o Início mostra só o que está salvo no aparelho.
-    val all = if (cloud.online) cloud.tracks else cloud.tracks.filter { it.id in cloud.offlineIds }
+    val all = remember(cloud.tracks, cloud.online, cloud.offlineIds) {
+        if (cloud.online) cloud.tracks else cloud.tracks.filter { it.id in cloud.offlineIds }
+    }
     val seed = remember { System.currentTimeMillis() / 86_400_000L }
     val recent = remember(all) { CloudHomeLogic.recent(all, 15) }
     val artists = remember(all) { CloudHomeLogic.topArtists(all, 12) }
@@ -114,20 +120,42 @@ fun CloudHome(
         }
         out
     }
-    val favs = all.filter { vm.isFav(it.numericId) }
     val searching = query.isNotBlank()
-    val found = remember(query, cloud.tracks, cloud.folderPaths, cloud.online, cloud.offlineIds) {
-        if (query.isBlank()) emptyList()
-        else {
-            // Quem tem o texto no começo do título ou do artista vem primeiro; depois por título.
-            val needle = PlaylistSearch.Needle(query)
-            fun rel(t: CloudTrack) = maxOf(needle.rank(t.title, exactOnly = true), needle.rank(t.artist, exactOnly = true))
-            CloudLibrary.filter(cloud.tracks, query, paths = cloud.folderPaths)
-                .let { r -> if (cloud.online) r else r.filter { it.id in cloud.offlineIds } }   // sem internet: só o que está salvo
-                .sortedWith(compareByDescending<CloudTrack> { rel(it) }.thenBy { CloudLibrary.normalize(it.title) })
-                .take(200)
-        }
+    // O campo de busca responde na hora; a busca de verdade só começa quando você para de digitar por um instante
+    // (e roda em segundo plano), para o teclado não travar a cada letra.
+    var settled by remember { mutableStateOf("") }
+    LaunchedEffect(query) {
+        if (query.isBlank()) settled = "" else { delay(300); settled = query }
     }
+    // Texto de busca de cada música, feito uma vez (em segundo plano) quando a biblioteca muda.
+    val searchIndex by produceState<Map<String, String>>(emptyMap(), cloud.tracks, cloud.folderPaths) {
+        val tr = cloud.tracks
+        val fp = cloud.folderPaths
+        value = withContext(Dispatchers.Default) { CloudLibrary.searchIndex(tr, fp) }
+    }
+    // Resultado da busca de músicas, junto com o texto a que ele pertence (para não mostrar "nada encontrado" cedo demais).
+    val foundResult by produceState(Pair("", emptyList<CloudTrack>()), settled, searchIndex, cloud.tracks, cloud.folderPaths, cloud.online, cloud.offlineIds) {
+        val q = settled
+        if (q.isBlank()) { value = Pair("", emptyList()); return@produceState }
+        val tr = cloud.tracks
+        val fp = cloud.folderPaths
+        val on = cloud.online
+        val off = cloud.offlineIds
+        val idx = searchIndex
+        value = Pair(q, withContext(Dispatchers.Default) {
+            // Quem tem o texto no começo do título ou do artista vem primeiro; depois por título.
+            val needle = PlaylistSearch.Needle(q)
+            val base = if (idx.isEmpty()) CloudLibrary.filter(tr, q, paths = fp) else CloudLibrary.searchIn(tr, q, idx)
+            base.let { r -> if (on) r else r.filter { it.id in off } }   // sem internet: só o que está salvo
+                .map { Triple(it, maxOf(needle.rank(it.title, exactOnly = true), needle.rank(it.artist, exactOnly = true)), CloudLibrary.normalize(it.title)) }
+                .sortedWith(compareByDescending<Triple<CloudTrack, Int, String>> { it.second }.thenBy { it.third })
+                .map { it.first }
+                .take(200)
+        })
+    }
+    val found = foundResult.second
+    // A busca está pronta quando o resultado é do texto que está valendo agora.
+    val searchReady = settled == query && foundResult.first == settled
     val foundPlayer = remember(found, cloud.playerTracks) { found.mapNotNull { cloud.trackByNumericId(it.numericId) } }
 
     fun play(list: List<CloudTrack>, index: Int = 0) {
@@ -137,17 +165,17 @@ fun CloudHome(
 
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val shortcuts = listOf<Triple<String, ImageVector, () -> Unit>>(
-        Triple("Curtidas", Icons.Rounded.Favorite, { play(favs) }),
+        Triple("Curtidas", Icons.Rounded.Favorite, { play(all.filter { vm.isFav(it.numericId) }) }),
         Triple("Recentes", Icons.Rounded.Schedule, { play(CloudHomeLogic.recent(all, 100)) }),
         Triple("Aleatório", Icons.Rounded.Shuffle, { play(CloudHomeLogic.shuffled(all, System.nanoTime(), 100)) })
     )
 
-    val myLists = vm.groups(3).filter { it.count > 0 }
+    val myLists = if (searching) emptyList() else vm.groups(3).filter { it.count > 0 }
         .sortedWith(compareBy<Folder>({ vm.playlistKind(it.name) }, { it.name.lowercase() }))
     // Busca: playlists (pastas do Drive) pelo nome ou pelo artista das músicas.
-    val matchLists = rememberPlaylistMatches(vm, query)
+    val matchLists = rememberPlaylistMatches(vm, settled)
     // Pastas do Drive que não viraram playlist (poucas músicas) também aparecem na busca.
-    val folderHits = rememberFolderMatches(vm, query)
+    val folderHits = rememberFolderMatches(vm, settled)
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
         item {
             Column {
@@ -168,7 +196,7 @@ fun CloudHome(
                 items(folderHits, key = { "fd:" + it.key }) { h -> FolderSearchRow(vm, h) { k -> onBrowse(5, k) } }
             }
             if (found.isEmpty() && matchLists.isEmpty() && folderHits.isEmpty()) {
-                item { EmptyState(Icons.Rounded.Search, "Nada encontrado para \"${query.trim()}\".") }
+                if (searchReady) item { EmptyState(Icons.Rounded.Search, "Nada encontrado para \"${query.trim()}\".") }
             } else if (found.isNotEmpty()) {
                 item { Section("Músicas · ${plural(found.size)}") }
                 items(found.size, key = { found[it].id }) { i ->
