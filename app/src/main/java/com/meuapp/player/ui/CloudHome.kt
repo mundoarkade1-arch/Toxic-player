@@ -43,11 +43,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meuapp.player.Folder
+import com.meuapp.player.Track
 import com.meuapp.player.PlayerViewModel
 import com.meuapp.player.cloud.CloudHomeLogic
 import com.meuapp.player.cloud.CloudLibrary
 import com.meuapp.player.cloud.CloudManager
 import com.meuapp.player.cloud.CloudTrack
+import com.meuapp.player.cloud.PlaylistSearch
 import com.meuapp.player.cloud.SyncProgress
 import java.util.Calendar
 
@@ -90,9 +92,15 @@ fun CloudHome(
     val searching = query.isNotBlank()
     val found = remember(query, cloud.tracks, cloud.folderPaths, cloud.online, cloud.offlineIds) {
         if (query.isBlank()) emptyList()
-        else CloudLibrary.sort(CloudLibrary.filter(cloud.tracks, query, paths = cloud.folderPaths), CloudLibrary.SORT_TITLE)
-            .let { r -> if (cloud.online) r else r.filter { it.id in cloud.offlineIds } }   // sem internet: só o que está salvo
-            .take(200)
+        else {
+            // Quem tem o texto no começo do título ou do artista vem primeiro; depois por título.
+            val needle = PlaylistSearch.Needle(query)
+            fun rel(t: CloudTrack) = maxOf(needle.rank(t.title, exactOnly = true), needle.rank(t.artist, exactOnly = true))
+            CloudLibrary.filter(cloud.tracks, query, paths = cloud.folderPaths)
+                .let { r -> if (cloud.online) r else r.filter { it.id in cloud.offlineIds } }   // sem internet: só o que está salvo
+                .sortedWith(compareByDescending<CloudTrack> { rel(it) }.thenBy { CloudLibrary.normalize(it.title) })
+                .take(200)
+        }
     }
     val foundPlayer = remember(found, cloud.playerTracks) { found.mapNotNull { cloud.trackByNumericId(it.numericId) } }
 
@@ -112,6 +120,8 @@ fun CloudHome(
         .sortedWith(compareBy<Folder>({ vm.playlistKind(it.name) }, { it.name.lowercase() }))
     // Busca: playlists (pastas do Drive) pelo nome ou pelo artista das músicas.
     val matchLists = rememberPlaylistMatches(vm, query)
+    // Pastas do Drive que não viraram playlist (poucas músicas) também aparecem na busca.
+    val folderHits = rememberFolderMatches(vm, query)
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
         item {
             Column {
@@ -127,7 +137,11 @@ fun CloudHome(
                 item { Section("Playlists · ${matchLists.size}") }
                 items(matchLists, key = { "pl:" + it.path }) { g -> PlaylistSearchRow(vm, g, onOpenPlaylist) }
             }
-            if (found.isEmpty() && matchLists.isEmpty()) {
+            if (folderHits.isNotEmpty()) {
+                item { Section("Pastas · ${folderHits.size}") }
+                items(folderHits, key = { "fd:" + it.key }) { h -> FolderSearchRow(vm, h) { k -> onBrowse(5, k) } }
+            }
+            if (found.isEmpty() && matchLists.isEmpty() && folderHits.isEmpty()) {
                 item { EmptyState(Icons.Rounded.Search, "Nada encontrado para \"${query.trim()}\".") }
             } else if (found.isNotEmpty()) {
                 item { Section("Músicas · ${plural(found.size)}") }
@@ -185,8 +199,11 @@ fun CloudHome(
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     items(artists) { a ->
-                        val first = remember(all, a.name) { CloudHomeLogic.byArtist(all, a.name).firstOrNull { it.hasCover } ?: CloudHomeLogic.byArtist(all, a.name).first() }
-                        ArtistCard(cloud, a.name, a.count, first) { onBrowse(1, "A:${a.name}") }
+                        // Foto = capa da primeira música do artista que tiver capa (qualquer uma serve).
+                        val artistTracks = remember(all, a.name, cloud.playerTracks) {
+                            CloudHomeLogic.byArtist(all, a.name).mapNotNull { cloud.trackByNumericId(it.numericId) }
+                        }
+                        ArtistCard(a.name, a.count, artistTracks) { onBrowse(1, "A:${a.name}") }
                     }
                 }
             }
@@ -308,19 +325,13 @@ private fun TrackRow(cloud: CloudManager, list: List<CloudTrack>, onPlay: (Int) 
 }
 
 @Composable
-private fun ArtistCard(cloud: CloudManager, name: String, count: Int, sample: CloudTrack, onClick: () -> Unit) {
-    val pt = remember(sample, cloud.playerTracks) { cloud.trackByNumericId(sample.numericId) }
-    val cover by rememberCover(pt, 256)
+private fun ArtistCard(name: String, count: Int, tracks: List<Track>, onClick: () -> Unit) {
     Column(Modifier.width(110.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
+        FirstCover(
+            tracks,
             Modifier.size(110.dp).clip(CircleShape).background(gradient(CloudHomeLogic.hueOf(name)))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            val c = cover
-            if (c != null) Image(c.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Text(name.take(1).uppercase(), fontSize = 36.sp, fontWeight = FontWeight.Bold)
-        }
+                .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+        ) { Text(name.take(1).uppercase(), fontSize = 36.sp, fontWeight = FontWeight.Bold) }
         Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         Text(plural(count), fontSize = 11.sp, color = Neon.Dim)
     }

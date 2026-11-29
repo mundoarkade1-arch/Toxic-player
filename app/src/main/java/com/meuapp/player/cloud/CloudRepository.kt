@@ -266,6 +266,20 @@ class CloudRepository(ctx: Context, private val api: DriveApi = DriveApi()) {
         }
     }
 
+    /**
+     * Lê as tags de UMA música agora (para tirar a capa dela). Usado quando uma miniatura aparece na tela e a capa
+     * ainda não está no aparelho. Devolve true se a capa existe depois da leitura. Erros de rede sobem ([CloudException]).
+     */
+    fun fetchCover(id: String): Boolean {
+        if (CloudStorage.coverFile(id).let { it.exists() && it.length() > 0L }) return true
+        val t = synchronized(lock) { map[id] } ?: return false
+        enrichOne(t)
+        return CloudStorage.coverFile(id).exists()
+    }
+
+    /** Grava o índice no disco (depois de várias capas lidas sob demanda). */
+    fun flush() = persist()
+
     /** Depois de limpar capas do cache: marca as músicas que tinham capa para serem relidas. */
     fun requeueCovers() {
         synchronized(lock) {

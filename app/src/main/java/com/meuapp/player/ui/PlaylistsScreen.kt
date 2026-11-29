@@ -44,23 +44,47 @@ internal fun PlaylistCover(
 ) {
     val ids = vm.playlists[name]
     // Refaz quando a lista de músicas do player muda (as capas da nuvem chegam DEPOIS da primeira leitura) e olha a
-    // playlist inteira. As 4 capas do mosaico são IMAGENS DIFERENTES: duas músicas com a mesma imagem (mesmo álbum,
-    // ou playlist baixada em que todas têm o mesmo nome de álbum) contam como uma só. Tamanho do arquivo da capa
-    // serve de impressão digital (barato, sem decodificar nada). Menos de 4 imagens diferentes = uma capa só.
+    // playlist inteira.
     val listTracks = remember(ids, vm.cloud.playerTracks) { vm.tracksIn("P:$name") }
-    // Procura as capas no ARQUIVO da capa (o mesmo que a linha da música usa para mostrar a imagem), e não no
-    // marcador "hasCover" do índice, que podia ficar desatualizado e deixar a playlist sem capa mesmo com a música
-    // mostrando a dela. Roda fora da tela principal porque olha muitos arquivos.
-    val withCover by produceState(emptyList<com.meuapp.player.Track>(), listTracks) {
-        value = withContext(Dispatchers.IO) {
+    TracksCover(listTracks, name, name == FAVORITES, modifier, iconSize, shape, coverPx)
+}
+
+/**
+ * Capa montada a partir de uma lista de músicas (playlist, pasta...): mosaico de 4 capas DIFERENTES, como no Spotify.
+ * As 4 capas são IMAGENS DIFERENTES: duas músicas com a mesma imagem (mesmo álbum) contam como uma só. O tamanho do
+ * arquivo da capa serve de impressão digital (barato, sem decodificar nada). Menos de 4 imagens diferentes = uma capa só.
+ * Se faltam capas no aparelho, PEDE ao app para buscar no Drive as das primeiras músicas e refaz quando chegarem
+ * (antes só olhava os arquivos que já existiam e nunca pedia nada: a playlist ficava sem capa).
+ */
+@Composable
+internal fun TracksCover(
+    listTracks: List<com.meuapp.player.Track>, name: String, heart: Boolean, modifier: Modifier = Modifier,
+    iconSize: androidx.compose.ui.unit.Dp = 44.dp,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp), coverPx: Int = 200
+) {
+    var withCover by remember(listTracks) { mutableStateOf(emptyList<com.meuapp.player.Track>()) }
+    // Enquanto há menos de 4 capas diferentes, lê o aviso "capa nova chegou" para procurar de novo.
+    val retry = if (withCover.size < 4) com.meuapp.player.CoverLoader.version else -1
+    LaunchedEffect(listTracks, retry) {
+        val found = withContext(Dispatchers.IO) {
             listTracks.asSequence()
-                .filter { t -> val id = t.cloudId; id == null || com.meuapp.player.cloud.CloudStorage.coverFile(id).exists() }
+                .filter { t -> val id = t.cloudId; id == null || com.meuapp.player.cloud.CloudStorage.coverFile(id).let { f -> f.exists() && f.length() > 0L } }
                 .distinctBy { t ->
                     val id = t.cloudId
                     if (id != null) com.meuapp.player.cloud.CloudStorage.coverFile(id).length().let { if (it > 0L) "s$it" else "t${t.id}" }
                     else t.album.ifBlank { t.id.toString() }
                 }
                 .take(4).toList()
+        }
+        withCover = found
+        if (found.size < 4) {
+            // Pede (poucas de cada vez) as capas das músicas que ainda não têm arquivo.
+            val ask = withContext(Dispatchers.IO) {
+                listTracks.asSequence().mapNotNull { it.cloudId }
+                    .filter { id -> !com.meuapp.player.cloud.CloudStorage.coverFile(id).exists() }
+                    .take(minOf(8, (4 - found.size) * 3)).toList()
+            }
+            ask.forEach { com.meuapp.player.CoverLoader.request(it) }
         }
     }
     val c0 = rememberCover(withCover.getOrNull(0), coverPx).value
@@ -93,7 +117,7 @@ internal fun PlaylistCover(
             .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
         contentAlignment = Alignment.Center
     ) {
-        if (name == FAVORITES) {
+        if (heart) {
             Icon(Icons.Rounded.Favorite, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(iconSize))
         } else {
             // Sem imagem: as letras do nome, para achar a playlist de relance.

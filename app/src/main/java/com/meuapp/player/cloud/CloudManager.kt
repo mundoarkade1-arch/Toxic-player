@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.meuapp.player.CoverLoader
 import com.meuapp.player.Track
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -133,6 +134,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         CloudAuth.init(app); CloudStorage.init(app)
         watchNetwork()
         repo = CloudRepository(app, api)
+        CoverLoader.requester = { id -> requestCover(id) }   // miniatura sem capa pede a leitura dela
         connected = CloudAuth.connected
         accountName = prefs.getString("acc_name", "") ?: ""
         accountEmail = prefs.getString("acc_email", "") ?: ""
@@ -318,6 +320,55 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         }
     }
 
+    // ---------- capas sob demanda ----------
+    // Quando uma miniatura (lista, playlist, artista) aparece na tela e a capa dela ainda não está no aparelho, ela
+    // pede aqui. As mais novas (as que estão na tela agora) são lidas primeiro. Cada música só é pedida uma vez por
+    // abertura do app, para nunca ficar tentando para sempre uma música que não tem capa nas tags.
+    private val coverLock = Any()
+    private val coverQueue = ArrayDeque<String>()
+    private val coverTried = HashSet<String>()
+    private var coverWorkers = 0
+
+    fun requestCover(id: String) {
+        if (!connected || !online) return
+        synchronized(coverLock) {
+            if (!coverTried.add(id)) return
+            coverQueue.addFirst(id)
+            while (coverQueue.size > 120) coverTried.remove(coverQueue.removeLast())
+            if (coverWorkers >= 2) return
+            coverWorkers++
+        }
+        scope.launch(Dispatchers.IO) { coverWorker() }
+    }
+
+    private suspend fun coverWorker() {
+        var got = 0
+        try {
+            while (true) {
+                val id = synchronized(coverLock) { coverQueue.removeFirstOrNull() } ?: break
+                try {
+                    if (repo.fetchCover(id)) got++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: CloudException) {
+                    val stop = e.kind == CloudErrorKind.NO_INTERNET || e.kind == CloudErrorKind.TOKEN_EXPIRED ||
+                        e.kind == CloudErrorKind.RATE_LIMITED || e.kind == CloudErrorKind.NOT_CONNECTED ||
+                        e.kind == CloudErrorKind.ACCESS_REVOKED
+                    if (stop) {
+                        // Problema geral (sem rede, sessão): para e deixa as músicas pedirem de novo depois.
+                        synchronized(coverLock) { coverTried.remove(id); coverQueue.forEach { coverTried.remove(it) }; coverQueue.clear() }
+                        break
+                    }
+                } catch (e: Exception) {
+                    // Esta música não deu: segue para a próxima.
+                }
+            }
+        } finally {
+            synchronized(coverLock) { coverWorkers-- }
+            if (got > 0) { repo.flush(); publish() }
+        }
+    }
+
     private fun publish() {
         val l = repo.snapshot()
         val off = CloudStorage.offlineIds()
@@ -391,6 +442,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
     fun clearCache() {
         scope.launch(Dispatchers.IO) {
             CloudStorage.clearAudioCache(); CloudStorage.clearCovers()
+            synchronized(coverLock) { coverTried.clear() }
             repo.requeueCovers()
             publish()
             refreshUsage()

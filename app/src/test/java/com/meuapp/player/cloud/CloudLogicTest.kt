@@ -87,6 +87,13 @@ class CloudLogicTest {
         assertEquals(listOf("1"), CloudLibrary.filter(l, "acai").map { it.id })
         assertEquals(listOf("1"), CloudLibrary.filter(l, "ZE").map { it.id })
     }
+    @Test fun searchWordsInAnyOrder() {
+        val l = listOf(ct("1", title = "Zoio de Lula", artist = "Charlie Brown Jr."), ct("2", title = "Outra", artist = "Brown Sugar"))
+        assertEquals(listOf("1"), CloudLibrary.filter(l, "brown charlie").map { it.id })
+        assertEquals(listOf("1"), CloudLibrary.filter(l, "charlie zoio").map { it.id })
+        assertEquals(setOf("1", "2"), CloudLibrary.filter(l, "brown").map { it.id }.toSet())
+        assertEquals(emptyList<String>(), CloudLibrary.filter(l, "brown xyz").map { it.id })
+    }
     @Test fun filtersAndSorts() {
         val l = listOf(ct("1", title = "b", artist = "X", album = "Al1"), ct("2", title = "a", artist = "Y", album = "Al2").copy(format = CloudFormat.FLAC, size = 500))
         assertEquals(listOf("2"), CloudLibrary.filter(l, format = CloudFormat.FLAC).map { it.id })

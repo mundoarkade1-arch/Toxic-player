@@ -31,7 +31,9 @@ object CloudLibrary {
         paths: Map<String, String> = emptyMap()
     ): List<CloudTrack> {
         fun pathOf(t: CloudTrack) = paths[t.parentId] ?: if (t.parentId.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT
-        val q = normalize(query.trim())
+        // Busca por palavras soltas, em qualquer ordem ("brown charlie" acha "Charlie Brown Jr"): cada palavra precisa
+        // estar em algum lugar (título, artista, álbum, nome do arquivo ou pasta). Uma palavra só funciona como antes.
+        val tokens = normalize(query.trim()).split(' ').filter { it.isNotEmpty() }
         return list.filter { t ->
             (format == null || t.format == format) &&
                 (!offlineOnly || t.id in offlineIds) &&
@@ -43,10 +45,15 @@ object CloudLibrary {
                     group.startsWith("G:") -> normalize(genreOf(t)) == normalize(group.drop(2))
                     else -> true
                 } &&
-                (q.isEmpty() || normalize(t.title).contains(q) || normalize(t.artist).contains(q) ||
-                    normalize(t.album).contains(q) || normalize(t.fileName).contains(q) ||
-                    (paths.isNotEmpty() && normalize(pathOf(t)).contains(q)))
+                (tokens.isEmpty() || matchesAll(t, tokens, if (paths.isNotEmpty()) pathOf(t) else null))
         }
+    }
+
+    /** Verdadeiro se TODAS as palavras ([tokens], já normalizadas) aparecem no título, artista, álbum, arquivo ou pasta. */
+    private fun matchesAll(t: CloudTrack, tokens: List<String>, path: String?): Boolean {
+        val hay = normalize(t.title) + " " + normalize(t.artist) + " " + normalize(t.album) + " " + normalize(t.fileName) +
+            (if (path != null) " " + normalize(path) else "")
+        return tokens.all { hay.contains(it) }
     }
 
     fun sort(list: List<CloudTrack>, mode: Int): List<CloudTrack> = when (mode) {

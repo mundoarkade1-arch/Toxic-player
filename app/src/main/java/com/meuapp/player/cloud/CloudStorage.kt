@@ -95,15 +95,24 @@ object CloudStorage {
 
     // ---------- capas ----------
     fun coverFile(fileId: String): File = File(coversDir, safe(fileId) + ".img")
+    /**
+     * Grava a capa. O arquivo temporário tem nome único: a leitura em lote e o pedido de uma capa só (quando a
+     * miniatura aparece na tela) podem gravar a mesma capa ao mesmo tempo, e antes escreviam no mesmo temporário.
+     */
     fun saveCover(fileId: String, bytes: ByteArray): Boolean = try {
-        val f = coverFile(fileId); val tmp = File(f.path + ".tmp")
-        tmp.writeBytes(bytes); tmp.renameTo(f)
+        val f = coverFile(fileId)
+        val tmp = File(f.path + "." + System.nanoTime() + ".tmp")
+        tmp.writeBytes(bytes)
+        val ok = tmp.renameTo(f)
+        if (!ok) tmp.delete()
+        if (ok) com.meuapp.player.CoverLoader.onCoverChanged(fileId)
+        ok
     } catch (e: Exception) { false }
     fun coverStamp(fileId: String): Long = coverFile(fileId).let { if (it.exists()) it.lastModified() else 0L }
     fun coverUri(fileId: String): Uri? = coverFile(fileId).takeIf { it.exists() }?.let { Uri.fromFile(it) }
-    fun deleteCover(fileId: String) { coverFile(fileId).delete() }
+    fun deleteCover(fileId: String) { coverFile(fileId).delete(); com.meuapp.player.CoverLoader.onCoverChanged(fileId) }
     fun coversBytes(): Long = dirSize(coversDir)
-    fun clearCovers() { coversDir.listFiles()?.forEach { it.delete() } }
+    fun clearCovers() { coversDir.listFiles()?.forEach { it.delete() }; com.meuapp.player.CoverLoader.onAllCoversCleared() }
 
     // ---------- offline ----------
     fun offlineFile(fileId: String, fmt: CloudFormat): File = File(offlineDir, safe(fileId) + "." + fmt.extensions.first())

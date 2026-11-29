@@ -1,5 +1,12 @@
 # Estado do projeto
 
+## Capas sob demanda, artistas, voltar do player, busca inteligente (2026-11-28) — NÃO compilado, NÃO testado no aparelho
+- `rememberCover` (Screens.kt): estado + `LaunchedEffect`; sem capa lê `CoverLoader.version` para tentar de novo; se segue sem capa chama `CoverLoader.request(cloudId)` (hook preenchido por `CloudManager`, que tem a fila `requestCover` com 2 leitores, mais novo primeiro, uma vez por música por abertura, para em erro de rede/sessão). `CloudStorage.saveCover/deleteCover/clearCovers` avisam `CoverLoader` (chave do cache inclui a "geração" da capa de cada música).
+- `TracksCover` (PlaylistsScreen.kt) = mosaico de 4 capas diferentes para qualquer lista de músicas; `PlaylistCover` e a capa de pasta nos resultados de busca usam. `FirstCover` (ArtistCover.kt) = uma foto (primeira capa achada) para artista/álbum/pasta.
+- `App` (Screens.kt): telas das abas sempre montadas; o player é desenhado por cima com seu próprio `BackHandler` (registrado depois, então vence os das telas). Não volte a trocar por `if (showPlayer) Player else Telas`: perde a playlist aberta.
+- Busca: `PlaylistSearch.Needle.rank` (6 igual, 5 começa, 4 palavra começa, 3 palavras/sigla, 2 no meio, 1 um erro de letra). `CloudLibrary.filter` por palavras soltas. `rememberFolderMatches` mostra pastas fora das playlists.
+- Para validar: abrir o app conectado e rolar a lista de músicas (capas aparecem em poucos segundos); playlist e pasta com mosaico; "Seus artistas" e lista de Artistas com foto; abrir playlist > tocar > voltar volta para a playlist; buscar "ch", "brown charlie", "cbj" e o nome de uma pasta pequena.
+
 ## Equalizador / processador de carro (2026-11-26) — motor testado na JVM; tela e DspProcessor NÃO compilados
 Ver `docs/AUDITORIA_EQUALIZADOR.md`. Para validar: Actions verde; Mesa de áudio > aba Carro; aplicar um preset de carro e ver **● ATIVO**; tocar música e ver "Motor processando" e as barras graves/médios/agudos; "Comparar: ouvir sem efeitos"; FLAC 24 bits com efeito.
 

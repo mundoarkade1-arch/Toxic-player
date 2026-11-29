@@ -205,6 +205,7 @@ internal fun DriveSongs(vm: PlayerViewModel, cloud: CloudManager, goPlayer: () -
     val searching = cloud.query.isNotBlank()
     // Playlists (pastas) que combinam com a busca aparecem no topo, antes das músicas.
     val matchLists = rememberPlaylistMatches(vm, if (open == null) cloud.query else "")
+    val folderHits = rememberFolderMatches(vm, if (open == null) cloud.query else "")
     val showGroups = open == null && !searching && (cloud.viewMode in 1..3 || cloud.viewMode == 5)
     val groups = remember(base, cloud.viewMode, cloud.formatFilter, offOnly, cloud.offlineIds, cloud.folderPaths) {
         val pool = CloudLibrary.filter(base, "", cloud.formatFilter, offOnly, cloud.offlineIds, null, cloud.folderPaths)
@@ -227,6 +228,13 @@ internal fun DriveSongs(vm: PlayerViewModel, cloud: CloudManager, goPlayer: () -
         if (searching && matchLists.isNotEmpty()) {
             item { Text("Playlists · ${matchLists.size}", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)) }
             items(matchLists, key = { "pl:" + it.path }) { g -> PlaylistSearchRow(vm, g, onOpenPlaylist) }
+        }
+        if (searching && folderHits.isNotEmpty()) {
+            item { Text("Pastas · ${folderHits.size}", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)) }
+            // Abrir a pasta: limpa a busca e entra na pasta (lista as músicas dela, com "Tocar tudo").
+            items(folderHits, key = { "fd:" + it.key }) { h -> FolderSearchRow(vm, h) { k -> cloud.changeQuery(""); cloud.enterGroup(k) } }
+        }
+        if (searching && (matchLists.isNotEmpty() || folderHits.isNotEmpty())) {
             if (filtered.isNotEmpty()) item { Text("Músicas · ${filtered.size}", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
         }
         if (!showGroups && filtered.isNotEmpty()) {
@@ -246,10 +254,17 @@ internal fun DriveSongs(vm: PlayerViewModel, cloud: CloudManager, goPlayer: () -
             }
         } else if (showGroups) {
             items(groups, key = { it.key }) { g ->
-                GroupCard(g.name, g.count, when (cloud.viewMode) { 1 -> Icons.Rounded.Person; 2 -> Icons.Rounded.Album; 5 -> Icons.Rounded.Folder; else -> Icons.Rounded.LibraryMusic }) { cloud.enterGroup(g.key) }
+                val icon = when (cloud.viewMode) { 1 -> Icons.Rounded.Person; 2 -> Icons.Rounded.Album; 5 -> Icons.Rounded.Folder; else -> Icons.Rounded.LibraryMusic }
+                // Artista, álbum e pasta ganham uma foto: a capa da primeira música deles que tiver capa.
+                val withPhoto = cloud.viewMode == 1 || cloud.viewMode == 2 || cloud.viewMode == 5
+                val coverTracks = remember(g.key, base, cloud.playerTracks, cloud.folderPaths, withPhoto) {
+                    if (!withPhoto) emptyList()
+                    else CloudLibrary.filter(base, group = g.key, paths = cloud.folderPaths).take(40).mapNotNull { cloud.trackByNumericId(it.numericId) }
+                }
+                GroupCard(g.name, g.count, icon, coverTracks) { cloud.enterGroup(g.key) }
             }
         } else if (filtered.isEmpty()) {
-            if (matchLists.isEmpty()) item {
+            if (matchLists.isEmpty() && folderHits.isEmpty()) item {
                 EmptyState(
                     if (!cloud.online) Icons.Rounded.CloudOff else Icons.Rounded.Search,
                     if (!cloud.online) "Sem internet e nenhuma música baixada ainda. Baixe músicas pelo menu (três pontinhos) para ouvir offline."
@@ -419,8 +434,14 @@ internal fun FiltersDialog(cloud: CloudManager, onClose: () -> Unit) {
 }
 
 @Composable
-private fun GroupCard(name: String, count: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) =
-    GroupTile(name, count, icon, onClick)
+private fun GroupCard(
+    name: String, count: Int, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    coverTracks: List<com.meuapp.player.Track>, onClick: () -> Unit
+) = GroupTile(
+    name, count, icon,
+    cover = { FirstCover(coverTracks, Modifier.fillMaxSize(), 128) { Icon(icon, null, tint = Neon.Green) } },
+    onClick = onClick
+)
 
 @Composable
 internal fun CloudTrackRow(vm: PlayerViewModel, cloud: CloudManager, t: CloudTrack, onPlay: () -> Unit) {

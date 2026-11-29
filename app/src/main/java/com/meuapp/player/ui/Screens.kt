@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -100,7 +101,6 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
         // Atualização disponível: aparece logo ao abrir o app. Só dá para seguir escolhendo "Atualizar agora" ou "Depois".
         UpdatePrompt(vm) { updateLater = true }
     }
-    BackHandler(enabled = showPlayer) { showPlayer = false }
     BackHandler(enabled = !showPlayer && tab != 0) { tab = 0 }
     Scaffold(
         containerColor = Neon.Bg,
@@ -115,15 +115,20 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
             Column(Modifier.fillMaxSize()) {
                 if (!showPlayer && !vm.cloud.online) OfflineBanner(openDevice)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
+                    // As telas ficam SEMPRE montadas: se saíssemos delas ao abrir o player, a playlist aberta (e a posição
+                    // na lista) se perdia e o voltar levava para o Início. O player abre POR CIMA delas.
+                    Crossfade(targetState = tab, animationSpec = tween(220), label = "tab") { t ->
+                        when (t) {
+                            0 -> CloudScreen(vm, openPlayer, onDevice = openDevice)
+                            1 -> OfflineLibrary(vm, granted, askPerm, openPlayer)
+                            else -> SettingsScreen(vm, granted, askPerm, 0)
+                        }
+                    }
                     if (showPlayer) {
-                        PlayerScreen(vm) { showPlayer = false }
-                    } else {
-                        Crossfade(targetState = tab, animationSpec = tween(220), label = "tab") { t ->
-                            when (t) {
-                                0 -> CloudScreen(vm, openPlayer, onDevice = openDevice)
-                                1 -> OfflineLibrary(vm, granted, askPerm, openPlayer)
-                                else -> SettingsScreen(vm, granted, askPerm, 0)
-                            }
+                        // Registrado DEPOIS das telas de baixo, então o voltar fecha primeiro o player e só minimiza.
+                        BackHandler { showPlayer = false }
+                        Box(Modifier.fillMaxSize().aurora(glowColor).pointerInput(Unit) { }) {
+                            PlayerScreen(vm) { showPlayer = false }
                         }
                     }
                 }
@@ -263,12 +268,26 @@ internal fun NeonSlider(
     )
 }
 
+/**
+ * Capa de uma música para mostrar na tela (miniatura, mini player, player...).
+ * - Se já está na memória, aparece na hora (sem piscar).
+ * - Se não achou o arquivo da capa, tenta de novo sozinha quando [CoverLoader.version] mudar (capa nova chegou) e
+ *   pede para o app buscar essa capa no Drive agora ([CoverLoader.request]). Antes tentava UMA vez só: a lista ficava
+ *   sem capa para sempre, e só o player (que abre depois, quando o arquivo já existe) mostrava.
+ */
 @Composable
 fun rememberCover(track: Track?, size: Int): State<Bitmap?> {
     val ctx = LocalContext.current.applicationContext
-    return produceState<Bitmap?>(null, track?.id, track?.coverStamp, size) {
-        value = if (track == null) null else withContext(Dispatchers.IO) { CoverLoader.load(ctx, track, size) }
+    val state = remember(track?.id, size) { mutableStateOf(if (track == null) null else CoverLoader.peek(track, size)) }
+    val retry = if (state.value == null) CoverLoader.version else -1
+    LaunchedEffect(track?.id, track?.coverStamp, size, retry) {
+        if (track == null) { state.value = null; return@LaunchedEffect }
+        val b = withContext(Dispatchers.IO) { CoverLoader.load(ctx, track, size) }
+        state.value = b
+        val id = track.cloudId
+        if (b == null && id != null) CoverLoader.request(id)
     }
+    return state
 }
 
 internal fun fmt(ms: Long) = "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
@@ -400,13 +419,13 @@ internal fun TrackThumb(track: Track?, now: Boolean, playing: Boolean, size: Dp 
 
 /** Linha de grupo (pasta, artista, álbum, lista, gênero). */
 @Composable
-internal fun GroupTile(name: String, count: Int, icon: ImageVector, onClick: () -> Unit) {
+internal fun GroupTile(name: String, count: Int, icon: ImageVector, cover: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().glass(20.dp).clickable(onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
                 .background(Brush.linearGradient(listOf(Neon.Green.copy(alpha = 0.30f), Neon.Lime.copy(alpha = 0.10f)))),
             contentAlignment = Alignment.Center
-        ) { Icon(icon, null, tint = Neon.Green) }
+        ) { if (cover != null) cover() else Icon(icon, null, tint = Neon.Green) }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(plural(count), fontSize = 12.sp, color = Neon.Dim)
