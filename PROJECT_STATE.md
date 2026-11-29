@@ -1,5 +1,11 @@
 # Estado do projeto
 
+## Mixes do dia pela IA — Etapa C (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `ai/AiDailyMixes.kt` (pura): `shortlist`, `buildPrompt`, `parseReply` (id -> números), `build` (valida e aplica as regras de novo), `merge` (IA no lugar do mix por regras de mesmo id), `toJson`/`fromJson`. `ai/AiMixStore.kt`: mixes do dia e `attempt_day` (um pedido por dia).
+- `PlayerViewModel.aiMixesAuto()` roda em `onIndexLoaded`; `aiDailyMixes` (estado) alimenta o `produceState` do Início. Reserva: `DailyMixes` (regras), intacto.
+- Para validar: Actions verde; abrir o app com chave e internet; "Feito para você" mostra "Mix do dia" com subtítulo "Feito pela IA..." e "Descobertas do dia"; fechar e abrir de novo no mesmo dia não faz novo pedido; sem chave/internet o Início fica como antes.
+- Próximas: D relatório de buscas sem resultado, E IA na busca, listas "em alta" (só depois de confirmar a pesquisa do Google no plano grátis), F organizar o Drive.
+
 ## Gênero automático + playlists por gênero — Etapa B parte 2 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `CloudManager.applyTracks`: música sem gênero ganha o gênero da pasta e, se ainda faltar, o da IA (`genreByArtist` = cache de `ArtistGenreStore`, ligado no `init` do `PlayerViewModel`). `reapplyGenres()` refaz a lista depois de novos gêneros. Guarda `rawTracks` (lista original do índice).
 - `PlayerViewModel.organizeGenres(auto)` / `organizeGenresAuto()`: roda ao abrir (`onIndexLoaded`) e após sincronizar (`onSynced`); `autoGenreFailed` impede nova tentativa na mesma abertura depois de um erro. Ao terminar com algo novo: `cloud.reapplyGenres()` e `smart.reapplyStored()`.

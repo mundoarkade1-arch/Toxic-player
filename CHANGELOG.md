@@ -1,15 +1,14 @@
-## Presets por tipo de saída (Carro, Fone, Caixa)
-- Aba **Presets** do equalizador agora tem 3 abas: **Carro**, **Fone** e **Caixa**. Cada uma abre só os presets daquele tipo.
-- Novos presets: **Grave Estourado** (carro, fone e caixa), **Tudo Forte e Equilibrado**, **Qualidade Hi-Fi**, Funk e Eletrônica, Voz e Sertanejo, Palco do Motorista, Vocal Cristalino, Espacial 3D, Festa, Voz Clara, Ambiente Espacial e Volume Baixo.
-- Os presets de grave forte usam mais recursos do motor ao mesmo tempo: EQ paramétrico, corte de graves, grave virtual, sub-harmônico (fone), limitador só nos graves, multibanda, contorno, Bass Boost e Loudness do sistema.
-- Os 3 **Grave Estourado** (carro, fone e caixa) ficaram com volume bem mais alto (mais ganho, Loudness do sistema em 8 a 9 e limitador em −0,3 dB). O do fone foi renomeado de "Grave Balançando" para "Grave Estourado".
-- Ajuste nos 3 **Grave Estourado** (copiando as configurações do app Music Volume EQ): pré-amplificador +7 dB, compressor lento (ataque 41 ms, liberação 164 ms, razão 2,2, limiar −11 dB, ganho 4 dB) e Loudness no meio; sem limitador de grave rápido, sem multibanda e sem nivelador, para a batida do grave passar seca e inteira. Os outros presets não foram mexidos.
-- Os 6 presets de carro que já existiam não foram mexidos (`CarPresets.kt`).
-- Arquivos: `audio/PresetLibrary.kt` (novo), `audio/AudioFx.kt`, `ui/Screens.kt`, `PresetLibraryTest.kt` (novo). NÃO compilado nem testado no aparelho: conferir no Actions.
-
 # Changelog
 
 ## Não lançado
+### Adicionado (Etapa C: Mix do dia e Descobertas do dia feitos pela IA)
+- **Automático, um pedido por dia**: ao abrir o app, se ainda não houve tentativa hoje e há chave da IA, internet e pelo menos 30 músicas, o app pede ao Gemini o "Mix do dia" e as "Descobertas do dia" (`PlayerViewModel.aiMixesAuto`). Deu certo ou não, NÃO repete até o dia seguinte (429, erro ou resposta fora do formato = o Início continua com os mixes por regras, que NÃO foram apagados: `DailyMixes` é a reserva). O resultado do dia fica no aparelho (`toxic_ai_mixes`).
+- A IA recebe até 600 músicas numeradas (título, artista, gênero; nunca áudio) + resumo do gosto (artistas e gêneros mais ouvidos, do histórico) e devolve SÓ NÚMEROS. Título e texto dos mixes são escritos pelo app. O app confere de novo: no máximo 3 músicas por artista no Mix do dia, 2 nas Descobertas, sem música repetida entre os dois mixes, até 40 músicas, mínimos 10 e 8; nas Descobertas nunca entra artista que o usuário já ouve; sem histórico não há Descobertas. (`ai/AiDailyMixes.kt`, `ai/AiMixStore.kt`)
+- Descobertas: a lista enviada traz muitos artistas que o usuário ainda não ouviu (`AiDailyMixes.shortlist`).
+- No Início (`ui/CloudHome.kt`) os mixes da IA entram no lugar do "Mix do dia" e do "Descubra" por regras (`AiDailyMixes.merge`); manhã/tarde/noite continuam por regras. Cartão novo "Descobertas do dia" com o emoji do Descubra.
+- Os mixes ficam SÓ no Início ("Feito para você"), sem cópia fixa em Playlists (decisão do usuário).
+- Listas "em alta" por gênero: NÃO feitas ainda; precisam de pesquisa na internet (confirmar na documentação atual se o plano grátis do Google permite).
+- Testes novos: `AiDailyMixesTest` (14). NÃO compilado aqui e NÃO testado no aparelho.
 ### Adicionado (Etapa B, parte 2: gêneros automáticos e playlists por gênero)
 - **Automático**: ao abrir o app (e depois de sincronizar) o app pergunta sozinho à IA o gênero dos artistas novos que ainda não têm gênero (só nomes, 80 por vez, só com chave, internet e artista novo). Se der erro (limite grátis, sem internet, resposta fora do formato) ele para e só tenta de novo quando o app for aberto outra vez; nunca faz laço de pedidos. O botão em Ajustes > Assistente de IA continua como reserva. (`PlayerViewModel.organizeGenresAuto`)
 - **O gênero da IA entra nas músicas** sem gênero (ordem: tags, depois pasta "Artistas/<Gênero>/<Cantor>", depois IA), só na memória; o índice guardado não muda. Por isso "Navegue por gênero", "Mix <gênero>", a busca por gênero e as sugestões da IA passam a usar o gênero descoberto. (`CloudManager.genreByArtist`, `reapplyGenres`)

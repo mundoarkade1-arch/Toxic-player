@@ -56,6 +56,7 @@ import com.meuapp.player.cloud.CloudTrack
 import com.meuapp.player.cloud.GenreArt
 import com.meuapp.player.cloud.PlaylistSearch
 import com.meuapp.player.cloud.SyncProgress
+import com.meuapp.player.ai.AiDailyMixes
 import com.meuapp.player.taste.Candidate
 import com.meuapp.player.taste.DailyMix
 import com.meuapp.player.taste.DailyMixes
@@ -92,7 +93,8 @@ fun CloudHome(
     val rediscover = remember(all) { CloudHomeLogic.shuffled(all, seed + 7, 15) }
     // Mix do dia, Descubra e mix do período (manhã/tarde/noite): vêm do histórico de escuta, sem internet.
     // O cálculo roda em segundo plano; enquanto não termina (ou se falhar), vale o mix aleatório de antes.
-    val personal by produceState(emptyList<DailyMix>(), all, seed) {
+    val aiMixes = vm.aiDailyMixes   // mixes de hoje feitos pela IA (vazio = só os mixes por regras)
+    val personal by produceState(emptyList<DailyMix>(), all, seed, aiMixes) {
         val cands = ArrayList<Candidate>(all.size)
         val genreByKey = HashMap<String, String>()
         for (c in all) { val k = "c:${c.id}"; cands.add(Candidate(k, c.title, c.artist, c.genre, c.addedMs)); genreByKey[k] = c.genre }
@@ -100,9 +102,11 @@ fun CloudHome(
         val profile = vm.history.profile({ genreByKey[it] ?: "" })
         val now = System.currentTimeMillis()
         val hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        value = withContext(Dispatchers.Default) {
+        val rule = withContext(Dispatchers.Default) {
             try { DailyMixes.build(cands, profile, entries, now, hr) } catch (e: Exception) { emptyList() }
         }
+        // O que a IA fez hoje entra no lugar do Mix do dia e do Descubra por regras; sem IA, ficam os de regras.
+        value = AiDailyMixes.merge(rule, aiMixes)
     }
     val mixes = remember(all, personal) {
         val out = ArrayList<Mix>()

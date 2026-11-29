@@ -39,6 +39,8 @@ import com.meuapp.player.cloud.DriveApi
 import com.meuapp.player.cloud.SmartInfo
 import com.meuapp.player.cloud.SmartMatcher
 import com.meuapp.player.cloud.SmartPlaylistManager
+import com.meuapp.player.ai.AiDailyMixes
+import com.meuapp.player.ai.AiMixStore
 import com.meuapp.player.ai.AiPlaylistLogic
 import com.meuapp.player.ai.ArtistGenreLogic
 import com.meuapp.player.ai.ArtistGenreStore
@@ -47,6 +49,7 @@ import com.meuapp.player.ai.AiSettings
 import com.meuapp.player.ai.AiUiState
 import com.meuapp.player.ai.GeminiClient
 import com.meuapp.player.taste.Candidate
+import com.meuapp.player.taste.DailyMix
 import com.meuapp.player.taste.MusicRecommendationEngine
 import com.meuapp.player.taste.ContextualPlaylistGenerator
 import com.meuapp.player.taste.DailyDiscoveryGate
@@ -194,7 +197,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         AudioFx.init(app)
         loadPlaylists()
         try { connectivity?.registerDefaultNetworkCallback(netCallback) } catch (e: Exception) { /* sem monitor de rede: retomada só manual */ }
-        cloud.onIndexLoaded = { syncOrRestore(); refreshCurrent(); refreshQueue(); smart.reapplyStored(); runDailyDiscoveries(); cloud.maybeAutoSync(); organizeGenresAuto() }
+        cloud.onIndexLoaded = { syncOrRestore(); refreshCurrent(); refreshQueue(); smart.reapplyStored(); runDailyDiscoveries(); cloud.maybeAutoSync(); organizeGenresAuto(); aiMixesAuto() }
         cloud.onSynced = { smart.onLibrarySynced(); organizeGenresAuto() }
         val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
         val future = MediaController.Builder(app, token).buildAsync()
@@ -701,6 +704,57 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                     // Os gêneros novos entram nas músicas e as playlists por gênero são refeitas.
                     try { cloud.reapplyGenres(); smart.reapplyStored() } catch (e: Exception) { /* nunca derruba o app */ }
                 }
+            }
+        }
+    }
+
+    // ---------- Mixes do dia feitos pela IA (Etapa C): um pedido por dia; sem IA vale o mix por regras ----------
+    private val aiMixStore = AiMixStore(app)
+    /** Mixes da IA de hoje (vazio = o Início usa os mixes por regras). */
+    var aiDailyMixes by mutableStateOf<List<DailyMix>>(aiMixStore.loadFor(System.currentTimeMillis() / 86_400_000L)); private set
+    private var aiMixWorking = false
+
+    /**
+     * Roda sozinho ao abrir o app: se ainda não houve tentativa hoje, há chave, internet e músicas, pede à IA o Mix do dia e as
+     * Descobertas do dia. UM pedido por dia: deu certo ou não, não repete até amanhã (429, erro ou resposta fora do formato =
+     * o Início continua com os mixes por regras). Só vão título, artista e gênero das músicas, nunca o áudio.
+     */
+    fun aiMixesAuto() {
+        if (aiMixWorking || !aiSettings.hasKey || !cloud.online) return
+        val now = System.currentTimeMillis()
+        val today = now / 86_400_000L
+        if (aiMixStore.attemptDay() == today) return
+        val lib = cloud.tracks
+        if (lib.size < 30) return
+        aiMixStore.markAttempt(today)
+        aiMixWorking = true
+        viewModelScope.launch {
+            try {
+                val prep = withContext(Dispatchers.Default) {
+                    val cands = ArrayList<Candidate>(lib.size)
+                    val genreByKey = HashMap<String, String>()
+                    for (c in lib) { val k = "c:${c.id}"; cands.add(Candidate(k, c.title, c.artist, c.genre, c.addedMs)); genreByKey[k] = c.genre }
+                    val profile = history.profile({ genreByKey[it] ?: "" }, now)
+                    val entries = history.entriesByKey()
+                    val ranked = MusicRecommendationEngine(today).recommend(cands, profile, entries, now, 300).map { it.key }
+                    val songs = AiDailyMixes.shortlist(cands, ranked, { profile.isKnownArtist(it) }, today)
+                    val prompt = AiDailyMixes.buildPrompt(songs, profile.topArtists(15).map { it.name }, profile.topGenres(6).map { it.name })
+                    Triple(songs, profile, prompt)
+                }
+                val (songs, profile, prompt) = prep
+                when (val r = GeminiClient.generate(aiSettings.key(), aiSettings.models(), prompt, 0.9)) {
+                    is AiResult.Fail -> { /* sem mix da IA hoje; vale o mix por regras */ }
+                    is AiResult.Ok -> {
+                        val mixes = AiDailyMixes.build(r.text, songs, { profile.isKnownArtist(it) }, !profile.isEmpty, !profile.isEmpty)
+                        if (mixes.isNotEmpty()) { aiMixStore.save(today, mixes); aiDailyMixes = mixes }
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                /* nunca derruba o app: vale o mix por regras */
+            } finally {
+                aiMixWorking = false
             }
         }
     }

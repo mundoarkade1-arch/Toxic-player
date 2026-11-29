@@ -50,7 +50,7 @@ object GenreArt {
         val k = CloudLibrary.normalize(title).trim()
         return when {
             k == "mix do dia" -> "🎧"
-            k == "descubra" -> "🔭"
+            k == "descubra" || k == "descobertas do dia" -> "🔭"
             k == "sua manha" -> "🌅"
             k == "sua tarde" -> "🌇"
             k == "sua noite" -> "🌙"
