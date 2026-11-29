@@ -355,9 +355,9 @@ object AudioFx {
         setActive(name)
     }
 
-    /** Aplica um preset de carro pronto ([CarPresets]). Devolve false se o nome não existe. */
+    /** Aplica um preset pronto de carro, fone ou caixa ([CarPresets] e [PresetLibrary]). Devolve false se o nome não existe. */
     fun applyCarPreset(name: String): Boolean {
-        val txt = CarPresets.ALL[name] ?: return false
+        val txt = CarPresets.ALL[name] ?: PresetLibrary.json(name) ?: return false
         return try { restore(JSONObject(txt)); apply(); setActive(name); true } catch (e: Exception) { false }
     }
 

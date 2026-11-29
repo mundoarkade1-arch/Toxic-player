@@ -1,3 +1,10 @@
+## Presets por tipo de saída (Carro, Fone, Caixa)
+- Aba **Presets** do equalizador agora tem 3 abas: **Carro**, **Fone** e **Caixa**. Cada uma abre só os presets daquele tipo.
+- Novos presets: **Grave Estourado** (carro, fone e caixa), **Grave Balançando** (fone), **Tudo Forte e Equilibrado**, **Qualidade Hi-Fi**, Funk e Eletrônica, Voz e Sertanejo, Palco do Motorista, Vocal Cristalino, Espacial 3D, Festa, Voz Clara, Ambiente Espacial e Volume Baixo.
+- Os presets de grave forte usam mais recursos do motor ao mesmo tempo: EQ paramétrico, corte de graves, grave virtual, sub-harmônico (fone), limitador só nos graves, multibanda, contorno, Bass Boost e Loudness do sistema.
+- Os 6 presets de carro que já existiam não foram mexidos (`CarPresets.kt`).
+- Arquivos: `audio/PresetLibrary.kt` (novo), `audio/AudioFx.kt`, `ui/Screens.kt`, `PresetLibraryTest.kt` (novo). NÃO compilado nem testado no aparelho: conferir no Actions.
+
 # Changelog
 
 ## Não lançado
