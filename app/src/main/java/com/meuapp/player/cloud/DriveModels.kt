@@ -17,6 +17,9 @@ data class DriveFile(
 
 data class DriveFolder(val id: String, val name: String, val parentId: String)
 
+/** Atalho do Drive: está na pasta [parentId] e aponta para o arquivo [targetId]. */
+data class DriveShortcut(val id: String, val targetId: String, val parentId: String)
+
 /** Arquivo qualquer (não só áudio) achado por nome; usado para o JSON de playlists. */
 data class DriveNamedFile(val id: String, val name: String, val modifiedTime: String, val size: Long)
 
@@ -61,6 +64,22 @@ object DriveJson {
             val o = arr.optJSONObject(i) ?: continue
             val id = o.optString("id").takeIf { it.isNotBlank() && ID_REGEX.matches(it) } ?: continue
             out += DriveFolder(id, o.optString("name"), o.optJSONArray("parents")?.optString(0).orEmpty())
+        }
+        return out to j.optString("nextPageToken").ifBlank { null }
+    }
+
+    /** Atalhos e o token da próxima página. Atalho na lixeira, sem destino ou sem pasta é ignorado. */
+    fun parseShortcutsPage(text: String): Pair<List<DriveShortcut>, String?> {
+        val j = JSONObject(text)
+        val arr = j.optJSONArray("files")
+        val out = ArrayList<DriveShortcut>()
+        if (arr != null) for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optBoolean("trashed", false)) continue
+            val id = o.optString("id").takeIf { ID_REGEX.matches(it) } ?: continue
+            val target = o.optJSONObject("shortcutDetails")?.optString("targetId").orEmpty().takeIf { ID_REGEX.matches(it) } ?: continue
+            val parent = o.optJSONArray("parents")?.optString(0).orEmpty().takeIf { it.isNotBlank() } ?: continue
+            out += DriveShortcut(id, target, parent)
         }
         return out to j.optString("nextPageToken").ifBlank { null }
     }

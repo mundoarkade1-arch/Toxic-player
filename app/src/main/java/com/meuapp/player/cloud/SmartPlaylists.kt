@@ -189,7 +189,7 @@ class SmartMatcher(private val library: List<CloudTrack>) {
         if (want.isEmpty()) return emptyList()
         val matchByParent = HashMap<String, Boolean>()       // uma conta por pasta, não por música
         return library.filter { t ->
-            matchByParent.getOrPut(t.parentId) { paths[t.parentId]?.let { key(it.substringAfterLast('/')) == want } == true }
+            t.folderIds.any { id -> matchByParent.getOrPut(id) { paths[id]?.let { key(it.substringAfterLast('/')) == want } == true } }
         }
     }
 

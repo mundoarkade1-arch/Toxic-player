@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+### Adicionado (atalhos do Drive)
+- O app agora lê **atalhos** do Drive: a música com um atalho em outra pasta aparece nas duas (playlist da pasta, tela de pastas e busca), conta para o mínimo de 20 e continua sendo UMA só na biblioteca. Toca o arquivo original. Os atalhos são lidos por inteiro a cada sincronização; se falhar, vale o que já estava. O app continua só LENDO o Drive. (`cloud/Shortcuts.kt`, `DriveApi.listShortcuts`, `CloudTrack.shortcutParents`)
+- Teste novo: `ShortcutsTest` (5).
 ### Adicionado (Etapa D: relatório de buscas sem resultado)
 - Quando a busca do Início não acha nada (nem playlist, nem pasta, nem música), o app anota o texto em segundo plano, depois de 1,5 s sem mudar, só com internet e biblioteca carregada, e ignora busca com menos de 2 letras. O mesmo texto (sem acento/maiúscula/espaço a mais) soma na mesma linha (quantas vezes e quando foi a última). Guarda no máximo 200 textos de até 60 letras. Fica só neste aparelho (`toxic_search_misses`). (`cloud/SearchMissLog.kt` pura, `cloud/SearchMissStore.kt`, `PlayerViewModel.recordSearchMiss`, gancho em `ui/CloudHome.kt`)
 - Tela nova em Ajustes > App e dados > **Buscas sem resultado** (página 8): lista das mais buscadas primeiro, botão "Copiar a lista" (para levar ao site/IA de organização do Drive que o usuário vai fazer à parte) e "Apagar a lista" (pede confirmação). (`ui/SearchMissesPage.kt`, `ui/SettingsScreen.kt`)

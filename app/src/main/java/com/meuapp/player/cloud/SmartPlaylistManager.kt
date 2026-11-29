@@ -173,7 +173,7 @@ class SmartPlaylistManager(
     /** Assinatura barata da biblioteca + arquivo: se não mudou desde a última vez, não precisa refazer a conta. */
     private fun signature(lib: List<CloudTrack>, file: SmartFile, pathsNow: Map<String, String>): String {
         var h = 1L
-        for (t in lib) h = h * 31 + t.id.hashCode() + t.parentId.hashCode() * 7L + t.title.hashCode() * 13L + t.artist.hashCode() * 17L
+        for (t in lib) h = h * 31 + t.id.hashCode() + t.parentId.hashCode() * 7L + t.shortcutParents.hashCode() * 19L + t.title.hashCode() * 13L + t.artist.hashCode() * 17L
         return "${lib.size}:$h:${pathsNow.hashCode()}:${file.generated}:${file.playlists.size}"
     }
 

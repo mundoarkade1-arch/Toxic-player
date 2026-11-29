@@ -59,6 +59,16 @@ class DriveApi(private val tokens: TokenProvider = DefaultTokens) {
         return DriveJson.parseFoldersPage(getText(sb.toString()))
     }
 
+    /** Lista os atalhos do Drive, para a música aparecer também nas pastas que só têm o atalho. Só LÊ. */
+    fun listShortcuts(pageToken: String?): Pair<List<DriveShortcut>, String?> {
+        val q = "mimeType='application/vnd.google-apps.shortcut' and trashed=false"
+        val sb = StringBuilder("/files?q=").append(enc(q))
+            .append("&fields=").append(enc("nextPageToken,files(id,parents,shortcutDetails(targetId),trashed)"))
+            .append("&pageSize=").append(CloudConfig.PAGE_SIZE).append("&spaces=drive&corpora=user")
+        if (pageToken != null) sb.append("&pageToken=").append(enc(pageToken))
+        return DriveJson.parseShortcutsPage(getText(sb.toString()))
+    }
+
     /**
      * Acha o "playlists-inteligentes.json" criado pelo site: primeiro dentro da pasta "Toxic Playlists";
      * se não achar a pasta, procura o arquivo em qualquer lugar. Devolve o mais recente. Só LÊ (drive.readonly).

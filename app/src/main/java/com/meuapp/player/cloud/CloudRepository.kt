@@ -62,7 +62,15 @@ class CloudRepository(ctx: Context, private val api: DriveApi = DriveApi()) {
 
     /** Caminho de pasta de cada pasta-pai usada pelas músicas. */
     fun pathsFor(list: List<CloudTrack>): Map<String, String> = synchronized(lock) {
-        list.map { it.parentId }.distinct().associateWith { CloudFolders.pathOf(it, folders) }
+        list.flatMap { listOf(it.parentId) + it.shortcutParents }.distinct().associateWith { CloudFolders.pathOf(it, folders) }
+    }
+
+    private fun refreshShortcuts() {
+        val all = ArrayList<DriveShortcut>()
+        var page: String? = null
+        do { val p = api.listShortcuts(page); all += p.first; page = p.second } while (page != null)
+        // Só aplica com a lista COMPLETA: se uma página falhar, vale o que já estava.
+        synchronized(lock) { Shortcuts.changed(map.values, all).forEach { map[it.id] = it } }
     }
 
     private fun refreshFolders() {
@@ -146,6 +154,8 @@ class CloudRepository(ctx: Context, private val api: DriveApi = DriveApi()) {
             val pl = plan!!
             apply(pl)
             applyParents(seen)
+            // Atalhos: lidos por inteiro a cada sincronização. Falha aqui mantém os que já estavam.
+            try { if (synchronized(lock) { map.isNotEmpty() }) refreshShortcuts() } catch (e: CancellationException) { throw e } catch (e: CloudException) { }
             // Pastas: falha aqui não impede a sincronização das músicas (o caminho só fica desatualizado).
             try { if (synchronized(lock) { map.isNotEmpty() }) refreshFolders() } catch (e: CancellationException) { throw e } catch (e: CloudException) { }
             if (full) prefs.edit().putInt("schema", SCHEMA).apply()

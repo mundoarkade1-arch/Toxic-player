@@ -190,3 +190,6 @@ Regras: não mudar cores nem o estilo de vidro; não mudar o formato do `toxic-p
 - **Sem internet** (`CloudManager.online`, `ConnectivityManager.registerDefaultNetworkCallback`): faixa leve "Sem internet. Mostrando o que está salvo no aparelho." com atalho "No aparelho"; Início, Buscar e Biblioteca > Músicas mostram só músicas baixadas; a sincronização automática não roda sem rede e roda quando a rede volta (se passaram 6 h). Músicas de playlists que não foram baixadas ainda tentam tocar e mostram o erro de rede de sempre.
 - **Não mudou:** cores, estilo de vidro, formato do `toxic-playlists` v2, testes automáticos existentes (nenhum deles toca a interface).
 - **Para validar:** build do Actions; login/reconexão; Ajustes > Avançado; filtros; modo avião (faixa de "sem internet" e lista só com baixadas); "Continuar ouvindo" retomando a posição.
+
+## Atalhos do Drive
+- `cloud/Shortcuts.kt` liga atalhos às músicas (`CloudTrack.shortcutParents`). Quem usar a pasta de uma música deve usar `folderIds`. O site cria os atalhos antes de mandar cópias idênticas para a lixeira. Falta testar no aparelho.

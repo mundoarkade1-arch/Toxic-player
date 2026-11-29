@@ -30,7 +30,6 @@ object CloudLibrary {
         offlineOnly: Boolean = false, offlineIds: Set<String> = emptySet(), group: String? = null,
         paths: Map<String, String> = emptyMap()
     ): List<CloudTrack> {
-        fun pathOf(t: CloudTrack) = paths[t.parentId] ?: if (t.parentId.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT
         // Busca por palavras soltas, em qualquer ordem ("brown charlie" acha "Charlie Brown Jr"): cada palavra precisa
         // estar em algum lugar (título, artista, álbum, nome do arquivo ou pasta). Uma palavra só funciona como antes.
         val tokens = normalize(query.trim()).split(' ').filter { it.isNotEmpty() }
@@ -41,13 +40,17 @@ object CloudLibrary {
                     group == null -> true
                     group.startsWith("A:") -> t.artist == group.drop(2)
                     group.startsWith("B:") -> t.album == group.drop(2)
-                    group.startsWith("F:") -> pathOf(t).let { p -> val g = group.drop(2); p == g || p.startsWith("$g/") }
+                    group.startsWith("F:") -> pathsOf(t, paths).any { p -> val g = group.drop(2); p == g || p.startsWith("$g/") }
                     group.startsWith("G:") -> normalize(genreOf(t)) == normalize(group.drop(2))
                     else -> true
                 } &&
-                (tokens.isEmpty() || matchesAll(t, tokens, if (paths.isNotEmpty()) pathOf(t) else null))
+                (tokens.isEmpty() || matchesAll(t, tokens, if (paths.isNotEmpty()) pathsOf(t, paths).joinToString(" ") else null))
         }
     }
+
+    /** Caminhos de todas as pastas em que a música aparece (arquivo e atalhos). */
+    private fun pathsOf(t: CloudTrack, paths: Map<String, String>): List<String> =
+        t.folderIds.map { paths[it] ?: if (it.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT }
 
     /** Verdadeiro se TODAS as palavras ([tokens], já normalizadas) aparecem no título, artista, álbum, arquivo ou pasta. */
     private fun matchesAll(t: CloudTrack, tokens: List<String>, path: String?): Boolean {
@@ -64,7 +67,7 @@ object CloudLibrary {
     fun searchIndex(list: List<CloudTrack>, paths: Map<String, String>): HashMap<String, String> {
         val out = HashMap<String, String>(list.size * 2 + 16)
         for (t in list) {
-            val path = if (paths.isNotEmpty()) " " + normalize(paths[t.parentId] ?: if (t.parentId.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT) else ""
+            val path = if (paths.isNotEmpty()) " " + normalize(pathsOf(t, paths).joinToString(" ")) else ""
             out[t.id] = normalize(t.title) + " " + normalize(t.artist) + " " + normalize(t.album) + " " + normalize(t.fileName) + path
         }
         return out
@@ -104,9 +107,12 @@ object CloudLibrary {
     fun folders(list: List<CloudTrack>, paths: Map<String, String>): List<Group> {
         val counts = HashMap<String, Int>()
         for (t in list) {
-            val p = paths[t.parentId] ?: if (t.parentId.isBlank()) CloudFolders.OTHER else CloudFolders.ROOT
-            var acc = ""
-            for (seg in p.split('/')) { acc = if (acc.isEmpty()) seg else "$acc/$seg"; counts[acc] = (counts[acc] ?: 0) + 1 }
+            val seen = HashSet<String>()      // a música conta uma vez por pasta, mesmo com atalhos em subpastas
+            for (p in pathsOf(t, paths)) {
+                var acc = ""
+                for (seg in p.split('/')) { acc = if (acc.isEmpty()) seg else "$acc/$seg"; seen += acc }
+            }
+            for (k in seen) counts[k] = (counts[k] ?: 0) + 1
         }
         return counts.map { (p, n) -> Group("F:$p", p.replace("/", " / "), n) }.sortedBy { normalize(it.key) }
     }

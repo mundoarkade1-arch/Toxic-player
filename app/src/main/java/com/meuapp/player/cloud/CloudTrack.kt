@@ -22,8 +22,13 @@ data class CloudTrack(
     val metaState: Int,
     val genre: String = "",          // "" = sem gênero nas tags
     val addedMs: Long = 0L,           // quando o arquivo entrou no Drive (0 = desconhecido)
-    val parentId: String = ""         // pasta do Drive
+    val parentId: String = "",        // pasta do Drive onde o arquivo de verdade está
+    val shortcutParents: List<String> = emptyList()   // outras pastas que têm um ATALHO para esta música
 ) {
+    /** Todas as pastas em que a música aparece: a do arquivo e as dos atalhos, sem repetir. */
+    val folderIds: List<String> get() =
+        if (shortcutParents.isEmpty()) listOf(parentId) else (listOf(parentId) + shortcutParents).filter { it.isNotBlank() }.distinct()
+
     /** Id numérico estável e negativo: nunca colide com os ids positivos do MediaStore e serve para playlists/favoritas. */
     val numericId: Long get() = numericIdFor(id)
 
@@ -32,6 +37,7 @@ data class CloudTrack(
         .put("d", durationMs).put("s", size).put("f", format.name).put("m", modifiedTime)
         .put("h", md5 ?: JSONObject.NULL).put("c", hasCover).put("ms", metaState)
         .put("g", genre).put("ad", addedMs).put("p", parentId)
+        .put("sp", JSONArray(shortcutParents))
 
     companion object {
         const val UNKNOWN_ARTIST = "Artista desconhecido"
@@ -52,7 +58,8 @@ data class CloudTrack(
                 if (o.isNull("h")) null else o.optString("h").ifBlank { null }, o.optBoolean("c"),
                 // Índice antigo (sem gênero): relê as tags uma vez para descobrir o gênero.
                 if (o.has("g")) o.optInt("ms") else MetaState.PENDING,
-                o.optString("g"), o.optLong("ad"), o.optString("p")
+                o.optString("g"), o.optLong("ad"), o.optString("p"),
+                o.optJSONArray("sp")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } } ?: emptyList()
             )
         }
 

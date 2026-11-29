@@ -170,7 +170,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         val l = l0.map { t ->
             if (t.genre.isNotBlank()) t
             else {
-                val g = CloudHomeLogic.genreFromPath(paths[t.parentId]).ifEmpty { if (ai.isEmpty()) "" else ArtistGenreLogic.effectiveGenre(t, ai) }
+                val g = t.folderIds.map { CloudHomeLogic.genreFromPath(paths[it]) }.firstOrNull { it.isNotEmpty() }.orEmpty().ifEmpty { if (ai.isEmpty()) "" else ArtistGenreLogic.effectiveGenre(t, ai) }
                 if (g.isEmpty()) t else t.copy(genre = g)
             }
         }
