@@ -87,6 +87,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # IA (opcional): sem o secret o app compila igual, só fica sem chave embutida.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Validar APK (assinatura, versão e pacote)
