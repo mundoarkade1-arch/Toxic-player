@@ -184,6 +184,15 @@ fun CloudHome(
     val matchLists = rememberPlaylistMatches(vm, settled)
     // Pastas do Drive que não viraram playlist (poucas músicas) também aparecem na busca.
     val folderHits = rememberFolderMatches(vm, settled)
+    // Busca que não achou nada (nem playlist, nem pasta, nem música) vai para o relatório em Ajustes. Espera um pouco:
+    // se você continuar digitando, não conta. Sem internet ou sem músicas na biblioteca não conta (o resultado não vale).
+    val nothingFound = searching && searchReady && found.isEmpty() && matchLists.isEmpty() && folderHits.isEmpty()
+    LaunchedEffect(settled, nothingFound, cloud.online) {
+        if (nothingFound && cloud.online && cloud.tracks.isNotEmpty() && settled.trim().length >= 2) {
+            delay(1500)
+            vm.recordSearchMiss(settled)
+        }
+    }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
         item {
             Column {

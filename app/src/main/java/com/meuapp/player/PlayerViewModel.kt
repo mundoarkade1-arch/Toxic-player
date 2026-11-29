@@ -37,6 +37,8 @@ import com.meuapp.player.cloud.CloudLibrary
 import com.meuapp.player.cloud.CloudManager
 import com.meuapp.player.cloud.CloudPlayback
 import com.meuapp.player.cloud.DriveApi
+import com.meuapp.player.cloud.SearchMissLog
+import com.meuapp.player.cloud.SearchMissStore
 import com.meuapp.player.cloud.SmartInfo
 import com.meuapp.player.cloud.SmartMatcher
 import com.meuapp.player.cloud.SmartPlaylistManager
@@ -707,6 +709,23 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    // ---------- Relatório de buscas sem resultado (Etapa D): só neste aparelho ----------
+    private val searchMissStore = SearchMissStore(app)
+    var searchMisses by mutableStateOf<List<SearchMissLog.Entry>>(searchMissStore.all()); private set
+
+    /** A busca [text] não achou nada (nem playlist, nem pasta, nem música). Anota no relatório. */
+    fun recordSearchMiss(text: String) {
+        val next = SearchMissLog.record(searchMisses, text, System.currentTimeMillis())
+        if (next === searchMisses) return
+        searchMisses = next
+        searchMissStore.save(next)
+    }
+
+    fun clearSearchMisses() {
+        searchMisses = emptyList()
+        searchMissStore.clear()
     }
 
     // ---------- Mixes do dia feitos pela IA (Etapa C): um dia, uma tentativa; sem IA vale o mix por regras ----------

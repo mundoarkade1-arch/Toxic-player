@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Relatório de buscas sem resultado — Etapa D (2026-11-29) — NÃO compilado, NÃO testado no aparelho
+- `SearchMissLog` (pura) + `SearchMissStore`; `PlayerViewModel.searchMisses` / `recordSearchMiss` / `clearSearchMisses`; gancho `LaunchedEffect` no `CloudHome` (espera 1,5 s); página 8 em `SettingsScreen` (`SearchMissesPage`).
+- Fora do plano por decisão do usuário: etapa E (IA na busca) e etapa F (organizar o Drive; ele fará à parte).
+- Para validar: Actions verde; buscar algo que não existe (ex.: "zzzqq"), esperar 2 segundos; Ajustes > App e dados > Buscas sem resultado mostra o texto; "Copiar a lista" copia; "Apagar a lista" esvazia.
+
 ## Lista "<Gênero> para hoje" pela IA — Etapa C parte 2 (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `AiDailyMixes`: `genreSongs`, `buildGenrePrompt` (grupos g1..g3 com numeração contínua), `buildGenre` (checa que o número é do grupo certo), `parseIds`; ids de mix de gênero = `genre:<gênero normalizado>`; `merge` põe esses no fim; `fromJson` aceita o prefixo `genre:`.
 - `PlayerViewModel.aiMixesAuto()`: 1º pedido (mix + descobertas) e 2º pedido (gêneros) na mesma tentativa do dia. `CloudHome` esconde o "Mix <gênero>" por regras quando a IA fez o do gênero. `GenreArt.mixEmoji` entende " para hoje".

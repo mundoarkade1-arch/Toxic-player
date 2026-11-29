@@ -1,6 +1,11 @@
 # Changelog
 
 ## Não lançado
+### Adicionado (Etapa D: relatório de buscas sem resultado)
+- Quando a busca do Início não acha nada (nem playlist, nem pasta, nem música), o app anota o texto em segundo plano, depois de 1,5 s sem mudar, só com internet e biblioteca carregada, e ignora busca com menos de 2 letras. O mesmo texto (sem acento/maiúscula/espaço a mais) soma na mesma linha (quantas vezes e quando foi a última). Guarda no máximo 200 textos de até 60 letras. Fica só neste aparelho (`toxic_search_misses`). (`cloud/SearchMissLog.kt` pura, `cloud/SearchMissStore.kt`, `PlayerViewModel.recordSearchMiss`, gancho em `ui/CloudHome.kt`)
+- Tela nova em Ajustes > App e dados > **Buscas sem resultado** (página 8): lista das mais buscadas primeiro, botão "Copiar a lista" (para levar ao site/IA de organização do Drive que o usuário vai fazer à parte) e "Apagar a lista" (pede confirmação). (`ui/SearchMissesPage.kt`, `ui/SettingsScreen.kt`)
+- Decisões do usuário (2026-11-29): NÃO fazer a IA na busca (etapa E) e NÃO organizar o Drive neste app (etapa F): ele fará isso à parte, em outra IA no Drive ou no site dele.
+- Testes novos: `SearchMissLogTest` (6). NÃO compilado aqui e NÃO testado no aparelho.
 ### Adicionado (Etapa C, parte 2: lista "<Gênero> para hoje" feita pela IA)
 - Depois do Mix do dia e das Descobertas, o app faz um segundo pedido (pausa de 4 s) e a IA monta uma lista por gênero, **"Funk para hoje"**, "Sertanejo para hoje"..., para até 3 gêneros que o usuário mais ouve (sem histórico, os maiores da biblioteca; só gêneros com 20+ músicas). De 10 a 30 músicas, no máximo 3 por artista, só músicas do próprio gênero. A IA devolve só números; o título é escrito pelo app. Continua UMA tentativa por dia para cada parte (principal e gêneros, `attempt_day` e `genre_attempt_day`); se o 2º pedido falhar, ficam os mixes já salvos. Quem já fez a parte principal hoje só faz a dos gêneros. (`AiDailyMixes.genreSongs/buildGenrePrompt/buildGenre`, `PlayerViewModel.aiMixesAuto`)
 - Fica no Início ("Feito para você"), no fim da lista de mixes da IA; quando existe a lista do gênero, o "Mix <gênero>" por regras do mesmo gênero não aparece repetido. Emoji do gênero no cartão.
