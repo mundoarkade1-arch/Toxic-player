@@ -46,14 +46,44 @@ class ArtistPlaylistsTest {
         assertEquals(listOf("Rick e Renner"), f.playlists.map { it.name })
     }
 
-    @Test fun featIsCutAndKeepsTheFirstArtist() {
-        assertEquals("Anitta", ArtistPlaylists.primaryArtist("Anitta feat. Snoop Dogg"))
-        assertEquals("Anitta", ArtistPlaylists.primaryArtist("Anitta (ft. Snoop)"))
-        assertEquals("Anitta", ArtistPlaylists.primaryArtist("Anitta featuring X"))
-        assertEquals("Jorge & Mateus", ArtistPlaylists.primaryArtist("Jorge & Mateus"))
-        assertEquals("Ferrari", ArtistPlaylists.primaryArtist("Ferrari"))
-        val lib = many("Anitta", 6, "a") + many("Anitta feat. Snoop", 4, "b")
-        assertEquals(10, ArtistPlaylists.build(lib)!!.playlists.single().tracks.size)
+    @Test fun featSplitsIntoEveryArtist() {
+        assertEquals(listOf("Anitta", "Snoop Dogg"), ArtistPlaylists.artistsOf("Anitta feat. Snoop Dogg", "x"))
+        assertEquals(listOf("Anitta", "Snoop"), ArtistPlaylists.artistsOf("Anitta (ft. Snoop)", "x"))
+        assertEquals(listOf("Anitta", "X"), ArtistPlaylists.artistsOf("Anitta featuring X", "x"))
+        assertEquals(listOf("Anitta", "Snoop", "Ludmilla"), ArtistPlaylists.artistsOf("Anitta, Snoop; Ludmilla", "x"))
+        assertEquals(listOf("Anitta", "Snoop"), ArtistPlaylists.artistsOf("Anitta x Snoop", "x"))
+        assertEquals(listOf("Jorge & Mateus"), ArtistPlaylists.artistsOf("Jorge & Mateus", "x"))
+        assertEquals(listOf("Rick e Renner"), ArtistPlaylists.artistsOf("Rick e Renner", "x"))
+        assertEquals(listOf("Ferrari"), ArtistPlaylists.artistsOf("Ferrari", "x"))
+        // Nome que começa com "Ft" não é cortado.
+        assertEquals(listOf("Ft Island"), ArtistPlaylists.artistsOf("Ft Island", "x"))
+    }
+
+    @Test fun featInTheTitleCounts() {
+        assertEquals(listOf("Anitta", "Snoop Dogg"), ArtistPlaylists.artistsOf("Anitta", "Hit (feat. Snoop Dogg)"))
+        assertEquals(listOf("Anitta", "Jorge & Mateus"), ArtistPlaylists.artistsOf("Anitta", "Hit [ft. Jorge & Mateus]"))
+        // Mesmo artista no campo e no título: uma vez só.
+        assertEquals(listOf("Anitta"), ArtistPlaylists.artistsOf("Anitta", "Hit (feat. anitta)"))
+        // Artista desconhecido, mas o título cita a participação.
+        assertEquals(listOf("Snoop"), ArtistPlaylists.artistsOf(CloudTrack.UNKNOWN_ARTIST, "Hit (feat. Snoop)"))
+    }
+
+    @Test fun featuredTrackGoesIntoBothPlaylistsAndCountsForTheMinimum() {
+        // 10 músicas da Anitta, 4 delas com participação do Snoop; mais 6 só do Snoop: 10 no total para ele.
+        val anitta = many("Anitta", 6, "a") + many("Anitta feat. Snoop", 4, "b")
+        val snoop = many("Snoop", 6, "s")
+        val f = ArtistPlaylists.build(anitta + snoop)!!
+        assertEquals(listOf("Anitta", "Snoop"), f.playlists.map { it.name }.sorted())
+        assertEquals(10, f.playlists.first { it.name == "Anitta" }.tracks.size)
+        val s = f.playlists.first { it.name == "Snoop" }.tracks.map { it.id }.toSet()
+        assertEquals(10, s.size)
+        assertTrue(many("Anitta feat. Snoop", 4, "b").all { it.id in s })
+    }
+
+    @Test fun artistThatOnlyParticipatesStillGetsAPlaylist() {
+        val lib = many("Anitta feat. Raro", 10, "r")
+        val f = ArtistPlaylists.build(lib)!!
+        assertEquals(listOf("Anitta", "Raro"), f.playlists.map { it.name }.sorted())
     }
 
     @Test fun reservedNamesAreSkipped() {
