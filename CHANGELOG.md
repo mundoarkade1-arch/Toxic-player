@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+### Corrigido (Mesa de áudio não pula mais, 2026-12-06)
+- Os cartões de status e de medidores no topo da Mesa de áudio mudavam de altura enquanto a música tocava (bloco "O que mudou" aparecendo e sumindo, textos de 1 ou 2 linhas, "CLIPPING!" trocando o texto), e tudo abaixo se mexia. Agora a altura é fixa: o bloco "O que mudou" fica sempre no lugar (zerado quando não há medida), os textos têm número fixo de linhas (`minLines`/`maxLines`) e as linhas dos medidores não quebram. Só mudam os números e as barras (`ui/Screens.kt`: `StatusCard`, `MetersCard`). NÃO compilado e NÃO testado no aparelho.
 ### Corrigido e refeito (presets de áudio e volume, 2026-12-06)
 - **Presets de Fone e Caixa sumiram**: a tela (`PresetSection` em `ui/Screens.kt`) só listava `CarPresets.ALL` (6 de carro); a biblioteca `PresetLibrary` (carro, fone, caixa) nunca foi ligada. Agora a aba Presets tem os botões Carro (11), Fone (8) e Caixa (8).
 - **Presets refeitos** (`audio/PresetLibrary.kt`): antes quase todos deixavam o som mais baixo que o original (−0,5 a −5 dB); agora todos ficam mais altos (pré-amp positivo + compressor com ganho + limitador) e cada aparelho tem o seu ajuste (carro: corte de graves e grave virtual; fone: grave fundo e crossfeed; caixa: corte alto e grave virtual forte). **Grave Extremo** de cada aparelho usa pré-amp POSITIVO (+8/+9 dB). `Loudness` do sistema limitado a 3 dB nos presets (o volume extra agora é o controle novo). Nomes iguais aos antigos de carro valem a versão nova (`applyCarPreset` lê a biblioteca primeiro); `CarPresets` e a pasta `presets/` ficam só por compatibilidade.

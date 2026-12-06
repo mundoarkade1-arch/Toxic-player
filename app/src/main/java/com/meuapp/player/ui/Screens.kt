@@ -1071,15 +1071,16 @@ private fun MetersCard() {
             Title("MEDIDORES")
             Text(
                 if (clipping) "CLIPPING!" else "Headroom ${"%.1f".format(headroom.coerceAtMost(60f))} dB",
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (clipping) Neon.Danger else Neon.Green
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (clipping) Neon.Danger else Neon.Green,
+                maxLines = 1, softWrap = false
             )
         }
         LevelBar((pL + 60f) / 60f, pL > -1f)
         LevelBar((pR + 60f) / 60f, pR > -1f)
-        Text("RMS  L ${"%.0f".format(toDb(m.rmsL))} · R ${"%.0f".format(toDb(m.rmsR))} dB", fontSize = 11.sp, color = Neon.Dim)
+        Text("RMS  L ${"%.0f".format(toDb(m.rmsL))} · R ${"%.0f".format(toDb(m.rmsR))} dB", fontSize = 11.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             "Comp -${"%.1f".format(m.compGrDb)} · MB -${"%.1f".format(m.mbGrDb)} · Lim -${"%.1f".format(m.limGrDb)} · Nív ${"%+.1f".format(m.levGainDb)} dB",
-            fontSize = 11.sp, color = Neon.Dim
+            fontSize = 11.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -1367,25 +1368,33 @@ private fun StatusCard() {
     Column(Modifier.fillMaxWidth().glass(22.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (on) Neon.Green else Neon.Faint))
-            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Neon.Green else Neon.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Neon.Green else Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(sub, fontSize = 11.sp, color = Neon.Dim)
+        // Alturas fixas (minLines = maxLines): o cartão nunca cresce nem encolhe, então nada abaixo dele se mexe.
+        Text(sub, fontSize = 11.sp, color = Neon.Dim, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val engine = when {
             flowing && DspEngine.inChain -> "Motor processando o áudio agora · ${DspEngine.formatInfo}" to Neon.Green
             !DspEngine.inChain && DspEngine.formatInfo.isNotEmpty() -> DspEngine.formatInfo to Neon.Danger
             else -> "Nenhum áudio passando pelo motor. Toque uma música para ouvir e medir o efeito." to Neon.Dim
         }
-        Text(engine.first, fontSize = 11.sp, color = engine.second)
-        if (on && flowing && m.measured) {
-            Text("O QUE MUDOU NO SOM (saída comparada com a entrada)", fontSize = 10.sp, letterSpacing = 1.sp, color = Neon.Faint, modifier = Modifier.padding(top = 4.dp))
-            DiffBar("Graves 40–160 Hz", m.diffLowDb)
-            DiffBar("Médios 160–4k Hz", m.diffMidDb)
-            DiffBar("Agudos > 4 kHz", m.diffHighDb)
-            if (m.bassLimGrDb > 0.5f) Text("Limitador de graves segurando ${"%.1f".format(m.bassLimGrDb)} dB (protege o alto-falante)", fontSize = 11.sp, color = Neon.Dim)
-            Text("Se os graves sobem aqui e você não sente, o limite é o alto-falante ou o volume: alto-falante de porta quase não toca abaixo de 50 Hz.", fontSize = 10.sp, color = Neon.Faint)
-        } else if (on && flowing) {
-            Text("Medindo a diferença entre entrada e saída…", fontSize = 11.sp, color = Neon.Faint)
-        }
+        Text(engine.first, fontSize = 11.sp, color = engine.second, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // O bloco "O que mudou" fica SEMPRE no lugar (zerado quando não há medida), para a tela não pular.
+        val measuring = on && flowing && m.measured
+        Text(
+            if (measuring || !on || !flowing) "O QUE MUDOU NO SOM (saída comparada com a entrada)" else "MEDINDO A DIFERENÇA ENTRE ENTRADA E SAÍDA…",
+            fontSize = 10.sp, letterSpacing = 1.sp, color = Neon.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)
+        )
+        DiffBar("Graves 40–160 Hz", if (measuring) m.diffLowDb else 0f)
+        DiffBar("Médios 160–4k Hz", if (measuring) m.diffMidDb else 0f)
+        DiffBar("Agudos > 4 kHz", if (measuring) m.diffHighDb else 0f)
+        Text(
+            if (measuring && m.bassLimGrDb > 0.5f) "Limitador de graves segurando ${"%.1f".format(m.bassLimGrDb)} dB (protege o alto-falante)" else "Limitador de graves: sem segurar nada agora",
+            fontSize = 11.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            "Se os graves sobem aqui e você não sente, o limite é o alto-falante ou o volume: alto-falante de porta quase não toca abaixo de 50 Hz.",
+            fontSize = 10.sp, color = Neon.Faint, minLines = 3, maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
         GhostButton(if (on) "Comparar: ouvir SEM efeitos" else "Voltar a ouvir COM efeitos", Modifier.fillMaxWidth()) { AudioFx.setMasterEnabled(!on) }
     }
 }
