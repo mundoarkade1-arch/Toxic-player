@@ -24,6 +24,7 @@ import kotlin.math.pow
 object AudioFx {
     private const val MAX_CUSTOM = 64   // máximo de perfis salvos/importados
     private const val MAX_NAME = 60      // máximo de caracteres no nome de um perfil
+    const val MAX_BOOST_PCT = 400f   // volume acima de 100%: até 400% (+12 dB)
 
     val EQ_FREQS = DspCore.GRAPHIC_FREQS.toList()
 
@@ -185,6 +186,11 @@ object AudioFx {
     val routeProfiles = mutableStateMapOf<String, String>()
     var bassPct by mutableFloatStateOf(0f)
     var virtPct by mutableFloatStateOf(0f)
+    /**
+     * Volume acima de 100% (100..400%). É uma preferência do usuário, separada dos presets: aplicar um preset ou um perfil
+     * NÃO muda este valor (por isso não entra em [snapshot]/[restore]). 100% = desligado.
+     */
+    var boostPct by mutableFloatStateOf(100f)
     val customNames = mutableStateListOf<String>()
     private var abA: JSONObject? = null
     private var abB: JSONObject? = null
@@ -200,6 +206,7 @@ object AudioFx {
             try { writeCustom(JSONObject().put("Toxic · Graves Suaves", JSONObject(TOXIC_BASS))) } catch (e: Exception) { }
         }
         fadeSec = p.getFloat("fade", 0f).let { if (it.isNaN()) 0f else it.coerceIn(0f, 8f) }
+        boostPct = p.getFloat("boost", 100f).let { if (it.isNaN()) 100f else it.coerceIn(100f, MAX_BOOST_PCT) }
         refreshCustom()
         try {
             val rj = JSONObject(p.getString("routes", "{}") ?: "{}")
@@ -338,6 +345,16 @@ object AudioFx {
     /** Liga/desliga todos os efeitos sem perder o nome do preset ativo. */
     fun setFade(v: Float) { fadeSec = v; prefs?.edit()?.putFloat("fade", v)?.apply() }
 
+    /** Volume acima de 100% (100..400). Guarda e vale na hora; nenhum preset mexe nisso. */
+    fun setBoost(pct: Float) {
+        boostPct = if (pct.isNaN()) 100f else pct.coerceIn(100f, MAX_BOOST_PCT)
+        prefs?.edit()?.putFloat("boost", boostPct)?.apply()
+        DspEngine.core.params = buildParams()
+    }
+
+    /** 100% = 0 dB; 200% = +6 dB; 400% = +12 dB. */
+    fun boostDb(): Float = if (boostPct <= 100f) 0f else (20.0 * Math.log10(boostPct / 100.0)).toFloat().coerceIn(0f, DspCore.MAX_BOOST_DB)
+
     fun setMasterEnabled(v: Boolean) { val n = activeName; enabled = v; apply(); setActive(n) }
 
     /** Marca qual preset está valendo e guarda, para continuar marcado depois de fechar e abrir o app. Qualquer [apply] volta para "Personalizado". */
@@ -357,7 +374,7 @@ object AudioFx {
 
     /** Aplica um preset pronto de carro, fone ou caixa ([CarPresets] e [PresetLibrary]). Devolve false se o nome não existe. */
     fun applyCarPreset(name: String): Boolean {
-        val txt = CarPresets.ALL[name] ?: PresetLibrary.json(name) ?: return false
+        val txt = PresetLibrary.json(name) ?: CarPresets.ALL[name] ?: return false
         return try { restore(JSONObject(txt)); apply(); setActive(name); true } catch (e: Exception) { false }
     }
 
@@ -486,7 +503,8 @@ object AudioFx {
         blOn = blOn, blFreq = blFreq, blCeilDb = blCeil,
         delayLms = delayL, delayRms = delayR, trimLdb = trimL, trimRdb = trimR, invertR = invertR,
         monoBassOn = monoBassOn, monoBassFreq = monoBassFreq,
-        contour = contour, vocalFocus = vocalFocus, air = air
+        contour = contour, vocalFocus = vocalFocus, air = air,
+        boostDb = boostDb()
     )
 
     /** Chamado pelo player quando o id da sessão de áudio muda (efeitos do sistema). */

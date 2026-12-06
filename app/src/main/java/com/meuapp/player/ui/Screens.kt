@@ -54,7 +54,7 @@ import com.meuapp.player.FAVORITES
 import com.meuapp.player.PlayerViewModel
 import com.meuapp.player.Track
 import com.meuapp.player.audio.AudioFx
-import com.meuapp.player.audio.CarPresets
+import com.meuapp.player.audio.PresetLibrary
 import com.meuapp.player.audio.Crossover
 import com.meuapp.player.audio.XoverType
 import com.meuapp.player.audio.DspCore
@@ -968,6 +968,7 @@ fun MesaScreen(vm: PlayerViewModel) {
         Spacer(Modifier.height(12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StatusCard()
+            VolumeBoostCard()
             MetersCard()
             when (sec) {
                 0 -> EqSection()
@@ -978,6 +979,34 @@ fun MesaScreen(vm: PlayerViewModel) {
             }
             Spacer(Modifier.height(12.dp))
         }
+    }
+}
+
+
+/**
+ * Volume acima de 100%: ganho digital extra, sempre protegido pelo limitador (nunca estoura).
+ * Fica fora dos presets: trocar de preset ou de perfil não mexe nele. Vale mesmo com a chave geral desligada.
+ */
+@Composable
+private fun VolumeBoostCard() {
+    val pct = AudioFx.boostPct
+    val on = pct > 100.5f
+    Column(Modifier.fillMaxWidth().glass(22.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Title("VOLUME ACIMA DE 100%")
+            Text(if (on) "%.0f%% · +%.1f dB".format(pct, AudioFx.boostDb()) else "100% · normal", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (on) Neon.Green else Neon.Dim)
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(100f, 150f, 200f, 300f, 400f).forEach { v ->
+                Chip("%.0f%%".format(v), kotlin.math.abs(pct - v) < 0.5f) { AudioFx.setBoost(v) }
+            }
+        }
+        SliderRow("Volume do app", pct, 100f..AudioFx.MAX_BOOST_PCT, "%", 0) { AudioFx.setBoost(it) }
+        Text(
+            "Soma-se ao volume do celular: deixe o celular no máximo e suba por aqui. Um limitador segura os picos para não estourar. " +
+                "Em músicas já gravadas bem altas o ganho real é menor. Suba aos poucos, principalmente com fone.",
+            fontSize = 11.sp, color = Neon.Dim
+        )
     }
 }
 
@@ -1444,15 +1473,6 @@ private fun CarSection() {
     GhostButton("Zerar só os ajustes de carro (EQ fica como está)", Modifier.fillMaxWidth()) { AudioFx.resetCar() }
 }
 
-private val CAR_PRESET_INFO = mapOf(
-    "Toxic Carro · Grave Forte + Voz" to "O seu: grave forte e vibrante (60 a 100 Hz) com voz e instrumentos bem à frente. Para alto-falante de porta, sem subwoofer.",
-    "Toxic Carro · Vibração Máxima" to "Grave bem mais forte e com mais grave virtual, para sentir o carro vibrar. Use com volume moderado.",
-    "Toxic Carro · Equilibrado" to "Som natural, com um pouco mais de grave e voz clara. Bom para o dia a dia.",
-    "Toxic Carro · Kit 2 Vias" to "Para kit 2 vias (woofer + tweeter): grave firme sem deixar o agudo agressivo.",
-    "Toxic Carro · Com Subwoofer" to "Para quando você instalar o subwoofer: corte baixo, sub-harmônico e grave em mono.",
-    "Toxic Carro · Volume Baixo" to "Contorno de loudness: mantém grave e brilho quando você ouve baixinho."
-)
-
 /** Cartão de um preset pronto: mostra claramente se ele está valendo agora. */
 @Composable
 private fun PresetCard(name: String, info: String, active: Boolean, onApply: () -> Unit) {
@@ -1513,15 +1533,29 @@ private fun PresetSection() {
             }
         }
     }
-    Panel("PRESETS DE CARRO", "Prontos para alto-falante de porta; o que está valendo aparece como ATIVO") {
-        CarPresets.ALL.keys.forEach { n ->
-            PresetCard(n, CAR_PRESET_INFO[n].orEmpty(), AudioFx.isActive(n)) {
-                msg = if (AudioFx.applyCarPreset(n)) "\"$n\" aplicado e valendo agora" else "Preset não encontrado"
+    var cat by remember { mutableStateOf(PresetLibrary.Cat.CARRO) }
+    Panel("PRESETS PRONTOS", "Escolha onde você vai ouvir; o que está valendo aparece como ATIVO") {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PresetLibrary.Cat.values().forEach { c ->
+                Chip("${c.label} (${PresetLibrary.byCat(c).size})", cat == c) { cat = c }
             }
         }
-        Text("Mexeu em qualquer controle depois? O selo ATIVO some e o painel passa a mostrar Personalizado.", fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.padding(top = 8.dp))
+        Text(
+            when (cat) {
+                PresetLibrary.Cat.CARRO -> "Para alto-falante de porta: corta o grave que o cone não toca, reforça de 55 a 110 Hz e vence o barulho da rua."
+                PresetLibrary.Cat.FONE -> "Para fone de ouvido (com fio ou Bluetooth): grave fundo, voz clara e som menos \"dentro da cabeça\"."
+                PresetLibrary.Cat.CAIXA -> "Para caixinha de som: não gasta o alto-falante com grave que ele não toca e usa grave virtual para o ouvido sentir."
+            },
+            fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.padding(top = 8.dp)
+        )
+        PresetLibrary.byCat(cat).forEach { e ->
+            PresetCard(e.name, e.info, AudioFx.isActive(e.name)) {
+                msg = if (AudioFx.applyCarPreset(e.name)) "\"${e.name}\" aplicado e valendo agora" else "Preset não encontrado"
+            }
+        }
+        Text("Mexeu em qualquer controle depois? O selo ATIVO some e o painel passa a mostrar Personalizado. Todos os presets deixam o som mais alto que o original; para mais volume ainda, use \"Volume acima de 100%\" no topo.", fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.padding(top = 8.dp))
     }
-    Panel("PRESETS PRONTOS", "Aplicam-se ao EQ gráfico (zeram o resto)", startOpen = false) {
+    Panel("EQ RÁPIDO (SÓ GRÁFICO)", "Aplicam-se ao EQ gráfico (zeram o resto)", startOpen = false) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AudioFx.PRESETS.keys.forEach { n -> Chip(n, AudioFx.isActive(n)) { AudioFx.applyPreset(n); msg = "\"$n\" aplicado e valendo agora" } }
         }

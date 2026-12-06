@@ -67,7 +67,9 @@ data class DspParams(
     val monoBassOn: Boolean = false, val monoBassFreq: Float = 100f,                         // graves em mono
     val contour: Float = 0f,                 // contorno de loudness 0..1 (graves e agudos extras)
     val vocalFocus: Float = 0f,              // realce da voz no centro 0..1
-    val air: Float = 0f                      // realce de agudos ("ar") 0..1
+    val air: Float = 0f,                     // realce de agudos ("ar") 0..1
+    /** Volume acima de 100%: ganho digital (dB) aplicado no fim da cadeia, sempre protegido pelo limitador. 0 = desligado. */
+    val boostDb: Float = 0f
 )
 
 /** Biquad com estado (usado nos cruzamentos do multibanda e no filtro do detector). */
@@ -115,6 +117,8 @@ class DspCore {
         const val SLOTS = 10 + MAX_PARAM
         const val SPEC_N = 2048
         const val MAX_DELAY_MS = 20f
+        /** Máximo do volume acima de 100%: +12 dB = 400%. */
+        const val MAX_BOOST_DB = 12f
     }
 
     @Volatile var params = DspParams()
@@ -131,6 +135,7 @@ class DspCore {
     private var z2 = Array(2) { DoubleArray(SLOTS) }
 
     private var preLin = 1.0; private var gL = 1.0; private var gR = 1.0
+    private var boostLin = 1.0
     private var cAtt = 0.0; private var cRel = 0.0; private var rmsCoef = 0.0
     private var lAtt = 0.0; private var lRel = 0.0; private var ceilLin = 1.0
     private var cfCoef = 0.0
@@ -227,7 +232,11 @@ class DspCore {
         cAtt = coefTime(p.compAttackMs); cRel = coefTime(p.compReleaseMs)
         rmsCoef = 1.0 - exp(-1.0 / (0.05 * sr))
         lAtt = coefTime(1.2f); lRel = coefTime(p.limReleaseMs)
-        ceilLin = 10.0.pow(p.limCeilingDb / 20.0)
+        // Com o volume acima de 100% ligado o limitador é obrigatório: se o usuário desligou o limitador (ou a chave geral),
+        // vale um teto de segurança de -1 dB para o ganho extra nunca virar estouro.
+        val boostOn = p.boostDb > 0.01f
+        ceilLin = 10.0.pow((if (p.enabled && p.limOn) p.limCeilingDb else if (boostOn) -1f else p.limCeilingDb) / 20.0)
+        boostLin = if (boostOn) 10.0.pow(p.boostDb.coerceIn(0f, MAX_BOOST_DB) / 20.0) else 1.0
         cfCoef = 1.0 - exp(-2.0 * PI * 700.0 / sr)
         levCoef = 1.0 - exp(-1.0 / (1.5 * sr))
         val x1 = p.mbX1.toDouble().coerceIn(40.0, 1000.0)
@@ -318,7 +327,7 @@ class DspCore {
         if (p !== applied) rebuild(p)
         val c = ch
         val enabled = p.enabled
-        val limOn = enabled && p.limOn
+        val limOn = (enabled && p.limOn) || p.boostDb > 0.01f
         val clampTo = if (limOn) ceilLin else 1.0
         val thr = p.compThr.toDouble()
         val ratio = max(p.compRatio.toDouble(), 1.0)
@@ -457,6 +466,9 @@ class DspCore {
                 l = alL.process(l, alSamL) * trimLLin
                 r = alR.process(r, alSamR) * trimRLin
             }
+
+            // Volume acima de 100%: ganho final, valendo mesmo com a chave geral desligada; o limitador logo abaixo protege.
+            if (boostLin != 1.0) { l *= boostLin; r *= boostLin }
 
             // Proteção: se algum filtro der resultado inválido, volta ao sinal original e zera os estados
             if (!l.isFinite() || !r.isFinite()) {

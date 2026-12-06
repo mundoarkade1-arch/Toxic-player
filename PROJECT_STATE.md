@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Presets refeitos e volume acima de 100% (2026-12-06) — motor testado na JVM; tela NÃO compilada, NÃO testada no aparelho
+- `PresetLibrary` (carro 11, fone 8, caixa 8) é a fonte dos presets da tela; `AudioFx.applyCarPreset` lê ela primeiro. `AudioFx.boostPct` (100..400) -> `DspParams.boostDb` -> ganho antes do limitador em `DspCore`. `VolumeBoostCard` em `ui/Screens.kt`.
+- Medido no motor (música sintética): presets +2,5 a +10 dB de volume percebido a −17 dB RMS; volume acima de 100% segura o pico em −1 dB. Em músicas já muito altas o ganho real do botão é bem menor (limitador).
+- Para validar: Actions verde; Mesa de áudio > Presets mostra Carro/Fone/Caixa; aplicar um e ver ● ATIVO; cartão de volume sobe o som e continua depois de trocar de preset e reabrir o app.
+
 ## Relatório de buscas sem resultado — Etapa D (2026-11-29) — NÃO compilado, NÃO testado no aparelho
 - `SearchMissLog` (pura) + `SearchMissStore`; `PlayerViewModel.searchMisses` / `recordSearchMiss` / `clearSearchMisses`; gancho `LaunchedEffect` no `CloudHome` (espera 1,5 s); página 8 em `SettingsScreen` (`SearchMissesPage`).
 - Fora do plano por decisão do usuário: etapa E (IA na busca) e etapa F (organizar o Drive; ele fará à parte).
