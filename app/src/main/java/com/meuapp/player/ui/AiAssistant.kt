@@ -100,14 +100,16 @@ internal fun AiSettingsPage(vm: PlayerViewModel) {
         Text(
             when (vm.aiKeySource) {
                 2 -> "Usando a chave que você colou neste aparelho."
-                1 -> "Usando a chave que veio dentro do app. Já está pronto para usar."
-                else -> "Ainda não há chave. Gere o app de novo com a chave cadastrada no GitHub, ou cole uma abaixo."
+                1 -> "Usando a IA do app, sem precisar de chave. Já está pronto para usar."
+                else -> "A IA do app está indisponível. Cole uma chave sua abaixo."
             },
             fontSize = 15.sp, fontWeight = FontWeight.SemiBold
         )
         Text(
             "A IA só sugere playlists a partir das músicas que você já tem. Nada é criado, apagado ou mudado sem você tocar em Criar. " +
-                "Para usar: Biblioteca > Playlists > Nova playlist > Playlist com IA.",
+                "Para usar: Biblioteca > Playlists > Nova playlist > Playlist com IA. " +
+                "Sem chave própria, os pedidos passam pelo servidor do app, que só conta o uso do dia (não guarda o conteúdo) e tem um limite diário; " +
+                "com a sua chave você não depende desse limite.",
             fontSize = 12.sp, color = Neon.Dim
         )
         OutlinedTextField(

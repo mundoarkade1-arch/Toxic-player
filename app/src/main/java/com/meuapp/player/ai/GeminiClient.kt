@@ -31,14 +31,16 @@ object GeminiClient {
     private fun call(key: String, model: String, prompt: String, temperature: Double): AiResult {
         var conn: HttpURLConnection? = null
         return try {
-            val c = URL(BASE + model + ":generateContent").openConnection() as HttpURLConnection
+            // Sem chave própria, o pedido vai ao porteiro (que põe a chave do dono). Ele devolve o mesmo JSON do Gemini.
+            val viaProxy = key.isBlank()
+            val c = URL(if (viaProxy) "${AiSettings.PROXY}?model=$model" else BASE + model + ":generateContent").openConnection() as HttpURLConnection
             conn = c
             c.requestMethod = "POST"
             c.connectTimeout = 15_000
             c.readTimeout = 45_000
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            c.setRequestProperty("x-goog-api-key", key)
+            if (!viaProxy) c.setRequestProperty("x-goog-api-key", key)
             c.outputStream.use { it.write(AiPlaylistLogic.requestBody(prompt, temperature).toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             if (code !in 200..299) {

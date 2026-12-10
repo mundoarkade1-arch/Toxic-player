@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## IA pelo porteiro (2026-12-10) — app NÃO compilado, NÃO testado no aparelho; porteiro testado só com simulação
+- Cloudflare (conta do dono): Worker `toxic-ia` (`https://toxic-ia.mundoarkade1.workers.dev`), D1 `toxic-ia-uso` (id 383b7958-cb72-48ec-b262-a80663d862c4), variáveis `LIM_IP=60`, `LIM_ALL=1000`, secret `GEMINI_API_KEY` (definido separado; sem ele o porteiro responde 503). Trocar a chave não exige APK novo. Código: `worker/ia.js`; para republicar manter o secret (`keep_bindings: ["secret_text"]`).
+- App: `AiSettings.PROXY`/`source()==1`; `GeminiClient.call` usa o porteiro quando a chave é vazia. Não mexer em `ai/*Logic` (o porteiro devolve o JSON do Gemini sem alterar).
+- Para validar: Actions verde; depois de cadastrar o secret, Ajustes > Assistente de IA mostra "Usando a IA do app" e "Testar a IA" responde; colar chave própria muda para "Usando a chave que você colou" e continua funcionando; pedir mais de 60 vezes no dia dá a mensagem de limite.
+
 ## Chave da IA fora do APK e widget (2026-12-10) — NÃO compilado, NÃO testado no aparelho
 - `AiSettings`: sem `BuildConfig.GEMINI_API_KEY`; a IA só funciona com a chave colada em Ajustes. `build.gradle.kts` e `build.yml` não leem mais o secret `GEMINI_API_KEY` (o secret pode ser apagado do GitHub). Revogar a chave antiga: ela segue dentro dos APKs já publicados.
 - `ToxicWidget.build` escolhe o `PendingIntent` dos 3 botões pelo estado do player (broadcast se vivo, abrir o app se não); `PlaybackService.onDestroy` chama `ToxicWidget.refresh`.
