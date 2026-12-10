@@ -16,6 +16,15 @@ object FolderPlaylists {
     /** Pasta com menos músicas que isto NÃO vira playlist (decisão do usuário: no mínimo 20). */
     const val MIN_TRACKS = 20
 
+    /** Pasta do Drive cujas músicas o app mantém sempre baixadas (tocam sem internet). */
+    const val OFFLINE_FOLDER = "Favoritas"
+
+    /** Músicas da pasta [OFFLINE_FOLDER] (maiúscula não importa; pode estar dentro de outra pasta). Inclui atalhos. */
+    fun offlineFolder(library: List<CloudTrack>, paths: Map<String, String>): List<CloudTrack> {
+        val ids = paths.filterValues { it.substringAfterLast('/').trim().equals(OFFLINE_FOLDER, ignoreCase = true) }.keys
+        return library.filter { t -> t.folderIds.any { it in ids } }
+    }
+
     /** [paths]: id da pasta -> caminho ("Música/Rock"), como o CloudRepository entrega. Devolve null se não há pasta com música. */
     fun build(library: List<CloudTrack>, paths: Map<String, String>): SmartFile? {
         val byParent = LinkedHashMap<String, MutableList<CloudTrack>>()

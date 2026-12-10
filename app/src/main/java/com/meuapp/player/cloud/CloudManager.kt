@@ -55,7 +55,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
             online = cm.activeNetwork?.let { cm.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) } ?: false
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    scope.launch(Dispatchers.Main) { online = true; if (indexLoaded) maybeAutoSync() }
+                    scope.launch(Dispatchers.Main) { online = true; if (indexLoaded) { maybeAutoSync(); autoOfflineFolder() } }
                 }
                 override fun onLost(network: Network) {
                     scope.launch(Dispatchers.Main) { online = false }
@@ -148,7 +148,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
         scope.launch(Dispatchers.IO) {
             val l = repo.loadIndex()
             val off = CloudStorage.offlineIds()
-            withContext(Dispatchers.Main) { applyTracks(l); offlineIds = off; indexLoaded = true; onIndexLoaded?.invoke() }
+            withContext(Dispatchers.Main) { applyTracks(l); offlineIds = off; indexLoaded = true; onIndexLoaded?.invoke(); autoOfflineFolder() }
             refreshUsage()
             // Índice de versão antiga: uma varredura completa traz a data de adição e releitura traz o gênero.
             if (CloudAuth.connected && repo.needsMigration()) doSync(full = true)
@@ -319,6 +319,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
                 // Só erro vira mensagem. "Tudo certo" fica em silêncio.
                 message = r.enrichError?.message
                 try { onSynced?.invoke() } catch (e: Exception) { /* playlists do Drive nunca podem estragar a sincronização */ }
+                autoOfflineFolder()
             }
         } catch (e: CancellationException) { throw e
         } catch (e: Exception) {
@@ -428,6 +429,26 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
     }
 
     fun downloadAll(list: List<CloudTrack>) { list.filter { it.id !in offlineIds }.forEach { download(it) } }
+
+    private var offlineFolderJob: Job? = null
+
+    /** Baixa em silêncio, uma por vez, as músicas da pasta "Favoritas" que faltam no aparelho. Só em rede sem franquia (Wi-Fi). Thread principal. */
+    fun autoOfflineFolder() {
+        if (!indexLoaded || !connected || !online || offlineFolderJob?.isActive == true || !unmetered()) return
+        offlineFolderJob = scope.launch(Dispatchers.Main) {
+            for (t in FolderPlaylists.offlineFolder(tracks, folderPaths)) {
+                if (!online || !unmetered()) break
+                if (t.id in offlineIds) continue
+                download(t)
+                downloadJobs[t.id]?.join() ?: break   // sem tarefa = sem espaço no aparelho: para de tentar
+            }
+        }
+    }
+
+    private fun unmetered(): Boolean = try {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+    } catch (e: Exception) { false }
     fun cancelDownload(id: String) { downloadJobs[id]?.cancel() }
 
     fun removeOffline(id: String) {

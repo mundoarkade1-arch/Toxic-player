@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+### Pasta "Favoritas" sempre baixada (2026-12-10)
+- O app baixa sozinho, em silêncio e uma por vez, as músicas de toda pasta do Drive chamada "Favoritas" (maiúscula não importa; atalhos contam). Roda ao abrir o app, depois de cada sincronização e quando a rede volta, **só em rede sem franquia (Wi-Fi)**. Para se a rede cair ou faltar espaço. Música tirada da pasta continua baixada (nada é apagado). `FolderPlaylists.offlineFolder` (pura, 1 teste novo) e `CloudManager.autoOfflineFolder`. Ainda sem o aviso de 5 s ao ficar offline (próximo passo). NÃO compilado e NÃO testado no aparelho.
 ### IA pelo porteiro (2026-12-10)
 - Para o leigo não precisar de chave e a chave não ir no APK: novo Cloudflare Worker `toxic-ia` (`worker/ia.js`, plano grátis, endereço em `AiSettings.PROXY`) guarda a chave do Gemini como secret e repassa só TEXTO ao Gemini. Limite por dia: 60 pedidos por IP e 1000 no total (D1 `toxic-ia-uso`, variáveis `LIM_IP`/`LIM_ALL`). Sem chave própria, `GeminiClient` chama o porteiro (`?model=`); com chave colada em Ajustes segue direto no Gemini. Erros de chave do dono viram 503 ("fora do ar"); 429 e 404 passam como estão (o app já trata). `AiSettings.source()`: 0 sem IA, 1 IA do app, 2 chave própria. Teste do porteiro: `node worker/ia.test.mjs` (banco e Gemini simulados, passou). Código publicado confere com o arquivo (mesmo SHA-256). Validado ao vivo pelo dono na v1.2.92: a IA respondeu pelo porteiro e o D1 contou o pedido.
 ### Segurança e widget (2026-12-10)

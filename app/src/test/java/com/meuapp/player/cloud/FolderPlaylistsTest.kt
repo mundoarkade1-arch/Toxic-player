@@ -22,6 +22,14 @@ class FolderPlaylistsTest {
         assertEquals(many("f1").map { it.id }, f.playlists.first { it.name == "Sertanejo" }.tracks.map { it.id })
     }
 
+    @Test fun offlineFolderIsFoundByNameAnywhere() {
+        val lib = many("f1", 3) + many("f2", 2) + many("f3", 1) + listOf(ct("s1", "atalho.mp3", "f2").copy(shortcutParents = listOf("f1")))
+        val paths = mapOf("f1" to "Música/favoritas", "f2" to "Outra", "f3" to "Música/Favoritas antigas")
+        val ids = FolderPlaylists.offlineFolder(lib, paths).map { it.id }.toSet()
+        assertEquals(setOf("f1-1", "f1-2", "f1-3", "s1"), ids)   // o atalho para f1 conta; "Favoritas antigas" não
+        assertTrue(FolderPlaylists.offlineFolder(lib, emptyMap()).isEmpty())
+    }
+
     @Test fun smallFoldersDoNotBecomePlaylists() {
         val lib = many("f1", FolderPlaylists.MIN_TRACKS - 1) + many("f2", 40)
         val paths = mapOf("f1" to "Música/Poucas", "f2" to "Música/Muitas")

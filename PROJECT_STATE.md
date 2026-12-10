@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Pasta "Favoritas" offline automática (2026-12-10) — NÃO compilado, NÃO testado no aparelho
+- `FolderPlaylists.OFFLINE_FOLDER`/`offlineFolder(library, paths)` (pura) acha as músicas; `CloudManager.autoOfflineFolder()` baixa uma por vez (`download` + `join`), só com `NET_CAPABILITY_NOT_METERED`, chamada no `init` (índice carregado), no fim de `doSync` e em `onAvailable`. Não apaga arquivo de música que saiu da pasta.
+- Próximo: ao cair a internet, aviso de 5 s com "Cancelar" e tocar as favoritas baixadas (`cloud.online` já existe).
+- Validar: Actions verde; no Wi-Fi, abrir o app e ver Biblioteca > baixadas crescer até 85; sem Wi-Fi (só dados móveis) não baixa.
+
 ## IA pelo porteiro (2026-12-10) — validado no aparelho pelo dono (v1.2.92): "Usando a IA do app" e "Testar a IA" responderam; D1 contou o pedido
 - Cloudflare (conta do dono): Worker `toxic-ia` (`https://toxic-ia.mundoarkade1.workers.dev`), D1 `toxic-ia-uso` (id 383b7958-cb72-48ec-b262-a80663d862c4), variáveis `LIM_IP=60`, `LIM_ALL=1000`, secret `GEMINI_API_KEY` (definido separado; sem ele o porteiro responde 503). Trocar a chave não exige APK novo. Código: `worker/ia.js`; para republicar manter o secret (`keep_bindings: ["secret_text"]`).
 - App: `AiSettings.PROXY`/`source()==1`; `GeminiClient.call` usa o porteiro quando a chave é vazia. Não mexer em `ai/*Logic` (o porteiro devolve o JSON do Gemini sem alterar).
