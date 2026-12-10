@@ -1,6 +1,11 @@
 # Estado do projeto
 
-## Pasta "Favoritas" offline automática (2026-12-10) — NÃO compilado, NÃO testado no aparelho
+## Modo offline automático (2026-12-10) — NÃO compilado, NÃO testado no aparelho
+- `CloudManager.onLost` -> `startOfflineCountdown` (só se há favorita baixada): 5 s em `offlineCountdown`; ao fim, se `hasInternet()` (INTERNET + VALIDATED) ainda é falso, `offlineMode=true` e `onEnterOffline` (VM: `playOfflineFavorites`). `online` fica falso e `onAvailable` é ignorado enquanto `offlineMode`. `checkInternet()` (botão Reconectar no `OfflineBanner`) desliga o modo. A UI inteira já lia `cloud.online`, então nada mais mudou.
+- Não coberto: abrir o app já sem internet não dispara a contagem.
+- Validar: Actions verde; com favoritas baixadas, ligar o modo avião: contagem 5-4-3-2-1, começa a tocar sozinha; desligar o modo avião: continua offline; tocar em Reconectar: some o aviso e aparece "Internet de volta"; com modo avião, Reconectar mostra "Ainda sem internet."; Cancelar na contagem não entra no modo.
+
+## Pasta "Favoritas" offline automática (2026-12-10) — validado só até o Actions verde (v1.2.93); download ainda NÃO conferido no aparelho
 - `FolderPlaylists.OFFLINE_FOLDER`/`offlineFolder(library, paths)` (pura) acha as músicas; `CloudManager.autoOfflineFolder()` baixa uma por vez (`download` + `join`), só com `NET_CAPABILITY_NOT_METERED`, chamada no `init` (índice carregado), no fim de `doSync` e em `onAvailable`. Não apaga arquivo de música que saiu da pasta.
 - Próximo: ao cair a internet, aviso de 5 s com "Cancelar" e tocar as favoritas baixadas (`cloud.online` já existe).
 - Validar: Actions verde; no Wi-Fi, abrir o app e ver Biblioteca > baixadas crescer até 85; sem Wi-Fi (só dados móveis) não baixa.

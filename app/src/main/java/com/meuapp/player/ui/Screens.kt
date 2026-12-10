@@ -117,7 +117,7 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize().clipToBounds().aurora(glowColor)) {
             Column(Modifier.fillMaxSize()) {
-                if (!showPlayer && !vm.cloud.online) OfflineBanner(openDevice)
+                if (!showPlayer && !vm.cloud.online) OfflineBanner(vm.cloud, openDevice)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     // As telas ficam SEMPRE montadas: se saíssemos delas ao abrir o player, a playlist aberta (e a posição
                     // na lista) se perdia e o voltar levava para o Início. O player abre POR CIMA delas.
@@ -137,6 +137,7 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
                     }
                 }
             }
+            if (vm.cloud.offlineCountdown > 0) OfflineCountdown(vm.cloud.offlineCountdown, Modifier.align(Alignment.TopCenter)) { vm.cloud.cancelOfflineCountdown() }
         }
     }
 }
@@ -170,14 +171,29 @@ private fun UpdatePrompt(vm: PlayerViewModel, onLater: () -> Unit) {
 
 /** Aviso leve de "sem internet". O app continua funcionando com o que está salvo no aparelho. */
 @Composable
-private fun OfflineBanner(onDevice: () -> Unit) {
+private fun OfflineBanner(cloud: com.meuapp.player.cloud.CloudManager, onDevice: () -> Unit) {
+    var tip by remember { mutableStateOf("") }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp).glass(16.dp).padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CloudOff, null, tint = Neon.Dim, modifier = Modifier.size(18.dp))
-        Text("Sem internet. Mostrando o que está salvo no aparelho.", Modifier.weight(1f).padding(horizontal = 10.dp), fontSize = 12.sp, color = Neon.Dim)
-        MiniAction("No aparelho", Neon.Green, onDevice)
+        Text(tip.ifEmpty { "Sem internet. Mostrando o que está salvo no aparelho." }, Modifier.weight(1f).padding(horizontal = 10.dp), fontSize = 12.sp, color = Neon.Dim)
+        MiniAction("Reconectar", Neon.Green) { if (!cloud.checkInternet()) tip = "Ainda sem internet." }
+        MiniAction("No aparelho", Neon.Dim, onDevice)
+    }
+}
+
+/** Contagem flutuante de 5 s antes de entrar no modo offline. */
+@Composable
+private fun OfflineCountdown(seconds: Int, modifier: Modifier, onCancel: () -> Unit) {
+    Row(
+        modifier.padding(top = 16.dp, start = 20.dp, end = 20.dp).glass(20.dp).padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("$seconds", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Neon.Green)
+        Text("Sem conexão, entrando no modo offline", Modifier.weight(1f, fill = false).padding(horizontal = 12.dp), fontSize = 13.sp, color = Color.White)
+        MiniAction("Cancelar", Neon.Dim, onCancel)
     }
 }
 

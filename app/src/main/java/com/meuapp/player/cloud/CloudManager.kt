@@ -20,6 +20,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,13 +56,58 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
             online = cm.activeNetwork?.let { cm.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) } ?: false
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    scope.launch(Dispatchers.Main) { online = true; if (indexLoaded) { maybeAutoSync(); autoOfflineFolder() } }
+                    // No modo offline a rede que volta só vale quando o usuário toca em "Reconectar" ([checkInternet]).
+                    scope.launch(Dispatchers.Main) { if (offlineMode) return@launch; online = true; if (indexLoaded) { maybeAutoSync(); autoOfflineFolder() } }
                 }
                 override fun onLost(network: Network) {
-                    scope.launch(Dispatchers.Main) { online = false }
+                    scope.launch(Dispatchers.Main) { online = false; startOfflineCountdown() }
                 }
             })
         } catch (e: Exception) { /* sem monitor de rede: o app segue como se houvesse internet */ }
+    }
+
+    // ---------- modo offline automático ----------
+    /** Segundos que faltam para entrar no modo offline (0 = sem contagem na tela). */
+    var offlineCountdown by mutableIntStateOf(0); private set
+    /** Depois da contagem fica ligado até o usuário tocar em "Reconectar" ou reabrir o app. Enquanto ligado, `online` fica falso. */
+    var offlineMode by mutableStateOf(false); private set
+    /** Chamado ao entrar no modo offline (o player toca as favoritas baixadas). */
+    var onEnterOffline: (() -> Unit)? = null
+    private var countdownJob: Job? = null
+
+    private fun hasInternet(): Boolean = try {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }?.let {
+            it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } ?: false
+    } catch (e: Exception) { true }
+
+    /** Caiu a internet: 5 s de contagem na tela e então modo offline. Só se já há favoritas baixadas para tocar. Thread principal. */
+    private fun startOfflineCountdown() {
+        if (offlineMode || countdownJob?.isActive == true || !indexLoaded) return
+        if (FolderPlaylists.offlineFolder(tracks, folderPaths).none { it.id in offlineIds }) return
+        countdownJob = scope.launch(Dispatchers.Main) {
+            for (s in 5 downTo 1) {
+                offlineCountdown = s
+                delay(1000)
+                if (online) { offlineCountdown = 0; return@launch }   // a rede voltou durante a contagem
+            }
+            offlineCountdown = 0
+            if (hasInternet()) { online = true; return@launch }        // onLost de uma rede antiga: já há outra
+            offlineMode = true
+            onEnterOffline?.invoke()
+        }
+    }
+
+    fun cancelOfflineCountdown() { countdownJob?.cancel(); offlineCountdown = 0 }
+
+    /** Botão "Reconectar": se a internet voltou, sai do modo offline (a música que toca continua). Devolve se há internet. */
+    fun checkInternet(): Boolean {
+        if (!hasInternet()) return false
+        offlineMode = false; online = true
+        message = "Internet de volta. Já dá para buscar músicas online."
+        maybeAutoSync(); autoOfflineFolder()
+        return true
     }
 
     // ---------- biblioteca ----------

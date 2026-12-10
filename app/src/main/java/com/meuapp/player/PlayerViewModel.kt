@@ -202,6 +202,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         try { connectivity?.registerDefaultNetworkCallback(netCallback) } catch (e: Exception) { /* sem monitor de rede: retomada só manual */ }
         cloud.onIndexLoaded = { syncOrRestore(); refreshCurrent(); refreshQueue(); smart.reapplyStored(); runDailyDiscoveries(); cloud.maybeAutoSync(); organizeGenresAuto(); aiMixesAuto() }
         cloud.onSynced = { smart.onLibrarySynced(); organizeGenresAuto() }
+        cloud.onEnterOffline = { playOfflineFavorites() }
         val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
         val future = MediaController.Builder(app, token).buildAsync()
         future.addListener({
@@ -419,6 +420,14 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------- Controles ----------
+    /** Sem internet: toca as músicas baixadas da pasta "Favoritas", da primeira em diante. */
+    private fun playOfflineFavorites() {
+        val list = com.meuapp.player.cloud.FolderPlaylists.offlineFolder(cloud.tracks, cloud.folderPaths)
+            .filter { cloud.isOffline(it.id) }.sortedBy { it.fileName.lowercase() }
+            .mapNotNull { cloud.trackByNumericId(it.numericId) }
+        if (list.isNotEmpty()) playList(list, 0)
+    }
+
     /** Toca uma lista (por exemplo, só as músicas de uma pasta) a partir de [index]. */
     fun playList(list: List<Track>, index: Int) {
         val c = controller ?: return
