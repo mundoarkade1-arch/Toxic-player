@@ -13,9 +13,8 @@ sealed class AiUiState {
 }
 
 /**
- * Chave da IA. Vale, nesta ordem: a que o usuário colou nos Ajustes (fica só neste aparelho, privada do app)
- * ou a que o GitHub Actions colocou no app ([BuildConfig.GEMINI_API_KEY], vem do secret GEMINI_API_KEY).
- * Nunca escreva uma chave no código.
+ * Chave da IA: só a que o usuário colou nos Ajustes (fica neste aparelho, privada do app).
+ * Não existe chave dentro do APK: ele é público e qualquer pessoa a extrairia. Nunca escreva uma chave no código.
  */
 class AiSettings(ctx: Context) {
     private val prefs = ctx.applicationContext.getSharedPreferences("toxic_ai", Context.MODE_PRIVATE)
@@ -24,15 +23,11 @@ class AiSettings(ctx: Context) {
         get() = prefs.getString("key", "") ?: ""
         set(v) { prefs.edit().putString("key", v.trim()).apply() }
 
-    fun key(): String = ownKey.ifBlank { BuildConfig.GEMINI_API_KEY }
-    val hasKey: Boolean get() = key().isNotBlank()
+    fun key(): String = ownKey
+    val hasKey: Boolean get() = ownKey.isNotBlank()
 
-    /** 0 = sem chave, 1 = chave que veio no app, 2 = chave colada neste aparelho. */
-    fun source(): Int = when {
-        ownKey.isNotBlank() -> 2
-        BuildConfig.GEMINI_API_KEY.isNotBlank() -> 1
-        else -> 0
-    }
+    /** 0 = sem chave, 2 = chave colada neste aparelho (o 1, "veio no app", não existe mais). */
+    fun source(): Int = if (hasKey) 2 else 0
 
     /** Modelo do build primeiro; se sumir (404), tenta os outros. Nomes mudam com o tempo. */
     fun models(): List<String> = listOf(BuildConfig.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")

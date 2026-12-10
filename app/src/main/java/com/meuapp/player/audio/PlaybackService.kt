@@ -101,6 +101,8 @@ class PlaybackService : MediaSessionService() {
         SleepTimer.detach()
         VolumeManager.detach()
         WidgetBridge.player = null
+        WidgetState.playing = false
+        ToxicWidget.refresh(this)   // sem player vivo os botões do widget passam a abrir o app
         AudioFx.release()
         super.onDestroy()
     }

@@ -45,10 +45,12 @@ class ToxicWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.w_title, WidgetState.title)
             v.setTextViewText(R.id.w_artist, WidgetState.artist)
             v.setImageViewResource(R.id.w_play, if (WidgetState.playing) R.drawable.ic_w_pause else R.drawable.ic_w_play)
-            v.setOnClickPendingIntent(R.id.w_play, pi(ctx, ACTION_W_PLAY, 1))
-            v.setOnClickPendingIntent(R.id.w_next, pi(ctx, ACTION_W_NEXT, 2))
-            v.setOnClickPendingIntent(R.id.w_prev, pi(ctx, ACTION_W_PREV, 3))
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            // Sem player vivo, o botão abre o app direto: o Android costuma bloquear abrir tela de dentro de um receiver em segundo plano.
+            val alive = WidgetBridge.player != null
+            v.setOnClickPendingIntent(R.id.w_play, if (alive) pi(ctx, ACTION_W_PLAY, 1) else open)
+            v.setOnClickPendingIntent(R.id.w_next, if (alive) pi(ctx, ACTION_W_NEXT, 2) else open)
+            v.setOnClickPendingIntent(R.id.w_prev, if (alive) pi(ctx, ACTION_W_PREV, 3) else open)
             v.setOnClickPendingIntent(R.id.w_info, open)
             return v
         }
