@@ -137,7 +137,7 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
                     }
                 }
             }
-            if (vm.cloud.offlineCountdown > 0) OfflineCountdown(vm.cloud.offlineCountdown, Modifier.align(Alignment.TopCenter)) { vm.cloud.cancelOfflineCountdown() }
+            if (vm.cloud.offlineCountdown > 0) OfflineCountdown(vm.cloud.offlineCountdown) { vm.cloud.cancelOfflineCountdown() }
         }
     }
 }
@@ -178,22 +178,22 @@ private fun OfflineBanner(cloud: com.meuapp.player.cloud.CloudManager, onDevice:
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.CloudOff, null, tint = Neon.Dim, modifier = Modifier.size(18.dp))
-        Text(tip.ifEmpty { "Sem internet. Mostrando o que está salvo no aparelho." }, Modifier.weight(1f).padding(horizontal = 10.dp), fontSize = 12.sp, color = Neon.Dim)
+        Text(tip.ifEmpty { "Sem internet" }, Modifier.weight(1f).padding(horizontal = 10.dp), fontSize = 12.sp, color = Neon.Dim)
         MiniAction("Reconectar", Neon.Green) { if (!cloud.checkInternet()) tip = "Ainda sem internet." }
         MiniAction("No aparelho", Neon.Dim, onDevice)
     }
 }
 
-/** Contagem flutuante de 5 s antes de entrar no modo offline. */
+/** Contagem grande no meio da tela (5 a 1) antes de entrar no modo offline. O fundo escuro também impede toques nas telas de baixo. */
 @Composable
-private fun OfflineCountdown(seconds: Int, modifier: Modifier, onCancel: () -> Unit) {
-    Row(
-        modifier.padding(top = 16.dp, start = 20.dp, end = 20.dp).glass(20.dp).padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("$seconds", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Neon.Green)
-        Text("Sem conexão, entrando no modo offline", Modifier.weight(1f, fill = false).padding(horizontal = 12.dp), fontSize = 13.sp, color = Color.White)
-        MiniAction("Cancelar", Neon.Dim, onCancel)
+private fun OfflineCountdown(seconds: Int, onCancel: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.78f)).pointerInput(Unit) { }, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Sem conexão", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Entrando no modo offline", fontSize = 16.sp, color = Neon.Dim)
+            Text("$seconds", fontSize = 120.sp, fontWeight = FontWeight.Bold, color = Neon.Green, modifier = Modifier.padding(vertical = 12.dp))
+            MiniAction("Cancelar", Neon.Dim, onCancel)
+        }
     }
 }
 
