@@ -1,11 +1,11 @@
 # Estado do projeto
 
-## IA pelo porteiro (2026-12-10) — app NÃO compilado, NÃO testado no aparelho; porteiro testado só com simulação
+## IA pelo porteiro (2026-12-10) — validado no aparelho pelo dono (v1.2.92): "Usando a IA do app" e "Testar a IA" responderam; D1 contou o pedido
 - Cloudflare (conta do dono): Worker `toxic-ia` (`https://toxic-ia.mundoarkade1.workers.dev`), D1 `toxic-ia-uso` (id 383b7958-cb72-48ec-b262-a80663d862c4), variáveis `LIM_IP=60`, `LIM_ALL=1000`, secret `GEMINI_API_KEY` (definido separado; sem ele o porteiro responde 503). Trocar a chave não exige APK novo. Código: `worker/ia.js`; para republicar manter o secret (`keep_bindings: ["secret_text"]`).
 - App: `AiSettings.PROXY`/`source()==1`; `GeminiClient.call` usa o porteiro quando a chave é vazia. Não mexer em `ai/*Logic` (o porteiro devolve o JSON do Gemini sem alterar).
 - Para validar: Actions verde; depois de cadastrar o secret, Ajustes > Assistente de IA mostra "Usando a IA do app" e "Testar a IA" responde; colar chave própria muda para "Usando a chave que você colou" e continua funcionando; pedir mais de 60 vezes no dia dá a mensagem de limite.
 
-## Chave da IA fora do APK e widget (2026-12-10) — NÃO compilado, NÃO testado no aparelho
+## Chave da IA fora do APK e widget (2026-12-10) — validado no aparelho pelo dono (v1.2.92): widget abre o app com ele fechado e tocar/pausar/próxima respondem com música
 - `AiSettings`: sem `BuildConfig.GEMINI_API_KEY`; a IA só funciona com a chave colada em Ajustes. `build.gradle.kts` e `build.yml` não leem mais o secret `GEMINI_API_KEY` (o secret pode ser apagado do GitHub). Revogar a chave antiga: ela segue dentro dos APKs já publicados.
 - `ToxicWidget.build` escolhe o `PendingIntent` dos 3 botões pelo estado do player (broadcast se vivo, abrir o app se não); `PlaybackService.onDestroy` chama `ToxicWidget.refresh`.
 - Para validar: Actions verde; Ajustes > Assistente de IA mostra "sem chave" até colar uma; colar e tocar "Testar a IA" responde; com o app fechado e sem música, tocar nos botões do widget abre o app; com música tocando, tocar/pausar/próxima pelo widget funciona.
