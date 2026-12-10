@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+### Segurança e widget (2026-12-10)
+- **Chave do Gemini fora do APK**: o APK é público (Release do GitHub) e a chave embutida no `BuildConfig` podia ser extraída por qualquer pessoa. `GEMINI_API_KEY` saiu de `app/build.gradle.kts` e de `.github/workflows/build.yml`; `AiSettings.key()` vale só a chave colada em Ajustes (`source()` agora é 0 ou 2). Só `GEMINI_MODEL` continua vindo do build. **Quem usava a chave embutida precisa colar uma chave em Ajustes > Assistente de IA, e a chave antiga deve ser revogada** (os APKs já publicados continuam com ela).
+- **Widget**: sem player vivo (`WidgetBridge.player == null`), os botões tocar/próxima/anterior abrem o app por `PendingIntent.getActivity`, em vez de depender de `startActivity` dentro do `WidgetActionReceiver` (costuma ser bloqueado em segundo plano). `PlaybackService.onDestroy` redesenha o widget para trocar os botões. NÃO compilado e NÃO testado no aparelho.
 ### Corrigido (Mesa de áudio não pula mais, 2026-12-06)
 - Os cartões de status e de medidores no topo da Mesa de áudio mudavam de altura enquanto a música tocava (bloco "O que mudou" aparecendo e sumindo, textos de 1 ou 2 linhas, "CLIPPING!" trocando o texto), e tudo abaixo se mexia. Agora a altura é fixa: o bloco "O que mudou" fica sempre no lugar (zerado quando não há medida), os textos têm número fixo de linhas (`minLines`/`maxLines`) e as linhas dos medidores não quebram. Só mudam os números e as barras (`ui/Screens.kt`: `StatusCard`, `MetersCard`). NÃO compilado e NÃO testado no aparelho.
 ### Corrigido e refeito (presets de áudio e volume, 2026-12-06)

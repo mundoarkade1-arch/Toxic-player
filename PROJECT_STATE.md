@@ -1,5 +1,10 @@
 # Estado do projeto
 
+## Chave da IA fora do APK e widget (2026-12-10) — NÃO compilado, NÃO testado no aparelho
+- `AiSettings`: sem `BuildConfig.GEMINI_API_KEY`; a IA só funciona com a chave colada em Ajustes. `build.gradle.kts` e `build.yml` não leem mais o secret `GEMINI_API_KEY` (o secret pode ser apagado do GitHub). Revogar a chave antiga: ela segue dentro dos APKs já publicados.
+- `ToxicWidget.build` escolhe o `PendingIntent` dos 3 botões pelo estado do player (broadcast se vivo, abrir o app se não); `PlaybackService.onDestroy` chama `ToxicWidget.refresh`.
+- Para validar: Actions verde; Ajustes > Assistente de IA mostra "sem chave" até colar uma; colar e tocar "Testar a IA" responde; com o app fechado e sem música, tocar nos botões do widget abre o app; com música tocando, tocar/pausar/próxima pelo widget funciona.
+
 ## Presets refeitos e volume acima de 100% (2026-12-06) — motor testado na JVM; tela NÃO compilada, NÃO testada no aparelho
 - `PresetLibrary` (carro 11, fone 8, caixa 8) é a fonte dos presets da tela; `AudioFx.applyCarPreset` lê ela primeiro. `AudioFx.boostPct` (100..400) -> `DspParams.boostDb` -> ganho antes do limitador em `DspCore`. `VolumeBoostCard` em `ui/Screens.kt`.
 - Medido no motor (música sintética): presets +2,5 a +10 dB de volume percebido a −17 dB RMS; volume acima de 100% segura o pico em −1 dB. Em músicas já muito altas o ganho real do botão é bem menor (limitador).
