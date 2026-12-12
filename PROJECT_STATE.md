@@ -1,5 +1,8 @@
 # Estado do projeto
 
+## Cores 60/30/10 com verde-limão (2026-12-12) — NÃO compilado, NÃO testado no aparelho
+- Cores do app inteiro vêm de `Neon` em `ui/Theme.kt` (e `res/values/colors.xml` para o sistema). 60% grafite (`Bg`), 30% petróleo (`Glow`, `Surface`, `Teal`), 10% limão (`Green`, `Lime`). `Neon.Green` agora é o limão (nome mantido de propósito). Ícone, widget e animação de abertura usam os mesmos valores. Para trocar de novo, mude só o `Neon` e os XMLs de `res/drawable`.
+
 ## Animação de abertura com o logo (2026-12-12) — NÃO compilada, NÃO testada no aparelho
 - `ui/ToxicSplash.kt`: `ToxicSplash(ready)` desenha o logo no `Canvas` (barras balançam com `rememberInfiniteTransition`). `ready` = `PlayerViewModel.appReady`, que `checkReady()` liga uma vez quando `controller != null && localLoaded && cloud.indexLoaded` (índice vem do cache, não depende de internet). `done` = pronto + 1,5 s mínimo, ou 10 s de trava; aí `amp` vai a 0 em 0,5 s (animação para) e a tela some em 0,35 s e sai da composição.
 - `MainActivity`: `Box { App(...); ToxicSplash(vm.appReady) }`. A tela engole toques até sumir.

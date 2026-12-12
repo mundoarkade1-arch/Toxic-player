@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+### Novas cores: regra 60/30/10 com verde-limão (2026-12-12)
+- Todas as cores do app foram trocadas pela regra 60/30/10: 60% grafite quase preto (`Neon.Bg` #0A0F0F), 30% verde-azulado petróleo (`Neon.Glow`, `Neon.Surface`, `Neon.Teal`, brilhos e bordas de vidro) e 10% verde-limão de destaque (`Neon.Green` #C8FF2E, mais `Neon.Lime` #E9FF73 na ponta do degradê). O nome `Neon.Green` foi mantido para não mexer em 140 usos; agora ele é o limão. O texto sobre o limão (`Neon.OnGreen`) ficou escuro. Mudou também: animação de abertura (fundo, brilho, disco, play), ícone do app (fundo, anel e play), widget (fundo, borda, botões), `colors.xml`. O ícone monocromático e os textos brancos não mudaram. `previa-icone.png` é uma imagem antiga e não foi refeita. NÃO compilado e NÃO testado no aparelho.
 ### Animação de abertura com o logo (2026-12-12)
 - Ao abrir o app, o logo novo (72 barras em volta + play, em degradê limão/verde/azul-esverdeado) fica animado como um equalizador por cima do app enquanto ele carrega. Quando termina de carregar (player conectado + músicas do aparelho lidas + índice da nuvem lido do cache), a animação PARA: as barras assentam no desenho parado do logo e a tela some suavemente. Fica no mínimo 1,5 s (não piscar) e sai sozinha depois de 10 s (trava de segurança). `ui/ToxicSplash.kt` (novo), `PlayerViewModel.appReady`/`checkReady` (chamado no início de `syncOrRestore`), `MainActivity` (a tela fica sobre o `App`). Ícone do app simplificado: só o botão de play no meio (anel em degradê com o triângulo), sem as barras em volta (`ic_launcher_*` em `res/drawable`). A animação de abertura não mudou. NÃO compilado e NÃO testado no aparelho.
 ### Modo offline automático (2026-12-10)

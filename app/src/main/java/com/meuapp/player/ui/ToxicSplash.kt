@@ -115,13 +115,13 @@ private fun DrawScope.drawToxicLogo(time: Float, amp: Float) {
     // brilho suave atrás de tudo
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(Neon.Green.copy(alpha = 0.10f + 0.10f * pulse * amp), Color.Transparent),
+            listOf(Neon.Teal.copy(alpha = 0.16f + 0.14f * pulse * amp), Color.Transparent),
             center = c, radius = 500f * s
         ),
         radius = 500f * s, center = c
     )
 
-    // barras do equalizador (verde-limão em cima, verde no meio, azul-esverdeado embaixo)
+    // barras do equalizador (limão em cima, azul-esverdeado embaixo)
     val barBrush = Brush.verticalGradient(
         0f to Neon.Lime, 0.5f to Neon.Green, 1f to Neon.Teal,
         startY = c.y - 454f * s, endY = c.y + 454f * s
@@ -144,7 +144,7 @@ private fun DrawScope.drawToxicLogo(time: Float, amp: Float) {
     }
 
     // disco escuro, aro fino e anel do play
-    drawCircle(Color(0xFF04100A), radius = RING_R * s, center = c)
+    drawCircle(Color(0xFF080D0D), radius = RING_R * s, center = c)
     drawCircle(Neon.Green.copy(alpha = 0.16f), radius = 248f * s, center = c, style = Stroke(1.5f * s))
     drawCircle(
         brush = Brush.linearGradient(
@@ -164,7 +164,7 @@ private fun DrawScope.drawToxicLogo(time: Float, amp: Float) {
         close()
     }
     val playBrush = Brush.horizontalGradient(
-        listOf(Neon.Lime, Color(0xFF00E676)),
+        listOf(Neon.Lime, Neon.Green),
         startX = c.x - 76f * s, endX = c.x + 98f * s
     )
     drawPath(tri, playBrush)

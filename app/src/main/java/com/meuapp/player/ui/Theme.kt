@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
 
 /** TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só aqui. */
 object Neon {
-    val Bg = Color(0xFF040806)
-    val Glow = Color(0xFF0B3D22)
-    val Surface = Color(0xFF0D1813)          // diálogos e menus
-    val Green = Color(0xFF2BFF88)            // cor principal (verde tóxico)
-    val Lime = Color(0xFFC4FF3D)             // acento do degradê da marca
-    val Teal = Color(0xFF18D8C0)             // acento frio, só em brilhos de fundo
-    val OnGreen = Color(0xFF03130A)
+    val Bg = Color(0xFF0A0F0F)               // 60%: grafite quase preto
+    val Glow = Color(0xFF0F3B3A)             // 30%: petróleo (brilho de fundo)
+    val Surface = Color(0xFF13201F)          // 30%: diálogos e menus
+    val Green = Color(0xFFC8FF2E)            // 10%: verde-limão (cor de destaque; o nome ficou para não mexer em 140 usos)
+    val Lime = Color(0xFFE9FF73)             // limão claro, ponta do degradê da marca
+    val Teal = Color(0xFF1FB5A5)             // 30%: verde-azulado frio, brilhos e reflexos
+    val OnGreen = Color(0xFF0C1400)            // texto escuro sobre o limão
     val Danger = Color(0xFFFF5C6C)
-    val Glass = Color.White.copy(alpha = 0.06f)
-    val Border = Color.White.copy(alpha = 0.12f)
+    val Glass = Color(0xFFA8F0E6).copy(alpha = 0.07f)
+    val Border = Color(0xFFA8F0E6).copy(alpha = 0.14f)
     val Dim = Color.White.copy(alpha = 0.65f)
     val Faint = Color.White.copy(alpha = 0.38f)
 
@@ -79,7 +79,7 @@ fun Modifier.glass(radius: Dp = 24.dp, strong: Boolean = false): Modifier {
             // Reflexo da cor da marca no canto de baixo à direita, como luz atravessando o líquido.
             drawRect(
                 Brush.radialGradient(
-                    listOf(Neon.Green.copy(alpha = 0.13f), Color.Transparent),
+                    listOf(Neon.Teal.copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(size.width * 0.96f, size.height * 1.05f), radius = big * 0.65f
                 )
             )
@@ -110,13 +110,13 @@ fun Modifier.aurora(glow: Color): Modifier = this
         )
         drawRect(
             Brush.radialGradient(
-                listOf(Neon.Teal.copy(alpha = 0.14f), Color.Transparent),
+                listOf(Neon.Teal.copy(alpha = 0.22f), Color.Transparent),
                 center = Offset(size.width * 1.0f, size.height * 0.72f), radius = size.width * 1.0f
             )
         )
         drawRect(
             Brush.radialGradient(
-                listOf(Neon.Lime.copy(alpha = 0.06f), Color.Transparent),
+                listOf(Neon.Glow.copy(alpha = 0.60f), Color.Transparent),
                 center = Offset(size.width * 0.05f, size.height), radius = size.width * 0.8f
             )
         )

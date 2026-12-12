@@ -3,12 +3,12 @@
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
 
     <!-- botão redondo do play: disco escuro com aro em degradê -->
-    <path android:fillColor="#FF04100A" android:strokeWidth="3.0" android:pathData="M24.00,54.00 a30.0,30.0 0 1,0 60.00,0 a30.0,30.0 0 1,0 -60.00,0">
+    <path android:fillColor="#FF080D0D" android:strokeWidth="3.0" android:pathData="M24.00,54.00 a30.0,30.0 0 1,0 60.00,0 a30.0,30.0 0 1,0 -60.00,0">
         <aapt:attr name="android:strokeColor">
             <gradient android:type="linear" android:startX="24" android:startY="24" android:endX="84" android:endY="84">
-                <item android:offset="0" android:color="#FFC4FF3D" />
-                <item android:offset="0.55" android:color="#FF2BFF88" />
-                <item android:offset="1" android:color="#FF18D8C0" />
+                <item android:offset="0" android:color="#FFC8FF2E" />
+                <item android:offset="0.55" android:color="#FF73DA69" />
+                <item android:offset="1" android:color="#FF1FB5A5" />
             </gradient>
         </aapt:attr>
     </path>
@@ -17,14 +17,14 @@
     <path android:strokeWidth="1.6" android:strokeLineJoin="round" android:pathData="M41.84,38.64 L69.68,53.68 L41.84,69.04 Z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="41.84" android:startY="54" android:endX="69.68" android:endY="54">
-                <item android:offset="0" android:color="#FFC4FF3D" />
-                <item android:offset="1" android:color="#FF00E676" />
+                <item android:offset="0" android:color="#FFE9FF73" />
+                <item android:offset="1" android:color="#FFC8FF2E" />
             </gradient>
         </aapt:attr>
         <aapt:attr name="android:strokeColor">
             <gradient android:type="linear" android:startX="41.84" android:startY="54" android:endX="69.68" android:endY="54">
-                <item android:offset="0" android:color="#FFC4FF3D" />
-                <item android:offset="1" android:color="#FF00E676" />
+                <item android:offset="0" android:color="#FFE9FF73" />
+                <item android:offset="1" android:color="#FFC8FF2E" />
             </gradient>
         </aapt:attr>
     </path>
