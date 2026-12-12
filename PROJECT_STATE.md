@@ -3,7 +3,7 @@
 ## Animação de abertura com o logo (2026-12-12) — NÃO compilada, NÃO testada no aparelho
 - `ui/ToxicSplash.kt`: `ToxicSplash(ready)` desenha o logo no `Canvas` (barras balançam com `rememberInfiniteTransition`). `ready` = `PlayerViewModel.appReady`, que `checkReady()` liga uma vez quando `controller != null && localLoaded && cloud.indexLoaded` (índice vem do cache, não depende de internet). `done` = pronto + 1,5 s mínimo, ou 10 s de trava; aí `amp` vai a 0 em 0,5 s (animação para) e a tela some em 0,35 s e sai da composição.
 - `MainActivity`: `Box { App(...); ToxicSplash(vm.appReady) }`. A tela engole toques até sumir.
-- Ícone: `res/drawable/ic_launcher_foreground|background|monochrome.xml` refeitos com o logo novo.
+- Ícone: `res/drawable/ic_launcher_foreground|background|monochrome.xml` refeitos: só o botão de play (anel em degradê + triângulo) centralizado, sem barras. A animação de abertura (`ToxicSplash`) continua com o logo de barras de propósito.
 - Validar: Actions verde; abrir o app e ver o logo animado e depois sumir sozinho; com muitas músicas, a animação dura até carregar; sem permissão de áudio ou sem internet também sai.
 
 ## Modo offline automático (2026-12-10) — NÃO compilado, NÃO testado no aparelho
