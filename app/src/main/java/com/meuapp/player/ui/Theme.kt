@@ -31,7 +31,7 @@ object Neon {
     val Glass = Color(0xFFA8F0E6).copy(alpha = 0.07f)
     val Border = Color(0xFFA8F0E6).copy(alpha = 0.14f)
     val Dim = Color.White.copy(alpha = 0.65f)
-    val Faint = Color.White.copy(alpha = 0.38f)
+    val Faint = Color.White.copy(alpha = 0.50f)   // subiu de 0.38: texto pequeno precisa de contraste mínimo 4,5:1
 
     /** Degradê da marca (verde → limão), usado em botões principais e destaques. */
     val Brand: Brush = Brush.linearGradient(listOf(Green, Lime))

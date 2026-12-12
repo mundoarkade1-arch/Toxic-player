@@ -12,6 +12,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -38,6 +39,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -218,7 +220,7 @@ private fun NavBar(tab: Int, hasUpdate: Boolean, onTab: (Int) -> Unit) {
                         if (sel) Modifier.background(Brush.verticalGradient(listOf(Neon.Green.copy(alpha = 0.26f), Neon.Green.copy(alpha = 0.08f))))
                         else Modifier
                     )
-                    .clickable { if (!sel) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onTab(i) }
+                    .selectable(selected = sel, role = Role.Tab) { if (!sel) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onTab(i) }
                     .padding(vertical = 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -226,7 +228,7 @@ private fun NavBar(tab: Int, hasUpdate: Boolean, onTab: (Int) -> Unit) {
                     Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
                     if (i == 2 && hasUpdate) Box(Modifier.size(8.dp).clip(CircleShape).background(Neon.Lime).align(Alignment.TopEnd))
                 }
-                Text(label, fontSize = 10.sp, color = tint, maxLines = 1, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                Text(label, fontSize = 11.sp, color = tint, maxLines = 1, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
             }
         }
     }
@@ -239,7 +241,7 @@ private fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
     val frac = if (vm.duration > 0) (vm.position.toFloat() / vm.duration).coerceIn(0f, 1f) else 0f
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 8.dp)
-            .glass(24.dp, strong = true).clickable(onClick = onOpen)
+            .glass(24.dp, strong = true).clickable(onClickLabel = "Abrir o player", role = Role.Button, onClick = onOpen)
     ) {
         Row(Modifier.padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Neon.Glass), contentAlignment = Alignment.Center) {
@@ -317,7 +319,7 @@ private fun toDb(v: Float) = 20f * log10(max(v, 1e-6f))
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(Neon.Brand).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(Neon.Brand).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Text(text, color = Neon.OnGreen, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1) }
 }
@@ -328,7 +330,7 @@ internal fun GhostButton(text: String, modifier: Modifier = Modifier, onClick: (
         modifier.height(46.dp).clip(CircleShape)
             .background(Neon.Green.copy(alpha = 0.08f))
             .border(1.dp, Neon.Green.copy(alpha = 0.45f), CircleShape)
-            .clickable(onClick = onClick).padding(horizontal = 16.dp),
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
     ) { Text(text, color = Neon.Green, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
 }
@@ -340,7 +342,7 @@ internal fun Chip(text: String, selected: Boolean = false, onClick: () -> Unit) 
         Modifier.clip(CircleShape)
             .background(if (selected) Neon.Green.copy(alpha = 0.20f) else Neon.Glass)
             .border(1.dp, if (selected) Neon.Green.copy(alpha = 0.8f) else Neon.Border, CircleShape)
-            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
+            .selectable(selected = selected, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
         fontSize = 13.sp, color = if (selected) Neon.Green else Color.White,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1
     )
@@ -410,7 +412,7 @@ internal fun SegmentedTabs(items: List<String>, selected: Int, onSelect: (Int) -
                         if (sel) Modifier.background(Brush.verticalGradient(listOf(Neon.Green.copy(alpha = 0.30f), Neon.Green.copy(alpha = 0.12f))))
                         else Modifier
                     )
-                    .clickable { onSelect(i) }.padding(vertical = 10.dp),
+                    .selectable(selected = sel, role = Role.Tab) { onSelect(i) }.padding(vertical = 10.dp),
                 textAlign = TextAlign.Center, fontSize = 13.sp, maxLines = 1,
                 color = if (sel) Neon.Green else Neon.Dim,
                 fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal
@@ -468,7 +470,7 @@ internal fun MiniAction(text: String, color: Color = Neon.Dim, onClick: () -> Un
     Text(
         text,
         Modifier.clip(CircleShape).background(Neon.Glass).border(1.dp, Neon.Border, CircleShape)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
         color = color, fontSize = 12.sp, maxLines = 1
     )
 }
@@ -1225,7 +1227,7 @@ private fun SliderRow(
                 modifier = Modifier.clip(CircleShape).background(Neon.Green.copy(alpha = 0.12f)).clickable { editing = true }.padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
-        if (hint != null) Text(hint, fontSize = 10.sp, color = Neon.Faint)
+        if (hint != null) Text(hint, fontSize = 11.sp, color = Neon.Faint)
         NeonSlider(value = value, onChange = onChange, range = range)
     }
     if (editing) {

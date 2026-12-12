@@ -1,5 +1,8 @@
 # Estado do projeto
 
+## Acessibilidade e leitura (2026-12-12) — NÃO compilado, NÃO testado no aparelho
+- Funções de papel (`Role.Tab`, `Role.Button`) e estado selecionado nos componentes compartilhados de `ui/Screens.kt` (barra de baixo, abas internas, botões, chips, mini player). `Neon.Faint` agora 50%. Vidro líquido intocado. Ainda não feito: tamanho mínimo de toque (48 dp) em `MiniAction` e `Chip`, e respeitar "remover animações" do sistema.
+
 ## Cores 60/30/10 com verde-limão (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Cores do app inteiro vêm de `Neon` em `ui/Theme.kt` (e `res/values/colors.xml` para o sistema). 60% grafite (`Bg`), 30% petróleo (`Glow`, `Surface`, `Teal`), 10% limão (`Green`, `Lime`). `Neon.Green` agora é o limão (nome mantido de propósito). Ícone, widget e animação de abertura usam os mesmos valores. Para trocar de novo, mude só o `Neon` e os XMLs de `res/drawable`.
 

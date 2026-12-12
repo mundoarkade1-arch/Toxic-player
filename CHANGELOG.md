@@ -1,6 +1,10 @@
 # Changelog
 
 ## Não lançado
+### Acessibilidade e leitura, sem mexer no vidro líquido (2026-12-12)
+- Leitor de tela (TalkBack): a barra de baixo e as abas internas (`SegmentedTabs`) agora são anunciadas como "aba" e dizem qual está selecionada; `PrimaryButton`, `GhostButton`, `MiniAction` e o mini player são anunciados como botão (o mini player diz "Abrir o player"); `Chip` diz se está selecionado. Tudo em `ui/Screens.kt`, nos componentes compartilhados, então vale para o app inteiro.
+- Leitura: `Neon.Faint` (textos de apoio e dicas) subiu de 38% para 50% de branco, para o contraste ficar legível em texto pequeno; o nome das abas de baixo e as dicas dos controles do equalizador foram de 10 sp para 11 sp.
+- NÃO mudou: o efeito de vidro líquido (`glass()`, `aurora()`), o layout, o tamanho dos botões e nenhuma função. NÃO compilado e NÃO testado no aparelho.
 ### Novas cores: regra 60/30/10 com verde-limão (2026-12-12)
 - Todas as cores do app foram trocadas pela regra 60/30/10: 60% grafite quase preto (`Neon.Bg` #0A0F0F), 30% verde-azulado petróleo (`Neon.Glow`, `Neon.Surface`, `Neon.Teal`, brilhos e bordas de vidro) e 10% verde-limão de destaque (`Neon.Green` #C8FF2E, mais `Neon.Lime` #E9FF73 na ponta do degradê). O nome `Neon.Green` foi mantido para não mexer em 140 usos; agora ele é o limão. O texto sobre o limão (`Neon.OnGreen`) ficou escuro. Mudou também: animação de abertura (fundo, brilho, disco, play), ícone do app (fundo, anel e play), widget (fundo, borda, botões), `colors.xml`. O ícone monocromático e os textos brancos não mudaram. `previa-icone.png` é uma imagem antiga e não foi refeita. NÃO compilado e NÃO testado no aparelho.
 ### Animação de abertura com o logo (2026-12-12)
