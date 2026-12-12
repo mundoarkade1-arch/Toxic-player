@@ -120,6 +120,14 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     /** Por que cada música foi sugerida na última playlist por intenção (uma linha por música). Para uma tela futura. */
     var intentReport by mutableStateOf(""); private set
     private var localLoaded = false
+    /**
+     * Vira true uma vez só, quando o app terminou de carregar: player conectado, músicas do aparelho lidas
+     * e índice da nuvem lido do cache. A tela de abertura (ui/ToxicSplash.kt) para a animação com isso.
+     */
+    var appReady by mutableStateOf(false); private set
+    private fun checkReady() {
+        if (!appReady && controller != null && localLoaded && cloud.indexLoaded) appReady = true
+    }
     @Volatile private var pendingRetry = false      // erro de rede/sessão: retomar quando possível
     private var tokenRetried = false
     private val connectivity = app.getSystemService(ConnectivityManager::class.java)
@@ -356,6 +364,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
      * Arquivos que não existem mais são descartados. Só roda depois que a biblioteca foi lida.
      */
     private fun syncOrRestore() {
+        checkReady()
         val c = controller ?: return
         if (c.mediaItemCount > 0) { syncFromController(c); restored = true; return }
         // Espera as duas bibliotecas (aparelho e nuvem) para não descartar faixas de uma delas por pressa.

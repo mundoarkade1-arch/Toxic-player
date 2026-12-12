@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -26,6 +29,7 @@ import com.meuapp.player.ui.App
 import com.meuapp.player.ui.AppTheme
 import com.meuapp.player.ui.GlassDialog
 import com.meuapp.player.ui.Neon
+import com.meuapp.player.ui.ToxicSplash
 
 class MainActivity : ComponentActivity() {
     private var vmRef: PlayerViewModel? = null
@@ -98,7 +102,11 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                App(vm, granted) { if (!granted) launcher.launch(audioPerm) }
+                // O app carrega por baixo enquanto a animação do logo roda por cima; ela para quando vm.appReady vira true.
+                Box(Modifier.fillMaxSize()) {
+                    App(vm, granted) { if (!granted) launcher.launch(audioPerm) }
+                    ToxicSplash(ready = vm.appReady)
+                }
             }
         }
     }

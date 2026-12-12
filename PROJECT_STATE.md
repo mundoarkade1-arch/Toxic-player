@@ -1,5 +1,11 @@
 # Estado do projeto
 
+## Animação de abertura com o logo (2026-12-12) — NÃO compilada, NÃO testada no aparelho
+- `ui/ToxicSplash.kt`: `ToxicSplash(ready)` desenha o logo no `Canvas` (barras balançam com `rememberInfiniteTransition`). `ready` = `PlayerViewModel.appReady`, que `checkReady()` liga uma vez quando `controller != null && localLoaded && cloud.indexLoaded` (índice vem do cache, não depende de internet). `done` = pronto + 1,5 s mínimo, ou 10 s de trava; aí `amp` vai a 0 em 0,5 s (animação para) e a tela some em 0,35 s e sai da composição.
+- `MainActivity`: `Box { App(...); ToxicSplash(vm.appReady) }`. A tela engole toques até sumir.
+- Ícone: `res/drawable/ic_launcher_foreground|background|monochrome.xml` refeitos com o logo novo.
+- Validar: Actions verde; abrir o app e ver o logo animado e depois sumir sozinho; com muitas músicas, a animação dura até carregar; sem permissão de áudio ou sem internet também sai.
+
 ## Modo offline automático (2026-12-10) — NÃO compilado, NÃO testado no aparelho
 - `CloudManager.onLost` -> `startOfflineCountdown` (só se há favorita baixada): 5 s em `offlineCountdown`; ao fim, se `hasInternet()` (INTERNET + VALIDATED) ainda é falso, `offlineMode=true` e `onEnterOffline` (VM: `playOfflineFavorites`). `online` fica falso e `onAvailable` é ignorado enquanto `offlineMode`. `checkInternet()` (botão Reconectar no `OfflineBanner`) desliga o modo. A UI inteira já lia `cloud.online`, então nada mais mudou.
 - Não coberto: abrir o app já sem internet não dispara a contagem.
