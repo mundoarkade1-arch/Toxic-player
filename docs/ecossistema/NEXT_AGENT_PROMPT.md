@@ -2,12 +2,12 @@
 Atualizado: 2026-11-15 pelo agente 1. Este texto é autossuficiente. Leia também PROJECT_STATUS.md, ARCHITECTURE.md, DEVELOPMENT_LOG.md, TEST_REPORT.md, DIAGRAMS.md (mesma pasta).
 
 ## 1. Objetivo geral
-Ecossistema musical integrado: (A) Toxic Player, app Android; (B) site musical (descoberta, Top 200 Deezer, duplicatas, Drive); Google Drive como biblioteca central; Media Downloader (externo, já testado pelo usuário, NÃO está nos zips) para baixar por URL. O Player deve aprender o gosto do usuário e criar playlists inteligentes. Não reconstruir nada. Não inventar integração que o código não prova. Respeitar direitos autorais. Cada agente conclui uma etapa substancial e deixa o próximo prompt.
+Ecossistema musical integrado: (A) ASC Music, app Android; (B) site musical (descoberta, Top 200 Deezer, duplicatas, Drive); Google Drive como biblioteca central; Media Downloader (externo, já testado pelo usuário, NÃO está nos zips) para baixar por URL. O Player deve aprender o gosto do usuário e criar playlists inteligentes. Não reconstruir nada. Não inventar integração que o código não prova. Respeitar direitos autorais. Cada agente conclui uma etapa substancial e deixa o próximo prompt.
 
 ## 2. Usuário (OBRIGATÓRIO)
 - Português simples e MUITO fácil, frases curtas. Escreve por ditado de voz: palavras podem vir trocadas; pergunte se algo não fizer sentido.
 - UM passo por vez, numerado. Esperar "feito" ou "verde" antes do próximo.
-- ENTREGAS SEMPRE EM ZIP, com as pastas certas do repositório, para ele descompactar e arrastar para o GitHub (a pasta `toxic-player/` do zip espelha a raiz do repositório). Dar link direto do GitHub quando citar arquivo.
+- ENTREGAS SEMPRE EM ZIP, com as pastas certas do repositório, para ele descompactar e arrastar para o GitHub (a pasta `asc-music/` do zip espelha a raiz do repositório). Dar link direto do GitHub quando citar arquivo.
 - Sem comandos de terminal. Nunca pedir senha, chave de assinatura nem link M3U. Sem palavras técnicas sem explicar. Sem blocos de exemplo que pareçam campos para preencher.
 - Ele confirma o resultado do GitHub Actions dizendo "verde" ou "vermelho". Se vermelho, peça a mensagem de erro e corrija antes de qualquer coisa.
 - Pergunte só o que for importante. Rotina reversível não precisa de autorização; TELAS novas pedem autorização (ele já autorizou a primeira).
@@ -16,8 +16,8 @@ Ecossistema musical integrado: (A) Toxic Player, app Android; (B) site musical (
 Agente 1: auditou os dois zips (Toxic-player-main e gerenciador-de-musicas-main) e os 5 diagramas neon; escreveu os 6 documentos; implementou em 5 etapas o núcleo de recomendação do Player. O usuário subiu cada etapa no GitHub.
 
 ## 4. Estado real dos projetos
-Projeto A, Toxic Player (Kotlin, Compose, Media3 1.3.1, pacote `com.meuapp.player`):
-- Já existia: player, DSP/equalizador, Toxic Cloud (Drive só leitura, tags por Range, sync incremental, streaming, offline), SmartPlaylists (lê `toxic-playlists` v2 da pasta "Toxic Playlists" no Drive), navegação estilo Spotify.
+Projeto A, ASC Music (Kotlin, Compose, Media3 1.3.1, pacote `com.meuapp.player`):
+- Já existia: player, DSP/equalizador, ASC Cloud (Drive só leitura, tags por Range, sync incremental, streaming, offline), SmartPlaylists (lê `toxic-playlists` v2 da pasta "Toxic Playlists" no Drive), navegação estilo Spotify.
 - Feito pelo agente 1 (pasta `app/src/main/java/com/meuapp/player/taste/`):
   1. `ListeningHistory.kt` e `ListeningHistoryStore.kt`: histórico local (SharedPreferences `toxic_history`, até 1500 músicas, favoritas nunca saem). Ligado em `PlayerViewModel.kt` (`onPositionDiscontinuity`, `onPlaybackStateChanged`, `toggleFav`). Chave da música: `c:<idDoDrive>` ou `l:<idLocal>`.
   2. `UserTasteProfile.kt`: afinidade por artista e gênero, meia-vida 60 dias, `explain()`.
@@ -51,7 +51,7 @@ Testes unitários escritos: ListeningHistoryTest (14), UserTasteProfileTest (9),
 7. Atualizar os 6 documentos e gerar o prompt seguinte.
 
 ## 9. Cuidados
-Leia o código real antes de mexer; peça arquivos inteiros por link, não peça para procurar trechos. Nunca token do Google no disco; nunca escopo maior do Drive sem justificar em docs/TOXIC_CLOUD.md. Não declarar "testado" sem rodar. Diferenciar: escrito, compilado, instalado, testado, validado no uso real. Não duplicar documentos.
+Leia o código real antes de mexer; peça arquivos inteiros por link, não peça para procurar trechos. Nunca token do Google no disco; nunca escopo maior do Drive sem justificar em docs/ASC_CLOUD.md. Não declarar "testado" sem rodar. Diferenciar: escrito, compilado, instalado, testado, validado no uso real. Não duplicar documentos.
 
 ## 10. O que o usuário deve enviar na próxima conversa
-Este arquivo (colado), o zip atual do repositório do Toxic Player baixado do GitHub, o zip do site, o prompt master e os 5 diagramas.
+Este arquivo (colado), o zip atual do repositório do ASC Music baixado do GitHub, o zip do site, o prompt master e os 5 diagramas.

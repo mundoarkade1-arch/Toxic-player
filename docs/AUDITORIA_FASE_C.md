@@ -3,7 +3,7 @@
 ## Correções incluídas nesta revisão
 
 - Perfis JSON agora exportam e restauram também o estado mestre `enabled`.
-- Importação JSON valida se o arquivo contém campos reconhecidos do Toxic Player e rejeita JSON genérico em vez de aplicar um perfil vazio.
+- Importação JSON valida se o arquivo contém campos reconhecidos do ASC Music e rejeita JSON genérico em vez de aplicar um perfil vazio.
 - Importação diferencia arquivo vazio, arquivo ilegível, cancelamento, JSON inválido e formato APO não reconhecido.
 - O seletor de arquivos informa quando está sendo aberto e trata falhas ao iniciar.
 - Exportação só confirma sucesso quando o Android realmente fornece um fluxo de gravação.
@@ -31,6 +31,6 @@
 
 1. Abra a aba **Actions** do GitHub.
 2. Aguarde **Testes e APK de depuração** concluir sem falhas.
-3. Baixe o artefato `toxic-player-debug`.
+3. Baixe o artefato `asc-music-debug`.
 4. Instale o APK em um aparelho de teste e valide importação/exportação de JSON e reprodução.
 5. Só depois use `workflow_dispatch` para tentar publicar uma versão assinada, com os quatro secrets de assinatura configurados.

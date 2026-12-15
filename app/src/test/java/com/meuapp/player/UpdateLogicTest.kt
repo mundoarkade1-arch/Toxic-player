@@ -16,7 +16,7 @@ class UpdateLogicTest {
     }
 
     @Test fun lerApkValido() {
-        val i = UpdateLogic.parse(release("ToxicPlayer-v1.2.5-c105.apk"))
+        val i = UpdateLogic.parse(release("ASCMusic-v1.2.5-c105.apk"))
         assertNotNull(i)
         assertEquals("1.2.5", i!!.versionName)
         assertEquals(105L, i.versionCode)
@@ -24,8 +24,8 @@ class UpdateLogicTest {
     }
 
     @Test fun ignoraRascunhoEPreLancamento() {
-        assertNull(UpdateLogic.parse(release("ToxicPlayer-v1.2.5-c105.apk", draft = true)))
-        assertNull(UpdateLogic.parse(release("ToxicPlayer-v1.2.5-c105.apk", pre = true)))
+        assertNull(UpdateLogic.parse(release("ASCMusic-v1.2.5-c105.apk", draft = true)))
+        assertNull(UpdateLogic.parse(release("ASCMusic-v1.2.5-c105.apk", pre = true)))
     }
 
     @Test fun ignoraNomesQueNaoSaoDoApp() {
@@ -33,7 +33,7 @@ class UpdateLogicTest {
     }
 
     @Test fun escolheMaiorVersionCode() {
-        val i = UpdateLogic.parse(release("ToxicPlayer-v1.2.5-c105.apk", "ToxicPlayer-v1.2.9-c109.apk"))
+        val i = UpdateLogic.parse(release("ASCMusic-v1.2.5-c105.apk", "ASCMusic-v1.2.9-c109.apk"))
         assertEquals(109L, i!!.versionCode)
     }
 
@@ -55,7 +55,7 @@ class UpdateLogicTest {
 
     @Test fun leHashQuandoExiste() {
         val h = "a".repeat(64)
-        val json = """{"draft":false,"prerelease":false,"assets":[{"name":"ToxicPlayer-v1.0.1-c101.apk","browser_download_url":"https://github.com/o/r/releases/download/v1/a.apk","size":5,"state":"uploaded","digest":"sha256:$h"}]}"""
+        val json = """{"draft":false,"prerelease":false,"assets":[{"name":"ASCMusic-v1.0.1-c101.apk","browser_download_url":"https://github.com/o/r/releases/download/v1/a.apk","size":5,"state":"uploaded","digest":"sha256:$h"}]}"""
         assertEquals(h, UpdateLogic.parse(json)!!.sha256)
     }
 
@@ -72,7 +72,7 @@ class UpdateLogicTest {
     }
 
     @Test fun ignoraApkComUrlNaoConfiavel() {
-        val json = """{"draft":false,"prerelease":false,"assets":[{"name":"ToxicPlayer-v1.0.1-c101.apk","browser_download_url":"https://evil.com/a.apk","size":5,"state":"uploaded"}]}"""
+        val json = """{"draft":false,"prerelease":false,"assets":[{"name":"ASCMusic-v1.0.1-c101.apk","browser_download_url":"https://evil.com/a.apk","size":5,"state":"uploaded"}]}"""
         assertNull(UpdateLogic.parse(json))
     }
 }

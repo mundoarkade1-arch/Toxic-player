@@ -24,7 +24,7 @@ data class Track(
     val folderPath: String,
     val folderName: String,
     val filePath: String = "",
-    /** Toxic Cloud: id do arquivo no Google Drive (null = música local). */
+    /** ASC Cloud: id do arquivo no Google Drive (null = música local). */
     val cloudId: String? = null,
     /** Muda quando a capa da nuvem passa a existir, para a interface recarregar a imagem. */
     val coverStamp: Long = 0L

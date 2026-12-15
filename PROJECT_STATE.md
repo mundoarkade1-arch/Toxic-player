@@ -1,5 +1,12 @@
 # Estado do projeto
 
+## O app agora se chama ASC Music
+
+- Nome, telas, widget, perfis de som e nome do APK trocados de Toxic para ASC.
+- Perfis salvos com o nome antigo são renomeados sozinhos.
+- A Release publica também uma cópia `ToxicPlayer-*.apk`, para quem já tem o app instalado receber a atualização.
+- De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
+
 ## Acessibilidade e leitura (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Funções de papel (`Role.Tab`, `Role.Button`) e estado selecionado nos componentes compartilhados de `ui/Screens.kt` (barra de baixo, abas internas, botões, chips, mini player). `Neon.Faint` agora 50%. Vidro líquido intocado. Ainda não feito: tamanho mínimo de toque (48 dp) em `MiniAction` e `Chip`, e respeitar "remover animações" do sistema.
 
@@ -7,9 +14,9 @@
 - Cores do app inteiro vêm de `Neon` em `ui/Theme.kt` (e `res/values/colors.xml` para o sistema). 60% grafite (`Bg`), 30% petróleo (`Glow`, `Surface`, `Teal`), 10% limão (`Green`, `Lime`). `Neon.Green` agora é o limão (nome mantido de propósito). Ícone, widget e animação de abertura usam os mesmos valores. Para trocar de novo, mude só o `Neon` e os XMLs de `res/drawable`.
 
 ## Animação de abertura com o logo (2026-12-12) — NÃO compilada, NÃO testada no aparelho
-- `ui/ToxicSplash.kt`: `ToxicSplash(ready)` desenha o logo no `Canvas` (barras balançam com `rememberInfiniteTransition`). `ready` = `PlayerViewModel.appReady`, que `checkReady()` liga uma vez quando `controller != null && localLoaded && cloud.indexLoaded` (índice vem do cache, não depende de internet). `done` = pronto + 1,5 s mínimo, ou 10 s de trava; aí `amp` vai a 0 em 0,5 s (animação para) e a tela some em 0,35 s e sai da composição.
-- `MainActivity`: `Box { App(...); ToxicSplash(vm.appReady) }`. A tela engole toques até sumir.
-- Ícone: `res/drawable/ic_launcher_foreground|background|monochrome.xml` refeitos: só o botão de play (anel em degradê + triângulo) centralizado, sem barras. A animação de abertura (`ToxicSplash`) continua com o logo de barras de propósito.
+- `ui/AscSplash.kt`: `AscSplash(ready)` desenha o logo no `Canvas` (barras balançam com `rememberInfiniteTransition`). `ready` = `PlayerViewModel.appReady`, que `checkReady()` liga uma vez quando `controller != null && localLoaded && cloud.indexLoaded` (índice vem do cache, não depende de internet). `done` = pronto + 1,5 s mínimo, ou 10 s de trava; aí `amp` vai a 0 em 0,5 s (animação para) e a tela some em 0,35 s e sai da composição.
+- `MainActivity`: `Box { App(...); AscSplash(vm.appReady) }`. A tela engole toques até sumir.
+- Ícone: `res/drawable/ic_launcher_foreground|background|monochrome.xml` refeitos: só o botão de play (anel em degradê + triângulo) centralizado, sem barras. A animação de abertura (`AscSplash`) continua com o logo de barras de propósito.
 - Validar: Actions verde; abrir o app e ver o logo animado e depois sumir sozinho; com muitas músicas, a animação dura até carregar; sem permissão de áudio ou sem internet também sai.
 
 ## Modo offline automático (2026-12-10) — NÃO compilado, NÃO testado no aparelho
@@ -109,7 +116,7 @@
 ## Equalizador / processador de carro (2026-11-26) — motor testado na JVM; tela e DspProcessor NÃO compilados
 Ver `docs/AUDITORIA_EQUALIZADOR.md`. Para validar: Actions verde; Mesa de áudio > aba Carro; aplicar um preset de carro e ver **● ATIVO**; tocar música e ver "Motor processando" e as barras graves/médios/agudos; "Comparar: ouvir sem efeitos"; FLAC 24 bits com efeito.
 
-## Toxic Cloud — implementado (código escrito)
+## ASC Cloud — implementado (código escrito)
 Autorização Google (AuthorizationClient), cliente Drive v3 (list, changes, Range, download), leitores de tags por Range (ID3v1/v2, FLAC, Ogg Vorbis/Opus, MP4/M4A, WAV), índice JSON local, sincronização completa e incremental (Changes), streaming com cache LRU em disco, downloads offline com verificação de tamanho e MD5, aba Cloud (conta, sincronizar, filtros, busca, ordenação, indicadores, cache, offline), tratamento de erros em português.
 
 ## Verificação — IMPORTANTE

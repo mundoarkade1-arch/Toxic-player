@@ -99,7 +99,7 @@ object PresetLibrary {
     // compressor para a música ficar sempre acima do ruído e limitador no teto.
     val CARRO: List<Entry> = listOf(
         Entry(
-            "Toxic Carro · Grave Extremo",
+            "ASC Carro · Grave Extremo",
             "O mais pesado de todos. Pré-amp POSITIVO (+9 dB) de propósito: o som sai bem mais alto e o grave bate forte. Comece com o volume do carro na metade.",
             build(
                 filters = listOf(ls(95.0, 8.0), pk(52.0, 7.0, 1.1), pk(78.0, 4.0, 1.4), pk(250.0, -2.5), pk(3200.0, 1.5), hs(10000.0, 1.5)),
@@ -109,7 +109,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Grave Forte + Voz",
+            "ASC Carro · Grave Forte + Voz",
             "O seu de sempre, mais forte: grave vibrante de 60 a 100 Hz com a voz e os instrumentos bem na frente. Para alto-falante de porta, sem subwoofer.",
             build(
                 filters = listOf(ls(110.0, 6.5), pk(66.0, 5.0, 1.0), pk(250.0, -4.0, 1.0), pk(1200.0, 1.0, 0.9), pk(3000.0, 3.0), hs(10000.0, 2.0)),
@@ -119,7 +119,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Tudo Forte e Equilibrado",
+            "ASC Carro · Tudo Forte e Equilibrado",
             "Grave, médios e voz fortes ao mesmo tempo, sem um engolir o outro. Para quem gosta de som alto, cheio e que se ouve bem mesmo com barulho de rua.",
             build(
                 filters = listOf(ls(100.0, 6.0), pk(60.0, 4.0, 1.0), pk(250.0, -2.5), pk(1000.0, 2.0, 0.9), pk(2500.0, 3.0), pk(5000.0, 1.5), hs(10000.0, 3.0)),
@@ -129,7 +129,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Funk e Eletrônica",
+            "ASC Carro · Funk e Eletrônica",
             "Bumbo forte e batida marcada: grave de 45 a 90 Hz bem alto, agudo brilhante e volume geral lá em cima. Feito para funk, eletrônica e trap.",
             build(
                 filters = listOf(ls(90.0, 8.0), pk(48.0, 6.5, 1.1), pk(75.0, 4.0, 1.4), pk(200.0, -3.5), pk(2500.0, 2.5), pk(6000.0, 2.0), hs(10000.0, 3.5)),
@@ -140,7 +140,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Sertanejo e Voz",
+            "ASC Carro · Sertanejo e Voz",
             "Voz e violão na frente, grave redondo e agudo claro. Bom para sertanejo, pagode, MPB e podcast, mesmo com a janela aberta.",
             build(
                 filters = listOf(ls(100.0, 4.5), pk(250.0, -3.0), pk(1200.0, 2.0, 0.9), pk(3000.0, 3.5), pk(7000.0, -1.0, 3.0), hs(10000.0, 2.5)),
@@ -150,7 +150,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Dia a Dia",
+            "ASC Carro · Dia a Dia",
             "Som natural com um pouco mais de grave, voz clara e volume um pouco acima do original. Para qualquer música, no trânsito de todo dia.",
             build(
                 filters = listOf(ls(100.0, 4.0), pk(62.0, 2.5), pk(250.0, -2.0), pk(3000.0, 2.0, 0.9), hs(10000.0, 2.0)),
@@ -160,7 +160,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Qualidade Hi-Fi",
+            "ASC Carro · Qualidade Hi-Fi",
             "Som limpo e fiel, com grave presente e agudo suave. Quase sem compressão: ideal para músicas bem gravadas e volume moderado.",
             build(
                 filters = listOf(ls(90.0, 3.5), pk(250.0, -1.5), pk(3000.0, 1.0, 0.9), hs(10000.0, 1.5)),
@@ -170,7 +170,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Palco do Motorista",
+            "ASC Carro · Palco do Motorista",
             "Alinha o tempo para o som chegar junto aos seus ouvidos (banco do motorista, lado esquerdo) e deixa a voz no centro do painel. Ajuste o atraso na aba Carro se quiser.",
             build(
                 filters = listOf(ls(100.0, 5.5), pk(62.0, 4.0), pk(250.0, -2.0), pk(3200.0, 2.0), hs(10000.0, 2.0)),
@@ -180,7 +180,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Kit 2 Vias",
+            "ASC Carro · Kit 2 Vias",
             "Para kit 2 vias (woofer + tweeter): grave firme e agudo sem agressividade, para não cansar em viagem longa.",
             build(
                 filters = listOf(ls(100.0, 5.0), pk(64.0, 3.5), pk(250.0, -2.0), pk(3000.0, 1.5), pk(6500.0, -1.5, 2.0), hs(10000.0, 1.0)),
@@ -190,7 +190,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Com Subwoofer",
+            "ASC Carro · Com Subwoofer",
             "Para quando houver subwoofer: o grave mais baixo fica por conta dele (sub-harmônico e grave em mono) e o resto do som segue limpo.",
             build(
                 filters = listOf(ls(80.0, 4.5), pk(45.0, 4.0, 1.2), pk(250.0, -2.0), pk(3000.0, 2.0), hs(10000.0, 2.0)),
@@ -200,7 +200,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Carro · Volume Baixo",
+            "ASC Carro · Volume Baixo",
             "Contorno de loudness: mantém grave e brilho quando você ouve baixinho, sem precisar aumentar o volume do carro.",
             build(
                 filters = listOf(ls(100.0, 4.0), pk(250.0, -1.5), pk(3200.0, 2.0), hs(10000.0, 2.0)),
@@ -216,7 +216,7 @@ object PresetLibrary {
     // e o crossfeed leve tira a sensação de som "dentro da cabeça". Pré-amp mais contido que no carro e limitador em -1 dB para proteger o ouvido.
     val FONE: List<Entry> = listOf(
         Entry(
-            "Toxic Fone · Grave Extremo",
+            "ASC Fone · Grave Extremo",
             "O fone treme com o grave. Pré-amp POSITIVO (+8 dB) de propósito: som alto e batida inteira. Comece com o volume do celular baixo e suba aos poucos.",
             build(
                 filters = listOf(ls(90.0, 7.0), pk(48.0, 6.0, 1.1), pk(250.0, -2.5), pk(3200.0, 1.5), hs(10000.0, 1.0)),
@@ -226,7 +226,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Grave Forte + Voz",
+            "ASC Fone · Grave Forte + Voz",
             "Grave forte e cheio sem tapar a voz. Um meio-termo bom para ouvir por muito tempo.",
             build(
                 filters = listOf(ls(100.0, 6.5), pk(55.0, 4.0, 1.0), pk(250.0, -2.5), pk(3000.0, 2.5), hs(10000.0, 2.0)),
@@ -235,7 +235,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Tudo Forte e Equilibrado",
+            "ASC Fone · Tudo Forte e Equilibrado",
             "Grave, médios e agudos fortes na mesma medida. Som grande e animado, sem cansar o ouvido.",
             build(
                 filters = listOf(ls(100.0, 5.5), pk(60.0, 3.5), pk(250.0, -2.0), pk(1000.0, 1.5, 0.9), pk(3000.0, 2.5), pk(5500.0, 1.0), hs(10000.0, 3.0)),
@@ -244,7 +244,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Qualidade Hi-Fi",
+            "ASC Fone · Qualidade Hi-Fi",
             "Som limpo e fiel, grave presente e agudo suave. Sem compressor: para ouvir músicas bem gravadas com fidelidade.",
             build(
                 filters = listOf(ls(90.0, 3.0), pk(300.0, -1.0), pk(3000.0, 0.8, 0.9), hs(10000.0, 1.0)),
@@ -253,7 +253,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Vocal Cristalino",
+            "ASC Fone · Vocal Cristalino",
             "Voz bem clara e brilhante, grave leve. Bom para podcast, voz e violão e músicas acústicas.",
             build(
                 filters = listOf(ls(100.0, 2.5), pk(250.0, -3.0), pk(1500.0, 2.0, 0.9), pk(3200.0, 3.5), pk(7000.0, -1.0, 3.0), hs(10000.0, 3.0)),
@@ -262,7 +262,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Funk e Eletrônica",
+            "ASC Fone · Funk e Eletrônica",
             "Bumbo forte, grave fundo e agudos brilhantes para funk, trap e eletrônica.",
             build(
                 filters = listOf(ls(90.0, 8.0), pk(45.0, 6.0, 1.1), pk(70.0, 4.0, 1.4), pk(200.0, -3.5), pk(2500.0, 2.5), pk(6000.0, 2.0), hs(10000.0, 3.5)),
@@ -273,7 +273,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Espacial 3D",
+            "ASC Fone · Espacial 3D",
             "Palco bem aberto: estéreo mais largo e brilho no agudo. Faz o som parecer que vem de fora da cabeça.",
             build(
                 filters = listOf(ls(100.0, 4.5), pk(250.0, -2.0), pk(3000.0, 2.0), hs(10000.0, 3.0)),
@@ -282,7 +282,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Fone · Volume Baixo (Noite)",
+            "ASC Fone · Volume Baixo (Noite)",
             "Contorno de loudness para ouvir baixinho sem perder o grave e o brilho. Compressor firme para nada ficar fraco demais.",
             build(
                 filters = listOf(ls(100.0, 3.5), pk(250.0, -1.5), pk(3200.0, 2.0), hs(10000.0, 1.5)),
@@ -298,7 +298,7 @@ object PresetLibrary {
     // e compressor + limitador firmes para ficar bem alto sem estourar.
     val CAIXA: List<Entry> = listOf(
         Entry(
-            "Toxic Caixa · Grave Extremo",
+            "ASC Caixa · Grave Extremo",
             "O máximo de grave que uma caixinha aguenta, com grave virtual para o ouvido sentir o que o alto-falante não toca. Pré-amp POSITIVO (+8 dB): bem alto. Suba o volume aos poucos.",
             build(
                 filters = listOf(ls(120.0, 7.0), pk(90.0, 5.0, 1.2), pk(250.0, -2.5), pk(3200.0, 1.5), hs(10000.0, 1.0)),
@@ -308,7 +308,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Grave Forte + Voz",
+            "ASC Caixa · Grave Forte + Voz",
             "Grave forte para o tamanho da caixa, com a voz em primeiro plano.",
             build(
                 filters = listOf(ls(125.0, 6.0), pk(90.0, 4.0, 1.2), pk(250.0, -2.5), pk(3000.0, 3.0), hs(10000.0, 2.0)),
@@ -318,7 +318,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Tudo Forte e Equilibrado",
+            "ASC Caixa · Tudo Forte e Equilibrado",
             "Grave, médios e voz fortes juntos, sem distorcer a caixa no volume alto.",
             build(
                 filters = listOf(ls(125.0, 5.0), pk(95.0, 3.0, 1.2), pk(250.0, -2.0), pk(1200.0, 1.5, 0.9), pk(3000.0, 2.5), hs(10000.0, 2.5)),
@@ -328,7 +328,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Qualidade Hi-Fi",
+            "ASC Caixa · Qualidade Hi-Fi",
             "Som natural e limpo, com o grave que a caixa aguenta. Quase sem efeitos: o volume sobe só um pouco e sem distorcer.",
             build(
                 filters = listOf(ls(115.0, 3.5), pk(250.0, -1.0), pk(3000.0, 1.0, 0.9), hs(10000.0, 1.0)),
@@ -337,7 +337,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Festa",
+            "ASC Caixa · Festa",
             "Som bem alto e animado para festa: grave e agudo realçados, bastante volume sem distorcer. Para casa, churrasco e roda de amigos.",
             build(
                 filters = listOf(ls(120.0, 6.5), pk(90.0, 4.0, 1.2), pk(300.0, -3.5), pk(3500.0, 2.5), pk(6500.0, 2.0), hs(10000.0, 3.5)),
@@ -348,7 +348,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Voz Clara",
+            "ASC Caixa · Voz Clara",
             "Voz e fala bem claras, grave moderado. Bom para podcast, aula, vídeo e músicas acústicas.",
             build(
                 filters = listOf(ls(125.0, 2.0), pk(250.0, -3.5), pk(1500.0, 2.0, 0.9), pk(3200.0, 3.5), pk(7000.0, -1.0, 3.0), hs(10000.0, 2.0)),
@@ -357,7 +357,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Ambiente Espacial",
+            "ASC Caixa · Ambiente Espacial",
             "Abre o som para a caixa parecer maior, com estéreo mais largo. Bom em sala ou quarto.",
             build(
                 filters = listOf(ls(115.0, 4.5), pk(250.0, -2.0), pk(3200.0, 2.0), hs(10000.0, 2.5)),
@@ -366,7 +366,7 @@ object PresetLibrary {
             )
         ),
         Entry(
-            "Toxic Caixa · Volume Baixo",
+            "ASC Caixa · Volume Baixo",
             "Contorno de loudness para ouvir baixinho sem perder grave e brilho. Bom para a noite ou para o quarto.",
             build(
                 filters = listOf(ls(115.0, 4.0), pk(250.0, -1.5), pk(3200.0, 2.0), hs(10000.0, 1.5)),

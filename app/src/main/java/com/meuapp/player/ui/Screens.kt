@@ -93,7 +93,7 @@ fun App(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit) {
     if (vm.showTips) {
         GlassDialog(
             onDismissRequest = { vm.dismissTips() },
-            title = { Text("Bem-vindo ao Toxic Player", fontWeight = FontWeight.Bold) },
+            title = { Text("Bem-vindo ao ASC Music", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("• Início: tudo do seu Google Drive. Busque músicas e abra suas playlists (cada pasta vira uma).")
@@ -513,7 +513,7 @@ fun PlayerScreen(vm: PlayerViewModel, onClose: (() -> Unit)? = null) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (onClose != null) IconButton(onClick = onClose) { Icon(Icons.Rounded.KeyboardArrowDown, "Minimizar o player", tint = Neon.Green, modifier = Modifier.size(30.dp)) }
-                            Text("TOXIC PLAYER", color = Neon.Green, fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Bold)
+                            Text("ASC MUSIC", color = Neon.Green, fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Bold)
                         }
                         if (vm.queue.isNotEmpty()) {
                             Text(
@@ -721,7 +721,7 @@ private fun LiveSpectrum(active: Boolean) {
 
 /** Marca do app desenhada em código: trevo de radiação com o degradê da marca. */
 @Composable
-internal fun ToxicMark(modifier: Modifier = Modifier) {
+internal fun AscMark(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val c = center
         val r = size.minDimension / 2f
@@ -976,7 +976,7 @@ internal fun PermissionCard(text: String, button: String, onClick: () -> Unit) {
 fun MesaScreen(vm: PlayerViewModel) {
     var sec by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 22.dp)) {
-        PageHeader("MESA DE ÁUDIO", "Toxic Sound") {
+        PageHeader("MESA DE ÁUDIO", "ASC Sound") {
             Switch(checked = AudioFx.enabled, onCheckedChange = { AudioFx.setMasterEnabled(it) }, colors = neonSwitch())
         }
         if (!AudioFx.ready) {
@@ -1642,9 +1642,9 @@ private fun PresetSection() {
             catch (e: Exception) { msg = "Não consegui abrir o seletor: ${e.message ?: "erro do Android"}" }
         }
         Spacer(Modifier.height(4.dp))
-        GhostButton("Exportar ajustes atuais (JSON)", Modifier.fillMaxWidth()) { pending = AudioFx.exportCurrent(); saver.launch("toxic-preset.json") }
+        GhostButton("Exportar ajustes atuais (JSON)", Modifier.fillMaxWidth()) { pending = AudioFx.exportCurrent(); saver.launch("asc-music-preset.json") }
         Spacer(Modifier.height(4.dp))
-        GhostButton("Backup de todos os perfis (JSON)", Modifier.fillMaxWidth()) { pending = AudioFx.exportAll(); saver.launch("toxic-backup.json") }
+        GhostButton("Backup de todos os perfis (JSON)", Modifier.fillMaxWidth()) { pending = AudioFx.exportAll(); saver.launch("asc-music-backup.json") }
     }
     if (msg.isNotEmpty()) {
         Text(msg, color = Neon.Green, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().glass(16.dp).padding(12.dp))
@@ -1658,8 +1658,8 @@ fun UpdateScreen(vm: PlayerViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)
     ) {
-        ToxicMark(Modifier.size(150.dp))
-        Text("TOXIC PLAYER", color = Neon.Green, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
+        AscMark(Modifier.size(150.dp))
+        Text("ASC MUSIC", color = Neon.Green, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
         Text("Versão ${BuildConfig.VERSION_NAME}", fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Text("Código instalado: ${BuildConfig.VERSION_CODE}", color = Neon.Dim, fontSize = 12.sp)
         Column(Modifier.fillMaxWidth().glass(24.dp).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

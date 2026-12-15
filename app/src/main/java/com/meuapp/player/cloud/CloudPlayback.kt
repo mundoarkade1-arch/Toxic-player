@@ -54,7 +54,7 @@ object CloudPlayback {
     private fun cachedFactory(ctx: Context): CacheDataSource.Factory {
         CloudAuth.init(ctx); CloudStorage.init(ctx)
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("ToxicPlayer")
+            .setUserAgent("ASCMusic")
             .setConnectTimeoutMs(CloudConfig.CONNECT_TIMEOUT_MS)
             .setReadTimeoutMs(CloudConfig.READ_TIMEOUT_MS)
         val resolving = ResolvingDataSource.Factory(http, Resolver)

@@ -1,6 +1,6 @@
 package com.meuapp.player.cloud
 
-/** Formatos de áudio aceitos pelo Toxic Cloud. */
+/** Formatos de áudio aceitos pelo ASC Cloud. */
 enum class CloudFormat(val label: String, val extensions: List<String>) {
     MP3("MP3", listOf("mp3")),
     FLAC("FLAC", listOf("flac")),

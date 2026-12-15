@@ -14,7 +14,7 @@ import com.meuapp.player.R
 
 /** Estado mostrado no widget (preenchido pelo serviço de áudio). */
 object WidgetState {
-    var title = "Toxic Player"
+    var title = "ASC Music"
     var artist = "Toque para abrir"
     var playing = false
 }

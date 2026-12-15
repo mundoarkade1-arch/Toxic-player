@@ -103,7 +103,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private var lastSave = 0L
     private var byLong: Map<Long, Track> = emptyMap()
 
-    // Toxic Cloud: biblioteca na nuvem, sincronização, cache e downloads offline.
+    // ASC Cloud: biblioteca na nuvem, sincronização, cache e downloads offline.
     val cloud = CloudManager(app, viewModelScope)
 
     // Playlists inteligentes (JSON do site no Drive). Só lógica: as telas chamam importSmartPlaylistsJson / syncSmartPlaylistsNow.
@@ -122,7 +122,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private var localLoaded = false
     /**
      * Vira true uma vez só, quando o app terminou de carregar: player conectado, músicas do aparelho lidas
-     * e índice da nuvem lido do cache. A tela de abertura (ui/ToxicSplash.kt) para a animação com isso.
+     * e índice da nuvem lido do cache. A tela de abertura (ui/AscSplash.kt) para a animação com isso.
      */
     var appReady by mutableStateOf(false); private set
     private fun checkReady() {

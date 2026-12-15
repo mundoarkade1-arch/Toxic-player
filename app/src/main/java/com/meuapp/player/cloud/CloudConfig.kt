@@ -1,11 +1,11 @@
 package com.meuapp.player.cloud
 
-/** Constantes do Toxic Cloud. Nenhum segredo aqui: o OAuth Android é identificado por pacote + SHA-1 no Google Cloud. */
+/** Constantes do ASC Cloud. Nenhum segredo aqui: o OAuth Android é identificado por pacote + SHA-1 no Google Cloud. */
 object CloudConfig {
     /**
      * Escopo do Drive. Escolha deliberada: "drive.file" só enxerga arquivos criados pelo próprio app ou abertos
      * por um seletor do Google, então NÃO lista uma biblioteca que já existe no Drive. Para ler músicas já
-     * enviadas pelo usuário o menor escopo possível é somente-leitura. Veja docs/TOXIC_CLOUD.md.
+     * enviadas pelo usuário o menor escopo possível é somente-leitura. Veja docs/ASC_CLOUD.md.
      */
     const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
 

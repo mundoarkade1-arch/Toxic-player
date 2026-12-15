@@ -15,8 +15,8 @@ data class UpdateInfo(
 
 /** Regras puras (sem Android) para decidir se existe atualização. Têm testes em src/test. */
 object UpdateLogic {
-    /** O workflow publica o APK com este nome: ToxicPlayer-v1.2.7-c107.apk */
-    private val APK_RE = Regex("""^ToxicPlayer-v(.+)-c(\d+)\.apk$""")
+    /** O workflow publica o APK com este nome: ASCMusic-v1.2.7-c107.apk */
+    private val APK_RE = Regex("""^ASCMusic-v(.+)-c(\d+)\.apk$""")
 
     /**
      * Lê o JSON de uma Release do GitHub. Devolve null se for rascunho, pré-lançamento,

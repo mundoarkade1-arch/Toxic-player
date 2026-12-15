@@ -1,4 +1,4 @@
-# Toxic Player
+# ASC Music
 
 Player Android para músicas guardadas no aparelho, com busca local, biblioteca por pastas/artistas/álbuns, playlists pessoais, favoritas, fila de reprodução e controles de áudio.
 
@@ -37,8 +37,8 @@ O DSP próprio é conectado ao pipeline Media3. O processador atual aceita PCM d
 
 Nunca envie keystore, senhas ou tokens para o repositório.
 
-## Toxic Cloud (Google Drive)
+## ASC Cloud (Google Drive)
 
 A aba **Cloud** conecta sua conta Google e toca pela internet as músicas que já estão no seu Drive (MP3, FLAC, WAV, M4A, AAC, OGG, OPUS), sem baixar a biblioteca inteira e sem servidor próprio. Há índice local, sincronização incremental, cache de streaming com limite e downloads offline opcionais.
 
-Antes do primeiro uso é preciso configurar o Google Cloud Console (uma vez): veja [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md). Funcionamento e limitações: [docs/TOXIC_CLOUD.md](docs/TOXIC_CLOUD.md). Arquitetura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Testes: [TESTING.md](TESTING.md).
+Antes do primeiro uso é preciso configurar o Google Cloud Console (uma vez): veja [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md). Funcionamento e limitações: [docs/ASC_CLOUD.md](docs/ASC_CLOUD.md). Arquitetura: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Testes: [TESTING.md](TESTING.md).

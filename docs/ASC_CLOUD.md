@@ -1,4 +1,4 @@
-# Toxic Cloud
+# ASC Cloud
 
 ## Como funciona
 1. **Conexão**: `CloudAuth` usa o `AuthorizationClient` do Google Play Services. O app nunca vê senha nem refresh token; o access token fica só em memória (validade curta) e é renovado em silêncio. Desconectar revoga o acesso (endpoint oficial de revogação) e apaga índice, cache e downloads locais.

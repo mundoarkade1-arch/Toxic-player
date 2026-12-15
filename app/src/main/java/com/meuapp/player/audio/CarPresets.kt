@@ -10,7 +10,7 @@ package com.meuapp.player.audio
 object CarPresets {
     /** Nome -> JSON. A ordem é a da tela. */
     val ALL: Map<String, String> = linkedMapOf(
-        "Toxic Carro · Grave Forte + Voz" to """{
+        "ASC Carro · Grave Forte + Voz" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -130,7 +130,7 @@ object CarPresets {
   "focus": 0.35,
   "air": 0.15
 }""",
-        "Toxic Carro · Vibração Máxima" to """{
+        "ASC Carro · Vibração Máxima" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -257,7 +257,7 @@ object CarPresets {
   "focus": 0.35,
   "air": 0.12
 }""",
-        "Toxic Carro · Equilibrado" to """{
+        "ASC Carro · Equilibrado" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -377,7 +377,7 @@ object CarPresets {
   "focus": 0.3,
   "air": 0.1
 }""",
-        "Toxic Carro · Kit 2 Vias" to """{
+        "ASC Carro · Kit 2 Vias" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -490,7 +490,7 @@ object CarPresets {
   "focus": 0.3,
   "air": 0.1
 }""",
-        "Toxic Carro · Com Subwoofer" to """{
+        "ASC Carro · Com Subwoofer" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -603,7 +603,7 @@ object CarPresets {
   "focus": 0.3,
   "air": 0.1
 }""",
-        "Toxic Carro · Volume Baixo" to """{
+        "ASC Carro · Volume Baixo" to """{
   "toxic": "preset",
   "enabled": true,
   "eq": [
@@ -712,5 +712,5 @@ object CarPresets {
     )
 
     /** Nome do preset principal (o que foi montado para o seu uso). */
-    const val MAIN = "Toxic Carro · Grave Forte + Voz"
+    const val MAIN = "ASC Carro · Grave Forte + Voz"
 }

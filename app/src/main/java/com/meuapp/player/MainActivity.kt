@@ -29,7 +29,7 @@ import com.meuapp.player.ui.App
 import com.meuapp.player.ui.AppTheme
 import com.meuapp.player.ui.GlassDialog
 import com.meuapp.player.ui.Neon
-import com.meuapp.player.ui.ToxicSplash
+import com.meuapp.player.ui.AscSplash
 
 class MainActivity : ComponentActivity() {
     private var vmRef: PlayerViewModel? = null
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 // O app carrega por baixo enquanto a animação do logo roda por cima; ela para quando vm.appReady vira true.
                 Box(Modifier.fillMaxSize()) {
                     App(vm, granted) { if (!granted) launcher.launch(audioPerm) }
-                    ToxicSplash(ready = vm.appReady)
+                    AscSplash(ready = vm.appReady)
                 }
             }
         }

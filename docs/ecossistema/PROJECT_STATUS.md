@@ -1,10 +1,10 @@
-# PROJECT_STATUS — Ecossistema Toxic Player
+# PROJECT_STATUS — Ecossistema ASC Music
 Atualizado: 2026-11-15 (agente 1, auditoria). Legenda: [E] existe no código · [P] planejado · [?] não comprovado.
 
-## Projeto A — Toxic Player (app Android)
+## Projeto A — ASC Music (app Android)
 - Kotlin + Jetpack Compose + Media3/ExoPlayer. Pacote `com.meuapp.player`. Código ativo só em `app/src/main/java/`.
 - [E] Player local, fila, favoritos, M3U, widget, DSP próprio (EQ, compressor, limitador), timer.
-- [E] Toxic Cloud: login Google (escopo só leitura), Drive v3, leitura de tags por Range, sincronização completa e incremental, streaming com cache, offline, busca.
+- [E] ASC Cloud: login Google (escopo só leitura), Drive v3, leitura de tags por Range, sincronização completa e incremental, streaming com cache, offline, busca.
 - [E] SmartPlaylists: lê o JSON `toxic-playlists` v2 da pasta "Toxic Playlists" do Drive. Regras `artista`, `pasta`, `lista`. Nunca remove faixa. Não recria playlist apagada.
 - [E] Navegação estilo Spotify (Início, Buscar, Biblioteca, No aparelho, Ajustes).
 - [E, não compilado] Histórico de escuta (etapa 2 do agente 2): `taste/ListeningHistory.kt` (lógica pura), `taste/ListeningHistoryStore.kt` (grava no aparelho), ligado em `PlayerViewModel.kt` (troca de faixa, fim da fila, favoritar). Sem tela. Dados só no aparelho.
@@ -35,12 +35,12 @@ Atualizado: 2026-11-15 (agente 1, auditoria). Legenda: [E] existe no código · 
 1. Diagramas mostram Site → JSON com URLs → Media Downloader → Drive automático. No código o site não gera URLs de download. Quem sobe ao Drive é o próprio site, a partir da pasta do PC.
 2. Diagramas mostram "APIs REST / backend / banco JSON". Não existe backend. AGENTS.md do app proíbe backend e serviço pago.
 3. JSON dos diagramas (`tr_001`, `ar_001`, `drive_id`, `play_count`) não é o formato real. O real é `{formato:"toxic-playlists", v:2, playlists:[{nome, origem, regra, faixas:[{id?, fn, p, t, a}]}]}`.
-4. Diagrama de dados mostra pasta "Toxic Player Music/Artistas/Álbuns". O site usa "Músicas do Site" e "Toxic Playlists". Estrutura real por artista: [?] confirmar.
+4. Diagrama de dados mostra pasta "ASC Music Music/Artistas/Álbuns". O site usa "Músicas do Site" e "Toxic Playlists". Estrutura real por artista: [?] confirmar.
 5. "Catálogo JSON" central e "disponibilidade" voltando ao site: não existem. O app descobre disponibilidade lendo o Drive.
 6. Os 5 diagramas recebidos estão com numeração diferente (1 a 5) dos 7 pedidos no prompt.
 
 ## Ordem recomendada
-1. Toxic Player primeiro: confirmar build; depois histórico + perfil + recomendação local. Motivo: o site já gera o JSON que o app já lê. A peça que falta é no app.
+1. ASC Music primeiro: confirmar build; depois histórico + perfil + recomendação local. Motivo: o site já gera o JSON que o app já lê. A peça que falta é no app.
 2. Site depois: exportar lista de pendentes (artista, título, link) para o Media Downloader.
 3. Integração e teste completo.
 

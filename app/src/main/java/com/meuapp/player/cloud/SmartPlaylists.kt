@@ -56,7 +56,7 @@ object SmartPlaylistJson {
             return SmartParse.Invalid("O arquivo não é um JSON válido.")
         }
         val fmt = str(root, "formato")
-        if (fmt.isNotEmpty() && fmt != FORMAT) return SmartParse.Invalid("Este arquivo não é uma lista de playlists do Toxic.")
+        if (fmt.isNotEmpty() && fmt != FORMAT) return SmartParse.Invalid("Este arquivo não é uma lista de playlists do ASC Music.")
         val arr = root.optJSONArray("playlists") ?: return SmartParse.Invalid("O arquivo não tem a lista \"playlists\".")
         val out = ArrayList<SmartPlaylist>()
         val seen = HashSet<String>()

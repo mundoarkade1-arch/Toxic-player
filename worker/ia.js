@@ -1,4 +1,4 @@
-// Porteiro da IA do Toxic Player: guarda a chave do Gemini (secret GEMINI_API_KEY) e limita o uso por dia.
+// Porteiro da IA do ASC Music: guarda a chave do Gemini (secret GEMINI_API_KEY) e limita o uso por dia.
 // Só repassa TEXTO ao Gemini (nada de ferramentas, imagens ou arquivos). D1 "uso" (dia, k, n) conta os pedidos.
 const J = (o, s) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 

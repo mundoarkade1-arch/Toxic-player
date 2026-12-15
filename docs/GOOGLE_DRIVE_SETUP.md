@@ -1,4 +1,4 @@
-# Configuração do Google Cloud para o Toxic Cloud
+# Configuração do Google Cloud para o ASC Cloud
 
 O app não contém Client ID nem segredo: o Google identifica o app pelo **nome do pacote + SHA-1 do certificado**. Não há `.env` a preencher.
 

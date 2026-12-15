@@ -62,7 +62,7 @@ private const val DESIGN_R = 525f    // raio total reservado (barras no máximo 
  * - [maxWaitMs]: trava de segurança; se algo demorar demais, a tela sai sozinha e o app não fica preso.
  */
 @Composable
-fun ToxicSplash(ready: Boolean, minShowMs: Long = 1500L, maxWaitMs: Long = 10_000L) {
+fun AscSplash(ready: Boolean, minShowMs: Long = 1500L, maxWaitMs: Long = 10_000L) {
     // Já pronto na primeira composição (ex.: girou a tela com o app aberto): não repete a animação.
     var gone by remember { mutableStateOf(ready) }
     var done by remember { mutableStateOf(false) }
@@ -101,13 +101,13 @@ fun ToxicSplash(ready: Boolean, minShowMs: Long = 1500L, maxWaitMs: Long = 10_00
                 .pointerInput(Unit) { detectTapGestures { } },   // engole toques: o app por baixo ainda não está pronto
             contentAlignment = Alignment.Center
         ) {
-            Canvas(Modifier.size(300.dp)) { drawToxicLogo(time, amp) }
+            Canvas(Modifier.size(300.dp)) { drawAscLogo(time, amp) }
         }
     }
 }
 
 /** Desenha o logo. [amp] 1 = animado, 0 = desenho parado igual ao ícone do app. */
-private fun DrawScope.drawToxicLogo(time: Float, amp: Float) {
+private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
     val s = size.minDimension / 2f / DESIGN_R
     val c = center
     val pulse = sin(time) * 0.5f + 0.5f

@@ -196,14 +196,22 @@ object AudioFx {
     private var abB: JSONObject? = null
 
     // ---------- Persistência ----------
+    private val OLD_PROFILE_RE = Regex("""Toxic (?=(Carro |Fone |Caixa )?· )""")
+    fun renameOldProfiles(s: String): String = s.replace(OLD_PROFILE_RE, "ASC ")
     fun init(ctx: Context) {
         if (prefs != null) return
         val p = ctx.applicationContext.getSharedPreferences("toxic_fx", Context.MODE_PRIVATE)
         prefs = p
+        // Perfis mudaram de nome (Toxic -> ASC): atualiza o que já estava salvo no aparelho.
+        for (key in listOf("active", "routes", "custom")) {
+            val old = p.getString(key, null) ?: continue
+            val new = renameOldProfiles(old)
+            if (new != old) p.edit().putString(key, new).apply()
+        }
         p.getString("current", null)?.let { s -> try { restore(JSONObject(s)) } catch (e: Exception) { } }
         if (!p.contains("custom")) {
             // Primeira execução: já deixa o perfil de graves suaves disponível em "Meus perfis"
-            try { writeCustom(JSONObject().put("Toxic · Graves Suaves", JSONObject(TOXIC_BASS))) } catch (e: Exception) { }
+            try { writeCustom(JSONObject().put("ASC · Graves Suaves", JSONObject(TOXIC_BASS))) } catch (e: Exception) { }
         }
         fadeSec = p.getFloat("fade", 0f).let { if (it.isNaN()) 0f else it.coerceIn(0f, 8f) }
         boostPct = p.getFloat("boost", 100f).let { if (it.isNaN()) 100f else it.coerceIn(100f, MAX_BOOST_PCT) }
@@ -410,7 +418,7 @@ object AudioFx {
         val knownKeys = setOf("toxic", "eq", "filters", "enabled", "eqOn", "paramOn", "pre", "auto", "bal", "width", "cross", "loud", "compOn", "thr", "ratio", "att", "rel", "knee", "mk", "rms", "limOn", "limThr", "limRel", "mbcOn", "mbcRatio", "mbL", "mbM", "mbH", "mbAtt", "mbRel", "mbKnee", "mbMk", "mbX1", "mbX2", "scHpf", "bass", "virt", "tp", "lev", "levT", "dith",
             "hpfOn", "hpfF", "hpfS", "hpfT", "lpfOn", "lpfF", "lpfS", "lpfT", "vbOn", "vbF", "vbA", "subOn", "subF", "subA", "blOn", "blF", "blC",
             "dL", "dR", "tL", "tR", "invR", "monoOn", "monoF", "contour", "focus", "air", "custom", "current")
-        if (j.keys().asSequence().none { it in knownKeys }) return "Este JSON não parece ser um preset ou backup do Toxic Player."
+        if (j.keys().asSequence().none { it in knownKeys }) return "Este JSON não parece ser um preset ou backup do ASC Music."
         if (isBackup) {
             if (c == null) return "Backup inválido: seção de perfis ausente."
             val mine = customJson(); val keys = c.keys(); var n = 0

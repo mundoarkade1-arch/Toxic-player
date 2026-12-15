@@ -6,7 +6,7 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
-/** Tipos de falha do Toxic Cloud, cada um com uma mensagem compreensível e sem dados sensíveis. */
+/** Tipos de falha do ASC Cloud, cada um com uma mensagem compreensível e sem dados sensíveis. */
 enum class CloudErrorKind(val message: String) {
     NOT_CONNECTED("Nenhuma conta Google conectada. Conecte sua conta na aba Cloud."),
     NO_INTERNET("Sem conexão com a internet. Verifique a rede e tente de novo."),

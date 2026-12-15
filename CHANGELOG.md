@@ -1,5 +1,12 @@
 # Changelog
 
+## O app agora se chama ASC Music
+
+- Nome, telas, widget, perfis de som e nome do APK trocados de Toxic para ASC.
+- Perfis salvos com o nome antigo são renomeados sozinhos.
+- A Release publica também uma cópia `ToxicPlayer-*.apk`, para quem já tem o app instalado receber a atualização.
+- De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
+
 ## Não lançado
 ### Acessibilidade e leitura, sem mexer no vidro líquido (2026-12-12)
 - Leitor de tela (TalkBack): a barra de baixo e as abas internas (`SegmentedTabs`) agora são anunciadas como "aba" e dizem qual está selecionada; `PrimaryButton`, `GhostButton`, `MiniAction` e o mini player são anunciados como botão (o mini player diz "Abrir o player"); `Chip` diz se está selecionado. Tudo em `ui/Screens.kt`, nos componentes compartilhados, então vale para o app inteiro.
@@ -8,7 +15,7 @@
 ### Novas cores: regra 60/30/10 com verde-limão (2026-12-12)
 - Todas as cores do app foram trocadas pela regra 60/30/10: 60% grafite quase preto (`Neon.Bg` #0A0F0F), 30% verde-azulado petróleo (`Neon.Glow`, `Neon.Surface`, `Neon.Teal`, brilhos e bordas de vidro) e 10% verde-limão de destaque (`Neon.Green` #C8FF2E, mais `Neon.Lime` #E9FF73 na ponta do degradê). O nome `Neon.Green` foi mantido para não mexer em 140 usos; agora ele é o limão. O texto sobre o limão (`Neon.OnGreen`) ficou escuro. Mudou também: animação de abertura (fundo, brilho, disco, play), ícone do app (fundo, anel e play), widget (fundo, borda, botões), `colors.xml`. O ícone monocromático e os textos brancos não mudaram. `previa-icone.png` é uma imagem antiga e não foi refeita. NÃO compilado e NÃO testado no aparelho.
 ### Animação de abertura com o logo (2026-12-12)
-- Ao abrir o app, o logo novo (72 barras em volta + play, em degradê limão/verde/azul-esverdeado) fica animado como um equalizador por cima do app enquanto ele carrega. Quando termina de carregar (player conectado + músicas do aparelho lidas + índice da nuvem lido do cache), a animação PARA: as barras assentam no desenho parado do logo e a tela some suavemente. Fica no mínimo 1,5 s (não piscar) e sai sozinha depois de 10 s (trava de segurança). `ui/ToxicSplash.kt` (novo), `PlayerViewModel.appReady`/`checkReady` (chamado no início de `syncOrRestore`), `MainActivity` (a tela fica sobre o `App`). Ícone do app simplificado: só o botão de play no meio (anel em degradê com o triângulo), sem as barras em volta (`ic_launcher_*` em `res/drawable`). A animação de abertura não mudou. NÃO compilado e NÃO testado no aparelho.
+- Ao abrir o app, o logo novo (72 barras em volta + play, em degradê limão/verde/azul-esverdeado) fica animado como um equalizador por cima do app enquanto ele carrega. Quando termina de carregar (player conectado + músicas do aparelho lidas + índice da nuvem lido do cache), a animação PARA: as barras assentam no desenho parado do logo e a tela some suavemente. Fica no mínimo 1,5 s (não piscar) e sai sozinha depois de 10 s (trava de segurança). `ui/AscSplash.kt` (novo), `PlayerViewModel.appReady`/`checkReady` (chamado no início de `syncOrRestore`), `MainActivity` (a tela fica sobre o `App`). Ícone do app simplificado: só o botão de play no meio (anel em degradê com o triângulo), sem as barras em volta (`ic_launcher_*` em `res/drawable`). A animação de abertura não mudou. NÃO compilado e NÃO testado no aparelho.
 ### Modo offline automático (2026-12-10)
 - Caiu a internet e já há músicas da pasta "Favoritas" baixadas: aparece no topo uma contagem GRANDE no meio da tela (5, 4, 3, 2, 1; texto "Sem conexão / Entrando no modo offline" em cima do número, botão "Cancelar", fundo escuro que bloqueia toques). Chegou a zero: o app entra no modo offline e toca a primeira favorita baixada (ordem do nome do arquivo). Se a rede voltar durante a contagem, ela some. No modo offline a volta da rede é ignorada: o aviso de cima ganhou o botão **Reconectar**, que confere a internet (conexão com acesso de verdade); se voltou, sai do modo offline, mostra "Internet de volta" e a música continua; se não, mostra "Ainda sem internet.". Fechar e abrir o app com internet volta ao normal. `CloudManager`: `offlineCountdown`, `offlineMode`, `checkInternet`; `PlayerViewModel.playOfflineFavorites`; `ui/Screens.kt`: `OfflineCountdown`, `OfflineBanner`. Sem teste de unidade (depende do Android). NÃO compilado e NÃO testado no aparelho. Não cobre abrir o app já sem internet.
 ### Pasta "Favoritas" sempre baixada (2026-12-10)
@@ -157,7 +164,7 @@
 - Equalizador: seções recolhíveis (compressor, limitador, multibanda, efeitos, presets), curva de resposta com preenchimento, medidores em degradê.
 - Cloud: tela de conexão, cartão da conta e listas com o novo visual. Nenhuma mudança de lógica, login ou armazenamento.
 ### Adicionado
-- Toxic Cloud: conexão com Google Drive, biblioteca na nuvem com indexação local, sincronização incremental (Changes API), streaming com Range e cache LRU configurável, downloads offline opcionais, aba Cloud, tratamento de erros, testes unitários e documentação.
+- ASC Cloud: conexão com Google Drive, biblioteca na nuvem com indexação local, sincronização incremental (Changes API), streaming com Range e cache LRU configurável, downloads offline opcionais, aba Cloud, tratamento de erros, testes unitários e documentação.
 ### Alterado
 - `Track` ganhou `cloudId` e `coverStamp`; `PlaybackService` usa fonte de dados com Drive autenticado; `PlayerViewModel` unifica faixas locais e da nuvem; erro de rede em faixa da nuvem pausa e retoma em vez de pular.
 - Manifesto: permissão `ACCESS_NETWORK_STATE`. Dependências: `play-services-auth`, `media3-datasource`, `media3-database`.

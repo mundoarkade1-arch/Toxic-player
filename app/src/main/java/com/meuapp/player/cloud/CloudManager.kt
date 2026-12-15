@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Estado e ações do Toxic Cloud para a interface. Pertence ao PlayerViewModel (mesmo escopo de vida).
+ * Estado e ações do ASC Cloud para a interface. Pertence ao PlayerViewModel (mesmo escopo de vida).
  * Todas as operações de rede/disco rodam em Dispatchers.IO; os campos observáveis são estados do Compose.
  */
 class CloudManager(private val app: Application, private val scope: CoroutineScope) {
@@ -235,7 +235,7 @@ class CloudManager(private val app: Application, private val scope: CoroutineSco
 
     private fun toTrack(c: CloudTrack) = Track(
         id = c.numericId, title = c.title, artist = c.artist, album = c.album, albumId = 0L, durationMs = c.durationMs,
-        folderPath = "toxic-cloud", folderName = "Toxic Cloud", filePath = "", cloudId = c.id,
+        folderPath = "toxic-cloud", folderName = "ASC Cloud", filePath = "", cloudId = c.id,
         coverStamp = if (c.hasCover) 1L else 0L
     )
 

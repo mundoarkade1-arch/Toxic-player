@@ -34,7 +34,7 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
     BackHandler(enabled = page != 0) { page = parentPage(page) }
     if (page == 0) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PageHeader("TOXIC PLAYER", "Ajustes")
+            PageHeader("ASC MUSIC", "Ajustes")
             SettingsRow(Icons.Rounded.Cloud, "Conta do Google", if (vm.cloud.connected) "Conectado: ${vm.cloud.accountEmail.ifBlank { "conta Google" }}" else "Entrar com o Google", false) { page = 1 }
             SettingsRow(Icons.Rounded.Tune, "Áudio e equalizador", "Equalizador, dinâmica, efeitos e presets", false) { page = 2 }
             SettingsRow(Icons.Rounded.Apps, "App e dados", "Assistente de IA, buscas sem resultado, privacidade, sincronização e atualização", vm.update != null) { page = 7 }

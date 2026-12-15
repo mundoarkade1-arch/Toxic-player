@@ -93,12 +93,12 @@ class CarPresetTest {
 
     @Test fun arquivosDaPastaPresetsSaoIguaisAosEmbutidos() {
         val files = mapOf(
-            "Toxic Carro · Grave Forte + Voz" to "Toxic-Carro-Grave-Forte-Voz.json",
-            "Toxic Carro · Equilibrado" to "Toxic-Carro-Equilibrado.json",
-            "Toxic Carro · Com Subwoofer" to "Toxic-Carro-Com-Subwoofer.json",
-            "Toxic Carro · Volume Baixo" to "Toxic-Carro-Volume-Baixo.json",
-            "Toxic Carro · Vibração Máxima" to "Toxic-Carro-Vibracao-Maxima.json",
-            "Toxic Carro · Kit 2 Vias" to "Toxic-Carro-Kit-2-Vias.json"
+            "ASC Carro · Grave Forte + Voz" to "ASC-Carro-Grave-Forte-Voz.json",
+            "ASC Carro · Equilibrado" to "ASC-Carro-Equilibrado.json",
+            "ASC Carro · Com Subwoofer" to "ASC-Carro-Com-Subwoofer.json",
+            "ASC Carro · Volume Baixo" to "ASC-Carro-Volume-Baixo.json",
+            "ASC Carro · Vibração Máxima" to "ASC-Carro-Vibracao-Maxima.json",
+            "ASC Carro · Kit 2 Vias" to "ASC-Carro-Kit-2-Vias.json"
         )
         for ((name, f) in files) {
             val file = listOf(File("../presets/$f"), File("presets/$f")).firstOrNull { it.exists() } ?: continue   // sem a pasta, só pula
@@ -189,7 +189,7 @@ class CarPresetTest {
     }
 
     @Test fun presetsPrincipaisReforcamMuitoMaisOGraveQueOsMedios() {
-        for (name in listOf(CarPresets.MAIN, "Toxic Carro · Vibração Máxima")) {
+        for (name in listOf(CarPresets.MAIN, "ASC Carro · Vibração Máxima")) {
             val p = load(name)
             val g60 = db(amp(render(p, tone(2, 60.0, 0.1)), 60.0) / 0.1)
             val g1k = db(amp(render(p, tone(2, 1000.0, 0.1)), 1000.0) / 0.1)

@@ -14,7 +14,7 @@ import java.io.File
 import java.util.TreeSet
 
 /**
- * Armazenamento local do Toxic Cloud:
+ * Armazenamento local do ASC Cloud:
  *  - índice e downloads offline em filesDir (não são apagados pelo sistema);
  *  - capas e cache de streaming em cacheDir (o usuário pode limpar; o sistema pode reclamar espaço).
  */

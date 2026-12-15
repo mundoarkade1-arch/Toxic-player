@@ -144,12 +144,12 @@ class PresetLibraryTest {
             for (estilo in listOf("Grave Extremo", "Grave Forte + Voz", "Tudo Forte e Equilibrado", "Qualidade Hi-Fi", "Volume Baixo")) {
                 assertTrue("${c.label}: falta \"$estilo\"", nomes.any { it.contains(estilo) })
             }
-            for (n in nomes) assertTrue("$n: nome fora do padrão da categoria", n.startsWith("Toxic ${c.label} · "))
+            for (n in nomes) assertTrue("$n: nome fora do padrão da categoria", n.startsWith("ASC ${c.label} · "))
         }
     }
 
     @Test fun nomeDaBibliotecaVenceONomeAntigoQuandoRepete() {
-        val nome = "Toxic Carro · Grave Forte + Voz"
+        val nome = "ASC Carro · Grave Forte + Voz"
         AudioFx.resetAll(); assertTrue(AudioFx.applyCarPreset(nome))
         val aplicado = AudioFx.exportCurrent()
         AudioFx.resetAll(); AudioFx.importJson(PresetLibrary.json(nome)!!)

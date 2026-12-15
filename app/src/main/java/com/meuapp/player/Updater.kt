@@ -38,7 +38,7 @@ object Updater {
                 val api = "https://api.github.com/repos/${BuildConfig.GH_OWNER}/${BuildConfig.GH_REPO}/releases/latest"
                 val c = URL(api).openConnection() as HttpURLConnection
                 c.setRequestProperty("Accept", "application/vnd.github+json")
-                c.setRequestProperty("User-Agent", "ToxicPlayer")
+                c.setRequestProperty("User-Agent", "ASCMusic")
                 val etag = prefs.getString("etag", null)
                 if (etag != null && body != null) c.setRequestProperty("If-None-Match", etag)
                 c.connectTimeout = 10_000
@@ -78,7 +78,7 @@ object Updater {
         val limit = if (info.size > 0) info.size else MAX_APK_BYTES
 
         val dir = File(ctx.cacheDir, "update").apply { mkdirs() }
-        val out = File(dir, "ToxicPlayer-c${info.versionCode}.apk")
+        val out = File(dir, "ASCMusic-c${info.versionCode}.apk")
         dir.listFiles()?.filter { it.name != out.name }?.forEach { it.delete() }
         if (out.exists() && integrityError(out, info) == null) { onProgress(1f); return@withContext out }
         val part = File(dir, out.name + ".part")

@@ -29,4 +29,10 @@ class AudioFxImportTest {
         assertEquals("O arquivo está vazio.", AudioFx.importJson("   "))
         assertEquals(before, AudioFx.bands.toList())
     }
+
+    @Test fun nomesAntigosDePerfilViramAsc() {
+        val old = """{"a":"Toxic Carro · Equilibrado","b":"Toxic · Graves Suaves","c":"Toxic Playlists"}"""
+        val new = """{"a":"ASC Carro · Equilibrado","b":"ASC · Graves Suaves","c":"Toxic Playlists"}"""
+        org.junit.Assert.assertEquals(new, AudioFx.renameOldProfiles(old))
+    }
 }

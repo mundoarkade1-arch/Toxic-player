@@ -13,7 +13,7 @@ flowchart LR
   SITE -->|playlists-inteligentes.json| DR
   SITE -.->|lista de pendentes| MD[Media Downloader]
   MD -.->|arquivos baixados| PC
-  DR -->|leitura + tags por Range| APP[Toxic Player]
+  DR -->|leitura + tags por Range| APP[ASC Music]
   APP -.->|histórico local| HIS[(Histórico no aparelho)]
 ```
 
@@ -29,7 +29,7 @@ flowchart TD
   F --> G[Site sobe ao Drive - semiautomático, usuário clica]
   G --> H
   H --> I[App sincroniza o Drive - usuário abre/sincroniza]
-  I --> J[Playlist atualizada no Toxic Player]
+  I --> J[Playlist atualizada no ASC Music]
 ```
 
 ## Diagrama 5 — Playlists inteligentes (PLANEJADO, nada disso existe ainda)

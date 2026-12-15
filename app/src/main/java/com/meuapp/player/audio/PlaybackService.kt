@@ -22,7 +22,7 @@ import com.meuapp.player.widget.ToxicWidget
 import com.meuapp.player.widget.WidgetBridge
 import com.meuapp.player.widget.WidgetState
 
-/** Toca em segundo plano (notificação e tela de bloqueio pelo Media3) com o motor de DSP do Toxic Player no pipeline. */
+/** Toca em segundo plano (notificação e tela de bloqueio pelo Media3) com o motor de DSP do ASC Music no pipeline. */
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
@@ -38,7 +38,7 @@ class PlaybackService : MediaSessionService() {
                 .setAudioProcessorChain(DefaultAudioSink.DefaultAudioProcessorChain(DspEngine.processor))
                 .build()
         }
-        // Toxic Cloud: arquivos locais seguem o caminho padrão; toxiccloud:// usa Drive autenticado + cache em disco.
+        // ASC Cloud: arquivos locais seguem o caminho padrão; toxiccloud:// usa Drive autenticado + cache em disco.
         val mediaSources = DefaultMediaSourceFactory(
             CloudPlayback.dataSourceFactory(this),
             DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)   // seek em MP3 CBR sem índice
@@ -73,7 +73,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun updateWidget(p: Player) {
-        WidgetState.title = p.mediaMetadata.title?.toString() ?: "Toxic Player"
+        WidgetState.title = p.mediaMetadata.title?.toString() ?: "ASC Music"
         WidgetState.artist = p.mediaMetadata.artist?.toString() ?: "Toque para abrir"
         WidgetState.playing = p.isPlaying
         ToxicWidget.refresh(this)

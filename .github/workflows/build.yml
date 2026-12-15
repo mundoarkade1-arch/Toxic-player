@@ -11,7 +11,7 @@ permissions:
 
 # Nunca duas publicações ao mesmo tempo (evita conflito de versão/tag)
 concurrency:
-  group: release-toxic-player
+  group: release-asc-music
   cancel-in-progress: false
 
 env:
@@ -115,19 +115,21 @@ jobs:
           echo "$BADGING" | grep -q "versionCode='$VERSION_CODE'" || { echo "::error::versionCode do APK difere do esperado"; exit 1; }
           echo "$BADGING" | grep -q "versionName='$APP_VERSION'" || { echo "::error::versionName do APK difere do esperado"; exit 1; }
 
-          OUT="ToxicPlayer-v${APP_VERSION}-c${VERSION_CODE}.apk"
+          OUT="ASCMusic-v${APP_VERSION}-c${VERSION_CODE}.apk"
           cp "$APK" "$OUT"
           sha256sum "$OUT" > "$OUT.sha256"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
+          # shortcut: cópia com o nome antigo para o app já instalado achar a atualização; apagar quando todos os aparelhos estiverem no ASC Music.
+          cp "$OUT" "ToxicPlayer-v${APP_VERSION}-c${VERSION_CODE}.apk"
           echo "APK validado: $OUT"
 
       - name: Publicar Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" "$OUT" "$OUT.sha256" \
+          gh release create "$TAG" "$OUT" "$OUT.sha256" "ToxicPlayer-v${APP_VERSION}-c${VERSION_CODE}.apk" \
             --target "$GITHUB_SHA" \
-            --title "Toxic Player $APP_VERSION" \
+            --title "ASC Music $APP_VERSION" \
             --notes "Versão $APP_VERSION (código $VERSION_CODE). Commit ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)" \
             --latest
 

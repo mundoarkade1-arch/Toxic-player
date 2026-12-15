@@ -160,7 +160,7 @@ private fun DriveHub(vm: PlayerViewModel, goPlayer: () -> Unit, onDevice: () -> 
 
 @Composable
 internal fun ConnectCard(cloud: CloudManager, header: Boolean = true) {
-    if (header) PageHeader("TOXIC PLAYER", "Sua música no Drive")
+    if (header) PageHeader("ASC MUSIC", "Sua música no Drive")
     Column(
         Modifier.fillMaxWidth().glass(28.dp).padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -576,7 +576,7 @@ internal fun CloudSettings(vm: PlayerViewModel, advanced: Boolean = false) {
         GlassDialog(
             onDismissRequest = { confirmDisconnect = false },
             title = { Text("Desconectar conta Google?") },
-            text = { Text("O acesso do Toxic Player ao seu Drive será revogado. Neste aparelho serão apagados o índice da biblioteca, o cache e os downloads offline. Nada é apagado do seu Drive.") },
+            text = { Text("O acesso do ASC Music ao seu Drive será revogado. Neste aparelho serão apagados o índice da biblioteca, o cache e os downloads offline. Nada é apagado do seu Drive.") },
             confirmButton = { TextButton(onClick = { confirmDisconnect = false; cloud.disconnect() }) { Text("Desconectar", color = Neon.Green) } },
             dismissButton = { TextButton(onClick = { confirmDisconnect = false }) { Text("Cancelar") } }
         )

@@ -107,7 +107,7 @@ class VolumeBoostTest {
     @Test fun presetEResetNaoMexemNoVolumeAcimaDe100() {
         AudioFx.setBoost(300f)
         AudioFx.applyPreset("Bass"); assertEquals(300f, AudioFx.boostPct, 0f)
-        assertTrue(AudioFx.applyCarPreset("Toxic Fone · Grave Extremo")); assertEquals(300f, AudioFx.boostPct, 0f)
+        assertTrue(AudioFx.applyCarPreset("ASC Fone · Grave Extremo")); assertEquals(300f, AudioFx.boostPct, 0f)
         assertEquals("o motor continua com o ganho", AudioFx.boostDb(), DspEngine.core.params.boostDb, 0.001f)
         AudioFx.resetAll(); assertEquals(300f, AudioFx.boostPct, 0f)
         assertTrue("exportar não leva o ganho junto", !AudioFx.exportCurrent().contains("boost"))
