@@ -20,20 +20,20 @@ import androidx.compose.ui.unit.dp
 
 /** TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só aqui. */
 object Neon {
-    val Bg = Color(0xFF10131C)               // 60%: preto azulado
+    val Bg = Color(0xFF11151F)               // 60%: preto azulado
     val Glow = Color(0xFF252B38)             // 30%: grafite azulado (brilho de fundo)
     val Surface = Color(0xFF252B38)          // 30%: grafite azulado (diálogos, menus e cards)
-    val Green = Color(0xFFFF1744)            // 10%: vermelho neon (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
-    val Lime = Color(0xFFFF5C7A)             // vermelho neon claro, ponta do degradê da marca
-    val Teal = Color(0xFFFF1744)             // reflexos e brilhos (vermelho neon; o nome "Teal" ficou para não mexer nos usos)
-    val OnGreen = Color(0xFFFFFFFF)          // texto branco sobre o vermelho neon
+    val Green = Color(0xFFFFB703)            // 10%: âmbar intenso (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
+    val Lime = Color(0xFFFFD166)             // âmbar claro, ponta do degradê da marca
+    val Teal = Color(0xFFFFB703)             // reflexos e brilhos (âmbar; o nome "Teal" ficou para não mexer nos usos)
+    val OnGreen = Color(0xFF1A1200)          // texto escuro sobre o âmbar
     val Danger = Color(0xFFFF5C6C)
     val Glass = Color(0xFFB8C4E0).copy(alpha = 0.07f)
     val Border = Color(0xFFB8C4E0).copy(alpha = 0.14f)
     val Dim = Color.White.copy(alpha = 0.65f)
     val Faint = Color.White.copy(alpha = 0.50f)   // subiu de 0.38: texto pequeno precisa de contraste mínimo 4,5:1
 
-    /** Degradê da marca (vermelho neon → vermelho claro), usado em botões principais e destaques. */
+    /** Degradê da marca (âmbar intenso → âmbar claro), usado em botões principais e destaques. */
     val Brand: Brush = Brush.linearGradient(listOf(Green, Lime))
 }
 

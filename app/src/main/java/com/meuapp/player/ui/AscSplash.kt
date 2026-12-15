@@ -144,7 +144,7 @@ private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
     }
 
     // disco escuro, aro fino e anel do play
-    drawCircle(Color(0xFF080D0D), radius = RING_R * s, center = c)
+    drawCircle(Color(0xFF0B0E15), radius = RING_R * s, center = c)
     drawCircle(Neon.Green.copy(alpha = 0.16f), radius = 248f * s, center = c, style = Stroke(1.5f * s))
     drawCircle(
         brush = Brush.linearGradient(
