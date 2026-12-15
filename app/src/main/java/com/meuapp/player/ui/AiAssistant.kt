@@ -67,7 +67,7 @@ internal fun AiPlaylistDialog(vm: PlayerViewModel, onClose: () -> Unit) {
                             value = request, onValueChange = { request = it }, minLines = 2,
                             label = { Text("Ex.: músicas tristes dos anos 2000") }
                         )
-                        if (st is AiUiState.Error) Text(st.message, fontSize = 13.sp, color = Color(0xFFFF8A80))
+                        if (st is AiUiState.Error) Text(st.message, fontSize = 13.sp, color = Neon.Danger)
                     }
                 }
             }

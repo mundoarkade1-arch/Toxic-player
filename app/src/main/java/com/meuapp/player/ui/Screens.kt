@@ -157,7 +157,7 @@ private fun UpdatePrompt(vm: PlayerViewModel, onLater: () -> Unit) {
                 Text("A versão ${info.versionName} está pronta para instalar.", fontSize = 15.sp)
                 info.notes.trim().takeIf { it.isNotEmpty() }?.let { Text(it.take(240), fontSize = 12.sp, color = Neon.Dim) }
                 if (vm.progress >= 0f) {
-                    LinearProgressIndicator(progress = { vm.progress }, color = Neon.Green, trackColor = Color.White.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth().clip(CircleShape))
+                    LinearProgressIndicator(progress = { vm.progress }, color = Neon.Green, trackColor = Neon.Ink.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth().clip(CircleShape))
                 }
                 if (tried && vm.updateMsg.isNotBlank()) Text(vm.updateMsg, fontSize = 12.sp, color = Neon.Dim)
             }
@@ -192,9 +192,9 @@ private fun OfflineCountdown(seconds: Int, onCancel: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.78f)).pointerInput(Unit) { }, contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Sem conexão", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("Entrando no modo offline", fontSize = 16.sp, color = Neon.Dim)
+            Text("Entrando no modo offline", fontSize = 16.sp, color = Color.White.copy(alpha = 0.72f))
             Text("$seconds", fontSize = 120.sp, fontWeight = FontWeight.Bold, color = Neon.Green, modifier = Modifier.padding(vertical = 12.dp))
-            MiniAction("Cancelar", Neon.Dim, onCancel)
+            MiniAction("Cancelar", Color.White.copy(alpha = 0.72f), onCancel)
         }
     }
 }
@@ -258,7 +258,7 @@ private fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
             }
             IconButton(onClick = vm::next) { Icon(Icons.Rounded.SkipNext, "Próxima", modifier = Modifier.size(26.dp)) }
         }
-        Box(Modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.10f))) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Neon.Ink.copy(alpha = 0.10f))) {
             Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(Neon.Brand))
         }
     }
@@ -267,14 +267,14 @@ private fun MiniPlayer(vm: PlayerViewModel, onOpen: () -> Unit) {
 // ───────────── Componentes compartilhados ─────────────
 @Composable
 private fun neonSlider() = SliderDefaults.colors(
-    thumbColor = Neon.Green, activeTrackColor = Neon.Green, inactiveTrackColor = Color.White.copy(alpha = 0.14f)
+    thumbColor = Neon.Green, activeTrackColor = Neon.Green, inactiveTrackColor = Neon.Ink.copy(alpha = 0.14f)
 )
 
 @Composable
 internal fun neonSwitch() = SwitchDefaults.colors(
     checkedTrackColor = Neon.Green, checkedThumbColor = Neon.OnGreen,
-    uncheckedTrackColor = Color.White.copy(alpha = 0.10f), uncheckedThumbColor = Color.White.copy(alpha = 0.7f),
-    uncheckedBorderColor = Color.White.copy(alpha = 0.25f)
+    uncheckedTrackColor = Neon.Ink.copy(alpha = 0.10f), uncheckedThumbColor = Neon.Ink.copy(alpha = 0.7f),
+    uncheckedBorderColor = Neon.Ink.copy(alpha = 0.25f)
 )
 
 /** Slider do app: trilho verde e bolinha com degradê da marca. */
@@ -343,7 +343,7 @@ internal fun Chip(text: String, selected: Boolean = false, onClick: () -> Unit) 
             .background(if (selected) Neon.Green.copy(alpha = 0.20f) else Neon.Glass)
             .border(1.dp, if (selected) Neon.Green.copy(alpha = 0.8f) else Neon.Border, CircleShape)
             .selectable(selected = selected, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
-        fontSize = 13.sp, color = if (selected) Neon.Green else Color.White,
+        fontSize = 13.sp, color = if (selected) Neon.AccentText else Neon.Ink,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1
     )
 
@@ -386,8 +386,8 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, label: Strin
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); keyboard?.hide() }),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White.copy(alpha = 0.10f), unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
-            focusedBorderColor = Neon.Green.copy(alpha = 0.75f), unfocusedBorderColor = Color.White.copy(alpha = 0.16f),
+            focusedContainerColor = Neon.Ink.copy(alpha = 0.10f), unfocusedContainerColor = Neon.Ink.copy(alpha = 0.06f),
+            focusedBorderColor = Neon.Green.copy(alpha = 0.75f), unfocusedBorderColor = Neon.Ink.copy(alpha = 0.16f),
             cursorColor = Neon.Green
         ),
         placeholder = { Text(label, color = Neon.Faint, maxLines = 1) },
@@ -636,7 +636,7 @@ private fun ActionPill(icon: ImageVector, text: String, active: Boolean, onClick
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Icon(icon, null, tint = if (active) Neon.Green else Neon.Dim, modifier = Modifier.size(16.dp))
-        Text(text, fontSize = 13.sp, color = if (active) Neon.Green else Color.White, maxLines = 1)
+        Text(text, fontSize = 13.sp, color = if (active) Neon.AccentText else Neon.Ink, maxLines = 1)
     }
 }
 
@@ -661,7 +661,7 @@ private fun QueueDialog(vm: PlayerViewModel, onClose: () -> Unit) {
                         ) {
                             Text("${i + 1}", color = if (now) Neon.Green else Neon.Dim, fontSize = 12.sp, modifier = Modifier.width(26.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, color = if (now) Neon.Green else Color.White)
+                                Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, color = if (now) Neon.AccentText else Neon.Ink)
                                 Text(t.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp, color = Neon.Dim)
                             }
                             if (i > 0) IconButton(onClick = { vm.moveQueueItem(i, i - 1) }) { Icon(Icons.Rounded.KeyboardArrowUp, "Subir", tint = Neon.Dim) }
@@ -906,7 +906,7 @@ private fun TrackRow(vm: PlayerViewModel, t: Track, playlist: String?, onPlay: (
     ) {
         TrackThumb(t, now, vm.isPlaying)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.Green else Color.White, fontWeight = FontWeight.Medium)
+            Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.AccentText else Neon.Ink, fontWeight = FontWeight.Medium)
             Text("${t.artist} · ${fmt(t.durationMs)}", fontSize = 12.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = { vm.toggleFav(t.id) }) {
@@ -940,7 +940,7 @@ internal fun AddToListDialog(vm: PlayerViewModel, track: Track, onClose: () -> U
                             n,
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                 .clickable { vm.addToPlaylist(n, track.id); onClose() }.padding(12.dp),
-                            color = Color.White
+                            color = Neon.Ink
                         )
                     }
                 }
@@ -1056,7 +1056,7 @@ private fun Panel(
 
 @Composable
 private fun LevelBar(frac: Float, hot: Boolean) {
-    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
+    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Neon.Ink.copy(alpha = 0.12f))) {
         Box(
             Modifier.fillMaxWidth(frac.coerceIn(0f, 1f)).fillMaxHeight()
                 .background(if (hot) SolidColor(Neon.Danger) else Brush.horizontalGradient(listOf(Neon.Green, Neon.Lime)))
@@ -1110,7 +1110,7 @@ private fun EqCurve() {
         val pts = 100
         val curve = AudioFx.responseCurve(pts)
         fun y(db: Float) = size.height * (1f - ((db.coerceIn(-18f, 18f)) + 18f) / 36f)
-        drawLine(Color.White.copy(alpha = 0.18f), Offset(0f, y(0f)), Offset(size.width, y(0f)), 1.dp.toPx())
+        drawLine(Neon.Ink.copy(alpha = 0.18f), Offset(0f, y(0f)), Offset(size.width, y(0f)), 1.dp.toPx())
         val line = Path()
         val area = Path()
         area.moveTo(0f, y(0f))
@@ -1346,11 +1346,11 @@ private fun DiffBar(label: String, db: Float) {
         Text(label, fontSize = 11.sp, color = Neon.Dim, modifier = Modifier.width(112.dp))
         Canvas(Modifier.weight(1f).height(10.dp)) {
             val mid = size.width / 2f
-            drawRect(Color.White.copy(alpha = 0.10f), Offset.Zero, size)
+            drawRect(Neon.Ink.copy(alpha = 0.10f), Offset.Zero, size)
             val len = (kotlin.math.abs(db).coerceAtMost(12f) / 12f) * mid
             val color = if (db >= 0f) Neon.Green else Neon.Danger.copy(alpha = 0.8f)
             if (db >= 0f) drawRect(color, Offset(mid, 0f), Size(len, size.height)) else drawRect(color, Offset(mid - len, 0f), Size(len, size.height))
-            drawRect(Color.White.copy(alpha = 0.5f), Offset(mid - 0.5f, 0f), Size(1f, size.height))
+            drawRect(Neon.Ink.copy(alpha = 0.5f), Offset(mid - 0.5f, 0f), Size(1f, size.height))
         }
         Text("%+.1f dB".format(db), fontSize = 12.sp, color = Neon.Green, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(64.dp), textAlign = TextAlign.End)
     }
@@ -1505,8 +1505,8 @@ private fun CarSection() {
 private fun PresetCard(name: String, info: String, active: Boolean, onApply: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp))
-            .background(if (active) Neon.Green.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.05f))
-            .border(1.dp, if (active) Neon.Green else Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+            .background(if (active) Neon.Green.copy(alpha = 0.14f) else Neon.Ink.copy(alpha = 0.05f))
+            .border(1.dp, if (active) Neon.Green else Neon.Ink.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
             .clickable(onClick = onApply).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -1672,7 +1672,7 @@ fun UpdateScreen(vm: PlayerViewModel) {
             }
         }
         if (vm.progress >= 0f) {
-            LinearProgressIndicator(progress = { vm.progress }, color = Neon.Green, trackColor = Color.White.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth().clip(CircleShape))
+            LinearProgressIndicator(progress = { vm.progress }, color = Neon.Green, trackColor = Neon.Ink.copy(alpha = 0.12f), modifier = Modifier.fillMaxWidth().clip(CircleShape))
         }
         if (vm.update != null) PrimaryButton(if (vm.busy) "Aguarde..." else "Baixar e instalar") { vm.installUpdate() }
         else PrimaryButton(if (vm.busy) "Verificando..." else "Verificar agora") { vm.checkUpdate(true) }

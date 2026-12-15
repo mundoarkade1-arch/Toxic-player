@@ -8,6 +8,13 @@
 - De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
 
 ## Não lançado
+### Tema claro: menta + cinza claro (2026-12-15)
+- O app deixou de ser escuro. Paleta: 60% cinza gelo `#DCE7E5` (`Neon.Bg`), 30% verde acinzentado `#B7CBC6` (`Neon.Glow`, `Neon.Surface`), 5% menta `#00B98B` (`Neon.Green`, `Neon.Teal`) e 5% verde profundo `#007F65` (`Neon.Lime`).
+- Texto agora é escuro (`Neon.Ink` `#0F1F1B`); destaque usado como texto (faixa tocando, abas selecionadas) usa `Neon.AccentText` (verde profundo), porque a menta pura tem pouco contraste no fundo claro. `Neon.OnGreen` (texto sobre a menta) continua escuro.
+- `darkColorScheme` virou `lightColorScheme`; `glass()` virou vidro fosco branco; barras de status e de navegação com ícones escuros (`windowLightStatusBar`/`windowLightNavigationBar`).
+- Ícone, splash, widget e `previa-icone.png` redesenhados na mesma paleta (disco verde profundo, aro gelo→menta, play gelo, fundo gelo→verde acinzentado).
+- Brancos fixos que ficavam ilegíveis no fundo claro foram trocados por `Neon.Ink`; os que ficam sobre capas/escurecimentos continuam brancos.
+- NÃO compilado e NÃO testado no aparelho. Conferir: contraste dos textos sobre capas, contagem offline, widget e splash.
 ### Acessibilidade e leitura, sem mexer no vidro líquido (2026-12-12)
 - Leitor de tela (TalkBack): a barra de baixo e as abas internas (`SegmentedTabs`) agora são anunciadas como "aba" e dizem qual está selecionada; `PrimaryButton`, `GhostButton`, `MiniAction` e o mini player são anunciados como botão (o mini player diz "Abrir o player"); `Chip` diz se está selecionado. Tudo em `ui/Screens.kt`, nos componentes compartilhados, então vale para o app inteiro.
 - Leitura: `Neon.Faint` (textos de apoio e dicas) subiu de 38% para 50% de branco, para o contraste ficar legível em texto pequeno; o nome das abas de baixo e as dicas dos controles do equalizador foram de 10 sp para 11 sp.

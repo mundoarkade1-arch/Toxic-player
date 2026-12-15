@@ -143,12 +143,12 @@ private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
         )
     }
 
-    // disco escuro, aro fino e anel do play
-    drawCircle(Color(0xFF0B0E15), radius = RING_R * s, center = c)
+    // disco verde profundo, aro fino e anel do play
+    drawCircle(Neon.Lime, radius = RING_R * s, center = c)
     drawCircle(Neon.Green.copy(alpha = 0.16f), radius = 248f * s, center = c, style = Stroke(1.5f * s))
     drawCircle(
         brush = Brush.linearGradient(
-            listOf(Neon.Lime, Neon.Green, Neon.Teal),
+            listOf(Neon.Bg, Neon.Green, Neon.Teal),
             start = Offset(c.x - RING_R * s, c.y - RING_R * s),
             end = Offset(c.x + RING_R * s, c.y + RING_R * s)
         ),
@@ -164,7 +164,7 @@ private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
         close()
     }
     val playBrush = Brush.horizontalGradient(
-        listOf(Neon.Lime, Neon.Green),
+        listOf(Neon.Bg, Neon.Glow),
         startX = c.x - 76f * s, endX = c.x + 98f * s
     )
     drawPath(tri, playBrush)

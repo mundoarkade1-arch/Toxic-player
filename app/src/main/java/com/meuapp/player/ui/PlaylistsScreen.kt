@@ -261,7 +261,7 @@ private fun KindChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Text(
         label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-        color = if (selected) Neon.OnGreen else Color.White,
+        color = if (selected) Neon.OnGreen else Neon.Ink,
         modifier = Modifier.clip(shape)
             .background(if (selected) Neon.Green else Neon.Glass)
             .border(1.dp, if (selected) Neon.Green else Neon.Border, shape)

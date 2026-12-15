@@ -465,7 +465,7 @@ internal fun CloudTrackRow(vm: PlayerViewModel, cloud: CloudManager, t: CloudTra
     ) {
         TrackThumb(pt, now, vm.isPlaying)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.Green else Color.White, fontWeight = FontWeight.Medium)
+            Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.AccentText else Neon.Ink, fontWeight = FontWeight.Medium)
             Text(t.artist, fontSize = 12.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (dl != null) {
@@ -500,7 +500,7 @@ private fun AddToListDialog(vm: PlayerViewModel, t: CloudTrack, onClose: () -> U
         text = {
             Column {
                 vm.playlists.keys.sorted().forEach { n ->
-                    Text(n, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.addToPlaylist(n, t.numericId); onClose() }.padding(12.dp), color = Color.White)
+                    Text(n, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.addToPlaylist(n, t.numericId); onClose() }.padding(12.dp), color = Neon.Ink)
                 }
             }
         },

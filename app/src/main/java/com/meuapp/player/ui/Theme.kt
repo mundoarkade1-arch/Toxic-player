@@ -7,7 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,34 +20,36 @@ import androidx.compose.ui.unit.dp
 
 /** TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só aqui. */
 object Neon {
-    val Bg = Color(0xFF11151F)               // 60%: preto azulado
-    val Glow = Color(0xFF252B38)             // 30%: grafite azulado (brilho de fundo)
-    val Surface = Color(0xFF252B38)          // 30%: grafite azulado (diálogos, menus e cards)
-    val Green = Color(0xFFFFB703)            // 10%: âmbar intenso (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
-    val Lime = Color(0xFFFFD166)             // âmbar claro, ponta do degradê da marca
-    val Teal = Color(0xFFFFB703)             // reflexos e brilhos (âmbar; o nome "Teal" ficou para não mexer nos usos)
-    val OnGreen = Color(0xFF1A1200)          // texto escuro sobre o âmbar
-    val Danger = Color(0xFFFF5C6C)
-    val Glass = Color(0xFFB8C4E0).copy(alpha = 0.07f)
-    val Border = Color(0xFFB8C4E0).copy(alpha = 0.14f)
-    val Dim = Color.White.copy(alpha = 0.65f)
-    val Faint = Color.White.copy(alpha = 0.50f)   // subiu de 0.38: texto pequeno precisa de contraste mínimo 4,5:1
+    val Bg = Color(0xFFDCE7E5)               // 60%: cinza gelo
+    val Glow = Color(0xFFB7CBC6)             // 30%: verde acinzentado (brilho de fundo)
+    val Surface = Color(0xFFB7CBC6)          // 30%: verde acinzentado (diálogos, menus e cards)
+    val Green = Color(0xFF00B98B)            // 5%: menta (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
+    val Lime = Color(0xFF007F65)             // 5%: verde profundo, ponta escura do degradê da marca
+    val Teal = Color(0xFF00B98B)             // reflexos e brilhos (menta; o nome "Teal" ficou para não mexer nos usos)
+    val OnGreen = Color(0xFF04211A)          // texto escuro sobre a menta
+    val Ink = Color(0xFF0F1F1B)              // texto principal (tema claro)
+    val AccentText = Color(0xFF007F65)       // destaque usado COMO TEXTO (a menta pura tem pouco contraste no fundo claro)
+    val Danger = Color(0xFFC62839)
+    val Glass = Color.White.copy(alpha = 0.45f)
+    val Border = Ink.copy(alpha = 0.14f)
+    val Dim = Ink.copy(alpha = 0.72f)
+    val Faint = Ink.copy(alpha = 0.60f)      // texto pequeno precisa de contraste mínimo
 
-    /** Degradê da marca (âmbar intenso → âmbar claro), usado em botões principais e destaques. */
+    /** Degradê da marca (menta → verde profundo), usado em botões principais e destaques. */
     val Brand: Brush = Brush.linearGradient(listOf(Green, Lime))
 }
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(
+        colorScheme = lightColorScheme(
             primary = Neon.Green, onPrimary = Neon.OnGreen,
-            secondary = Neon.Lime, onSecondary = Neon.OnGreen,
+            secondary = Neon.Lime, onSecondary = Color.White,
             background = Neon.Bg, surface = Neon.Bg,
-            onBackground = Color.White, onSurface = Color.White,
+            onBackground = Neon.Ink, onSurface = Neon.Ink,
             surfaceVariant = Neon.Surface, onSurfaceVariant = Neon.Dim,
-            outline = Color.White.copy(alpha = 0.28f),
-            outlineVariant = Color.White.copy(alpha = 0.12f),
+            outline = Neon.Ink.copy(alpha = 0.35f),
+            outlineVariant = Neon.Ink.copy(alpha = 0.15f),
             error = Neon.Danger
         ),
         content = content
@@ -61,9 +63,9 @@ fun AppTheme(content: @Composable () -> Unit) {
  */
 fun Modifier.glass(radius: Dp = 24.dp, strong: Boolean = false): Modifier {
     val s = RoundedCornerShape(radius)
-    val top = if (strong) 0.20f else 0.13f
-    val bottom = if (strong) 0.08f else 0.04f
-    val shine = if (strong) 0.26f else 0.18f
+    val top = if (strong) 0.75f else 0.60f
+    val bottom = if (strong) 0.45f else 0.30f
+    val shine = if (strong) 0.60f else 0.45f
     return this.clip(s)
         .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = bottom))), s)
         .drawBehind {
@@ -86,14 +88,14 @@ fun Modifier.glass(radius: Dp = 24.dp, strong: Boolean = false): Modifier {
             // Filete de luz na borda de cima.
             if (size.width > r * 2.5f) {
                 drawLine(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent), startX = r, endX = size.width - r),
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.95f), Color.Transparent), startX = r, endX = size.width - r),
                     Offset(r, 1.2f), Offset(size.width - r, 1.2f), strokeWidth = 1.6f
                 )
             }
         }
         .border(
             1.dp,
-            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.48f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.26f))),
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.90f), Neon.Ink.copy(alpha = 0.06f), Neon.Ink.copy(alpha = 0.06f), Color.White.copy(alpha = 0.60f))),
             s
         )
 }
@@ -104,13 +106,13 @@ fun Modifier.aurora(glow: Color): Modifier = this
     .drawBehind {
         drawRect(
             Brush.radialGradient(
-                listOf(glow.copy(alpha = 0.85f), Color.Transparent),
+                listOf(glow.copy(alpha = 0.55f), Color.Transparent),
                 center = Offset(size.width * 0.12f, 0f), radius = size.width * 1.25f
             )
         )
         drawRect(
             Brush.radialGradient(
-                listOf(Neon.Teal.copy(alpha = 0.22f), Color.Transparent),
+                listOf(Neon.Teal.copy(alpha = 0.30f), Color.Transparent),
                 center = Offset(size.width * 1.0f, size.height * 0.72f), radius = size.width * 1.0f
             )
         )
@@ -139,7 +141,7 @@ internal fun GlassDialog(
         text = text,
         shape = RoundedCornerShape(28.dp),
         containerColor = Neon.Surface,
-        titleContentColor = Color.White,
+        titleContentColor = Neon.Ink,
         textContentColor = Neon.Dim
     )
 }

@@ -215,7 +215,7 @@ internal fun SongRow(vm: PlayerViewModel, t: Track, playlist: String?, onPlay: (
     ) {
         TrackThumb(t, now, vm.isPlaying, 56.dp)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(t.title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.Green else Color.White, fontWeight = FontWeight.Medium)
+            Text(t.title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (now) Neon.AccentText else Neon.Ink, fontWeight = FontWeight.Medium)
             Text(t.artist, fontSize = 13.sp, color = Neon.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {

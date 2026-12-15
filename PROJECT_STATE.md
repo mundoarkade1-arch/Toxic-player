@@ -11,6 +11,11 @@
 ## Acessibilidade e leitura (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Funções de papel (`Role.Tab`, `Role.Button`) e estado selecionado nos componentes compartilhados de `ui/Screens.kt` (barra de baixo, abas internas, botões, chips, mini player). `Neon.Faint` agora 50%. Vidro líquido intocado. Ainda não feito: tamanho mínimo de toque (48 dp) em `MiniAction` e `Chip`, e respeitar "remover animações" do sistema.
 
+## Tema claro menta + cinza claro (2026-12-15) — NÃO compilado, NÃO testado no aparelho
+- Substitui as cores 60/30/10 de baixo. Tokens em `Neon` (`ui/Theme.kt`) e `res/values/colors.xml`: `Bg` #DCE7E5, `Glow`/`Surface` #B7CBC6, `Green`/`Teal` #00B98B, `Lime` #007F65, `Ink` (texto) #0F1F1B, `AccentText` (destaque como texto) #007F65, `OnGreen` #04211A, `Danger` #C62839.
+- `AppTheme` usa `lightColorScheme`. Texto escuro: nunca use `Color.White` para texto sobre o fundo; use `Neon.Ink`/`Neon.Dim`. Branco só sobre capas ou escurecimentos.
+- Ícone (`ic_launcher_*`), splash (`AscSplash.kt`), widget (`widget_*`, `ic_w_*`) e `previa-icone.png` seguem a mesma paleta.
+
 ## Cores 60/30/10 com verde-limão (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Cores do app inteiro vêm de `Neon` em `ui/Theme.kt` (e `res/values/colors.xml` para o sistema). 60% grafite (`Bg`), 30% petróleo (`Glow`, `Surface`, `Teal`), 10% limão (`Green`, `Lime`). `Neon.Green` agora é o limão (nome mantido de propósito). Ícone, widget e animação de abertura usam os mesmos valores. Para trocar de novo, mude só o `Neon` e os XMLs de `res/drawable`.
 
