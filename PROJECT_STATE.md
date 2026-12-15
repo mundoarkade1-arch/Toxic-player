@@ -5,7 +5,8 @@
 - Nome, telas, widget, perfis de som e nome do APK trocados de Toxic para ASC.
 - Perfis salvos com o nome antigo são renomeados sozinhos.
 - A Release publica também uma cópia `ToxicPlayer-*.apk`, para quem já tem o app instalado receber a atualização.
-- De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
+- De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia`.
+- O repositório foi renomeado de `Toxic-player` para `asc-music`. `GH_REPO` em `app/build.gradle.kts` já aponta para o nome novo. Aparelhos com versão anterior (que ainda procuram `Toxic-player`) precisam instalar o APK da Release uma vez, manualmente; depois disso o atualizador do app volta a funcionar.
 
 ## Acessibilidade e leitura (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Funções de papel (`Role.Tab`, `Role.Button`) e estado selecionado nos componentes compartilhados de `ui/Screens.kt` (barra de baixo, abas internas, botões, chips, mini player). `Neon.Faint` agora 50%. Vidro líquido intocado. Ainda não feito: tamanho mínimo de toque (48 dp) em `MiniAction` e `Chip`, e respeitar "remover animações" do sistema.
