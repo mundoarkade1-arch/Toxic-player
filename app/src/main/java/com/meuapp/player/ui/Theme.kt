@@ -20,20 +20,20 @@ import androidx.compose.ui.unit.dp
 
 /** TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só aqui. */
 object Neon {
-    val Bg = Color(0xFF0A0F0F)               // 60%: grafite quase preto
-    val Glow = Color(0xFF0F3B3A)             // 30%: petróleo (brilho de fundo)
-    val Surface = Color(0xFF13201F)          // 30%: diálogos e menus
-    val Green = Color(0xFFC8FF2E)            // 10%: verde-limão (cor de destaque; o nome ficou para não mexer em 140 usos)
-    val Lime = Color(0xFFE9FF73)             // limão claro, ponta do degradê da marca
-    val Teal = Color(0xFF1FB5A5)             // 30%: verde-azulado frio, brilhos e reflexos
-    val OnGreen = Color(0xFF0C1400)            // texto escuro sobre o limão
+    val Bg = Color(0xFF10131C)               // 60%: preto azulado
+    val Glow = Color(0xFF252B38)             // 30%: grafite azulado (brilho de fundo)
+    val Surface = Color(0xFF252B38)          // 30%: grafite azulado (diálogos, menus e cards)
+    val Green = Color(0xFFFF1744)            // 10%: vermelho neon (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
+    val Lime = Color(0xFFFF5C7A)             // vermelho neon claro, ponta do degradê da marca
+    val Teal = Color(0xFFFF1744)             // reflexos e brilhos (vermelho neon; o nome "Teal" ficou para não mexer nos usos)
+    val OnGreen = Color(0xFFFFFFFF)          // texto branco sobre o vermelho neon
     val Danger = Color(0xFFFF5C6C)
-    val Glass = Color(0xFFA8F0E6).copy(alpha = 0.07f)
-    val Border = Color(0xFFA8F0E6).copy(alpha = 0.14f)
+    val Glass = Color(0xFFB8C4E0).copy(alpha = 0.07f)
+    val Border = Color(0xFFB8C4E0).copy(alpha = 0.14f)
     val Dim = Color.White.copy(alpha = 0.65f)
     val Faint = Color.White.copy(alpha = 0.50f)   // subiu de 0.38: texto pequeno precisa de contraste mínimo 4,5:1
 
-    /** Degradê da marca (verde → limão), usado em botões principais e destaques. */
+    /** Degradê da marca (vermelho neon → vermelho claro), usado em botões principais e destaques. */
     val Brand: Brush = Brush.linearGradient(listOf(Green, Lime))
 }
 
