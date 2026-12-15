@@ -23,7 +23,7 @@ object Updater {
         data class Failed(val message: String) : Check()
     }
 
-    private const val MIN_INTERVAL_MS = 10 * 60 * 1000L
+    private const val MIN_INTERVAL_MS = 2 * 60 * 1000L
     private const val MAX_APK_BYTES = 200L * 1024 * 1024   // teto de segurança para o download
 
     /** Consulta a última Release (com cache de 10 min e ETag para não estourar o limite do GitHub). */

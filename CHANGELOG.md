@@ -8,6 +8,11 @@
 - De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
 
 ## Não lançado
+### Atualização automática ao abrir (2026-12-15)
+- Antes a checagem só rodava uma vez, quando o app era criado; se o app ficava na memória ou a internet ainda não tinha conectado, o aviso de nova versão não aparecia e só dava para achar em Ajustes > "Verificar agora".
+- Agora `MainActivity.onStart` confere a Release toda vez que o app volta para a tela, e a checagem automática tenta de novo (5 s, 10 s, 15 s) se falhar por falta de internet ou erro do GitHub.
+- Cache da consulta caiu de 10 para 2 minutos (`Updater.MIN_INTERVAL_MS`); com ETag, resposta 304 não gasta o limite do GitHub.
+- NÃO compilado e NÃO testado no aparelho.
 ### Tema claro: menta + cinza claro (2026-12-15)
 - O app deixou de ser escuro. Paleta: 60% cinza gelo `#DCE7E5` (`Neon.Bg`), 30% verde acinzentado `#B7CBC6` (`Neon.Glow`, `Neon.Surface`), 5% menta `#00B98B` (`Neon.Green`, `Neon.Teal`) e 5% verde profundo `#007F65` (`Neon.Lime`).
 - Texto agora é escuro (`Neon.Ink` `#0F1F1B`); destaque usado como texto (faixa tocando, abas selecionadas) usa `Neon.AccentText` (verde profundo), porque a menta pura tem pouco contraste no fundo claro. `Neon.OnGreen` (texto sobre a menta) continua escuro.

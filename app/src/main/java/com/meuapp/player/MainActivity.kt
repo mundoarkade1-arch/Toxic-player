@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         vmRef?.cloud?.maybeAutoSync()   // voltou para o app: busca músicas e playlists novas em segundo plano
+        vmRef?.checkUpdate()            // voltou para o app (que ficou na memória): confere se saiu versão nova
     }
 
     override fun onStop() {

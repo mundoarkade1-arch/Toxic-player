@@ -953,10 +953,20 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             busy = true
             updateMsg = "Verificando atualizações..."
-            when (val r = Updater.check(getApplication<Application>(), force)) {
-                is Updater.Check.Available -> { update = r.info; updateMsg = "Nova versão ${r.info.versionName} disponível" }
-                is Updater.Check.UpToDate -> { update = null; updateMsg = "Você está na versão mais recente (${r.latestName})" }
-                is Updater.Check.Failed -> updateMsg = r.message
+            var attempt = 0
+            while (true) {
+                val r = Updater.check(getApplication<Application>(), force)
+                when (r) {
+                    is Updater.Check.Available -> { update = r.info; updateMsg = "Nova versão ${r.info.versionName} disponível" }
+                    is Updater.Check.UpToDate -> { update = null; updateMsg = "Você está na versão mais recente (${r.latestName})" }
+                    is Updater.Check.Failed -> updateMsg = r.message
+                }
+                // Checagem automática ao abrir: a internet pode ainda não ter conectado; tenta de novo (5 s, 10 s, 15 s) sem avisar.
+                val retry = !force && r is Updater.Check.Failed && attempt < 3 &&
+                    (r.message.startsWith("Sem conexão") || r.message.startsWith("O GitHub respondeu"))
+                if (!retry) break
+                attempt++
+                delay(5000L * attempt)
             }
             busy = false
         }
