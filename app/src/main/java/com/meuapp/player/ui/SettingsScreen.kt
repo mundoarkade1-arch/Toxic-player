@@ -3,7 +3,9 @@ package com.meuapp.player.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
@@ -14,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.meuapp.player.PlayerViewModel
 
 /**
- * Ajustes, com só 3 itens na tela principal: Conta do Google, Áudio e equalizador e "App e dados".
+ * Ajustes: no topo o cartão "Tema do app" (escuro ou claro) e depois 3 itens: Conta do Google, Áudio e equalizador e "App e dados".
  * "App e dados" (página 7) junta: Assistente de IA (6), Buscas sem resultado (8), Privacidade (janela), Sincronização e
  * armazenamento (4) e Atualização do app (3). O voltar das páginas 3, 4, 6 e 8 leva para a 7; das demais, para a principal.
  * As músicas salvas no aparelho ficam na aba Biblioteca. [startPage] abre direto numa página.
@@ -35,6 +39,7 @@ fun SettingsScreen(vm: PlayerViewModel, granted: Boolean, askPerm: () -> Unit, s
     if (page == 0) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PageHeader("ASC MUSIC", "Ajustes")
+            ThemeChoice()
             SettingsRow(Icons.Rounded.Cloud, "Conta do Google", if (vm.cloud.connected) "Conectado: ${vm.cloud.accountEmail.ifBlank { "conta Google" }}" else "Entrar com o Google", false) { page = 1 }
             SettingsRow(Icons.Rounded.Tune, "Áudio e equalizador", "Equalizador, dinâmica, efeitos e presets", false) { page = 2 }
             SettingsRow(Icons.Rounded.Apps, "App e dados", "Assistente de IA, buscas sem resultado, privacidade, sincronização e atualização", vm.update != null) { page = 7 }
@@ -110,5 +115,44 @@ private fun SettingsRow(icon: ImageVector, title: String, sub: String, badge: Bo
         }
         if (badge) Box(Modifier.padding(end = 8.dp).size(9.dp).clip(CircleShape).background(Neon.Lime))
         Icon(Icons.Rounded.ChevronRight, null, tint = Neon.Dim)
+    }
+}
+
+/** Cartão "Tema do app": a pessoa escolhe Escuro (padrão) ou Claro. A escolha fica guardada no aparelho. */
+@Composable
+private fun ThemeChoice() {
+    val context = LocalContext.current
+    val dark = ThemeMode.dark
+    Column(Modifier.fillMaxWidth().glass(20.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Neon.Green.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Palette, null, tint = Neon.Green)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text("Tema do app", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (dark) "Escuro (padrão)" else "Claro", fontSize = 12.sp, color = Neon.Dim)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ThemeOption("Escuro", dark, Modifier.weight(1f)) { ThemeMode.set(context, true) }
+            ThemeOption("Claro", !dark, Modifier.weight(1f)) { ThemeMode.set(context, false) }
+        }
+    }
+}
+
+@Composable
+private fun ThemeOption(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(if (selected) Neon.Green else Neon.Ink.copy(alpha = 0.08f))
+            .border(1.dp, if (selected) Neon.Green else Neon.Border, shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (selected) Neon.OnGreen else Neon.Ink)
     }
 }

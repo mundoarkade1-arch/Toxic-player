@@ -8,6 +8,14 @@
 - De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia`.
 - O repositório foi renomeado de `Toxic-player` para `asc-music`. `GH_REPO` em `app/build.gradle.kts` já aponta para o nome novo. Aparelhos com versão anterior (que ainda procuram `Toxic-player`) precisam instalar o APK da Release uma vez, manualmente; depois disso o atualizador do app volta a funcionar.
 
+## Tema escuro (padrão) e claro, com botão em Ajustes (2026-12-15) — NÃO compilado, NÃO testado no aparelho
+- O padrão agora é o ESCURO "Menta + cinza azulado": `Bg` #263B43 (60%), `Glow`/`Surface` #405A62 (30%), `Green`/`Teal` #00D6A3, `Lime` #70F0C5 (5% cada), `Ink` #F2F8F7, `AccentText` #70F0C5, `Danger` #FF6B7A, `OnGreen` #04211A. O claro (menta + cinza claro) continua igual, mas só quando a pessoa escolhe.
+- `ui/Theme.kt`: `ThemeMode` (estado `dark`, `load`, `set`; guarda em SharedPreferences `asc_theme`, chave `dark`, padrão `true`). Os valores de `Neon` viraram `get()` que leem `ThemeMode.dark`, então nenhuma tela precisou mudar. NUNCA guarde um valor de `Neon` em `val` de nível superior nem em `remember {}` sem chave: ele não acompanha a troca. `AppTheme` escolhe `darkColorScheme`/`lightColorScheme` e ajusta as barras do sistema. `glass()` tem versão escura (branco bem mais fraco).
+- `ui/SettingsScreen.kt`: cartão "Tema do app" no topo de Ajustes, com Escuro e Claro (`ThemeChoice`).
+- `res/values/colors.xml` e `themes.xml` (e `values-v31`): janela e barras começam escuras, ícones das barras claros.
+- Não mudam com o botão (cores fixas): ícone do app, widget, animação de abertura nos desenhos XML.
+- Para validar: Actions verde; app abre escuro; Ajustes > Tema do app > Claro muda na hora e continua depois de fechar e abrir; texto legível nas telas Início, Biblioteca, Player, Ajustes, diálogos e menus; barra de cima com ícones claros no escuro e escuros no claro.
+
 ## Acessibilidade e leitura (2026-12-12) — NÃO compilado, NÃO testado no aparelho
 - Funções de papel (`Role.Tab`, `Role.Button`) e estado selecionado nos componentes compartilhados de `ui/Screens.kt` (barra de baixo, abas internas, botões, chips, mini player). `Neon.Faint` agora 50%. Vidro líquido intocado. Ainda não feito: tamanho mínimo de toque (48 dp) em `MiniAction` e `Chip`, e respeitar "remover animações" do sistema.
 

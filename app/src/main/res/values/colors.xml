@@ -1,7 +1,7 @@
 <resources>
-    <color name="bg">#DCE7E5</color>
-    <color name="neon">#00B98B</color>
-    <color name="lime">#007F65</color>
-    <color name="surface">#B7CBC6</color>
-    <color name="ink">#0F1F1B</color>
+    <color name="bg">#263B43</color>
+    <color name="neon">#00D6A3</color>
+    <color name="lime">#70F0C5</color>
+    <color name="surface">#405A62</color>
+    <color name="ink">#F2F8F7</color>
 </resources>
