@@ -15,7 +15,7 @@ android {
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("APP_VERSION") ?: "1.0.0"
         buildConfigField("String", "GH_OWNER", "\"mundoarkade1-arch\"")
-        buildConfigField("String", "GH_REPO", "\"Toxic-player\"")
+        buildConfigField("String", "GH_REPO", "\"asc-music\"")
         // IA (Gemini grátis). A chave NÃO entra no APK (ele é público e qualquer um a extrairia): o usuário cola em Ajustes.
         // Do build vem só o nome do modelo; só letras, números, "." e "-" passam (protege contra aspas ou quebras de linha coladas sem querer).
         val aiModel = (System.getenv("GEMINI_MODEL") ?: "").filter { it.isLetterOrDigit() || it == '.' || it == '-' }
