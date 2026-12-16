@@ -1,29 +1,27 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
 
-    <!-- Rosto com gorro puxado até tapar os olhos e fone de ouvido em volta: indica que é um app de música.
-         Tudo fica dentro da zona segura do ícone adaptativo (círculo de 66 dp no centro). -->
+    <!-- Cara de quem manda no som: gorro preto puxado até tapar os olhos e fone grosso em volta.
+         Fone liso, sem botões nas conchas. Tudo dentro da zona segura do ícone adaptativo (círculo de 66 dp no centro). -->
     <group android:translateY="3.0">
 
         <!-- rosto (só a parte de baixo aparece, o gorro cobre os olhos) -->
-        <path android:fillColor="#FFDCE7E5" android:pathData="M36,52 C36,38 44,32 54,32 C64,32 72,38 72,52 L72,62 C72,72 64,80 54,80 C44,80 36,72 36,62 Z" />
+        <path android:fillColor="#FFFFD9B3" android:pathData="M36,52 C36,38 44,32 54,32 C64,32 72,38 72,52 L72,62 C72,72 64,80 54,80 C44,80 36,72 36,62 Z" />
 
-        <!-- gorro: copa menta e barra dobrada mais escura, com as listras da malha -->
-        <path android:fillColor="#FF00D6A3" android:pathData="M35,50 C34,36 43,27 54,27 C65,27 73,36 73,50 Z" />
-        <path android:fillColor="#FF00B98B" android:pathData="M33.5,48 L74.5,48 L74.5,58 Q74.5,60.5 72,60.5 L36,60.5 Q33.5,60.5 33.5,58 Z" />
-        <path android:strokeColor="#FF007F65" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M40,50 V58.5 M46,50 V58.5 M52,50 V58.5 M58,50 V58.5 M64,50 V58.5 M70,50 V58.5" />
+        <!-- gorro preto: copa e barra dobrada com as listras amarelas da malha -->
+        <path android:fillColor="#FF0D0D0D" android:pathData="M35,50 C34,36 43,27 54,27 C65,27 73,36 73,50 Z" />
+        <path android:fillColor="#FF1C1C1C" android:pathData="M33.5,48 L74.5,48 L74.5,58 Q74.5,60.5 72,60.5 L36,60.5 Q33.5,60.5 33.5,58 Z" />
+        <path android:strokeColor="#FFFFC21A" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M40,50 V58.5 M46,50 V58.5 M52,50 V58.5 M58,50 V58.5 M64,50 V58.5 M70,50 V58.5" />
 
-        <!-- nariz e sorriso -->
-        <path android:strokeColor="#FF263B43" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M52.2,66 Q54,69 55.8,66" />
-        <path android:strokeColor="#FF263B43" android:strokeWidth="2.0" android:strokeLineCap="round" android:pathData="M47.5,72.5 Q54,77 60.5,72.5" />
+        <!-- nariz e sorriso de canto (de malandro) -->
+        <path android:strokeColor="#FF0D0D0D" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M52.2,66 Q54,69 55.8,66" />
+        <path android:strokeColor="#FF0D0D0D" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M47.5,73.5 Q55,76.5 61.5,70.5" />
 
         <!-- arco do fone por cima do gorro -->
-        <path android:strokeColor="#FFF2F8F7" android:strokeWidth="4.4" android:strokeLineCap="round" android:pathData="M32,50 C31,34 41,23 54,23 C67,23 77,34 76,50" />
+        <path android:strokeColor="#FF0D0D0D" android:strokeWidth="4.8" android:strokeLineCap="round" android:pathData="M32,50 C31,34 41,23 54,23 C67,23 77,34 76,50" />
 
-        <!-- conchas do fone, com um botão menta no meio -->
-        <path android:fillColor="#FFF2F8F7" android:pathData="M31.1,47 H31.9 A4.6,4.6 0 0 1 36.5,51.6 V63.4 A4.6,4.6 0 0 1 31.9,68 H31.1 A4.6,4.6 0 0 1 26.5,63.4 V51.6 A4.6,4.6 0 0 1 31.1,47 Z" />
-        <path android:fillColor="#FFF2F8F7" android:pathData="M76.1,47 H76.9 A4.6,4.6 0 0 1 81.5,51.6 V63.4 A4.6,4.6 0 0 1 76.9,68 H76.1 A4.6,4.6 0 0 1 71.5,63.4 V51.6 A4.6,4.6 0 0 1 76.1,47 Z" />
-        <path android:fillColor="#FF00D6A3" android:pathData="M28.9,57.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
-        <path android:fillColor="#FF00D6A3" android:pathData="M73.9,57.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+        <!-- conchas do fone: pretas, lisas, com filete amarelo na borda -->
+        <path android:fillColor="#FF0D0D0D" android:strokeColor="#FFFFC21A" android:strokeWidth="1.2" android:pathData="M31.1,47 H31.9 A4.6,4.6 0 0 1 36.5,51.6 V63.4 A4.6,4.6 0 0 1 31.9,68 H31.1 A4.6,4.6 0 0 1 26.5,63.4 V51.6 A4.6,4.6 0 0 1 31.1,47 Z" />
+        <path android:fillColor="#FF0D0D0D" android:strokeColor="#FFFFC21A" android:strokeWidth="1.2" android:pathData="M76.1,47 H76.9 A4.6,4.6 0 0 1 81.5,51.6 V63.4 A4.6,4.6 0 0 1 76.9,68 H76.1 A4.6,4.6 0 0 1 71.5,63.4 V51.6 A4.6,4.6 0 0 1 76.1,47 Z" />
     </group>
 </vector>

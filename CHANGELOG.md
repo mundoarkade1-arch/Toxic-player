@@ -1,5 +1,12 @@
 # Changelog
 
+## Visual novo: cores quentes e vivas (2026-12-16)
+
+- Os três temas foram refeitos: Escuro (padrão, fundo preto + laranja fogo `#FF5A1F`, amarelo `#FFC21A`, rosa-vermelho `#FF2E63`), Claro (creme quente) e Invertido (fundo laranja, destaque preto). Cores em `ui/Theme.kt` (`AppThemeOption`).
+- Vidro do tema escuro agora tem tinta quente em vez de cinza fosco; textos de apoio (`Neon.Dim`, `Neon.Faint`) mais fortes.
+- Ícone novo: fundo fogo, gorro preto e fone preto liso (sem os botões das conchas que pareciam olhos). Animação de abertura nova: ondas de choque + barras mais altas + disco colorido. Widget e cores do sistema (`colors.xml`) também mudaram.
+- NÃO compilado e NÃO testado no aparelho antes de subir; conferir no teste automático.
+
 ## O app agora se chama ASC Music
 
 - Nome, telas, widget, perfis de som e nome do APK trocados de Toxic para ASC.

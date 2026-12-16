@@ -97,7 +97,7 @@ fun AscSplash(ready: Boolean, minShowMs: Long = 1500L, maxWaitMs: Long = 10_000L
             Modifier
                 .fillMaxSize()
                 .alpha(fade)
-                .background(Brush.radialGradient(listOf(Neon.Glow, Neon.Bg)))
+                .background(Brush.radialGradient(listOf(Neon.Glow, Neon.Bg), radius = 1400f))
                 .pointerInput(Unit) { detectTapGestures { } },   // engole toques: o app por baixo ainda não está pronto
             contentAlignment = Alignment.Center
         ) {
@@ -106,22 +106,34 @@ fun AscSplash(ready: Boolean, minShowMs: Long = 1500L, maxWaitMs: Long = 10_000L
     }
 }
 
-/** Desenha o logo. [amp] 1 = animado, 0 = desenho parado igual ao ícone do app. */
+/** Desenha o logo. [amp] 1 = animado, 0 = desenho parado. Fogo: ondas de choque saem do centro e as barras pulam no ritmo. */
 private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
     val s = size.minDimension / 2f / DESIGN_R
     val c = center
     val pulse = sin(time) * 0.5f + 0.5f
 
-    // brilho suave atrás de tudo
+    // brilho quente atrás de tudo
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(Neon.Teal.copy(alpha = 0.16f + 0.14f * pulse * amp), Color.Transparent),
-            center = c, radius = 500f * s
+            listOf(Neon.Green.copy(alpha = 0.45f + 0.30f * pulse * amp), Color.Transparent),
+            center = c, radius = 520f * s
         ),
-        radius = 500f * s, center = c
+        radius = 520f * s, center = c
     )
 
-    // barras do equalizador (limão em cima, azul-esverdeado embaixo)
+    // ondas de choque: 3 anéis que saem do disco e somem (batida de música)
+    if (amp > 0.01f) {
+        val tt = time / (2 * PI).toFloat()
+        for (k in 0 until 3) {
+            val p = (tt * 2f + k / 3f) % 1f
+            drawCircle(
+                Neon.Lime.copy(alpha = (1f - p) * 0.55f * amp),
+                radius = (RING_R + (DESIGN_R - RING_R) * p) * s, center = c, style = Stroke(6f * s)
+            )
+        }
+    }
+
+    // barras do equalizador (amarelo em cima, laranja no meio, rosa-vermelho embaixo)
     val barBrush = Brush.verticalGradient(
         0f to Neon.Lime, 0.5f to Neon.Green, 1f to Neon.Teal,
         startY = c.y - 454f * s, endY = c.y + 454f * s
@@ -131,42 +143,34 @@ private fun DrawScope.drawAscLogo(time: Float, amp: Float) {
         val a = (-90.0 + i * 360.0 / n) * PI / 180.0
         val w1 = sin(time + i * 0.55f) * 0.5f + 0.5f
         val w2 = sin(time * 2f - i * 0.9f) * 0.5f + 0.5f
-        val f = 1f + amp * 0.35f * ((w1 * 0.6f + w2 * 0.4f) - 0.5f) * 2f
+        val f = 1f + amp * 0.55f * ((w1 * 0.6f + w2 * 0.4f) - 0.5f) * 2f
         val r1 = BAR_R0 + BAR_LEN[i] * f
         val dx = cos(a).toFloat(); val dy = sin(a).toFloat()
         drawLine(
             brush = barBrush,
             start = Offset(c.x + BAR_R0 * s * dx, c.y + BAR_R0 * s * dy),
             end = Offset(c.x + r1 * s * dx, c.y + r1 * s * dy),
-            strokeWidth = 13f * s,
+            strokeWidth = 15f * s,
             cap = StrokeCap.Round
         )
     }
 
-    // disco verde profundo, aro fino e anel do play
-    drawCircle(Neon.Lime, radius = RING_R * s, center = c)
-    drawCircle(Neon.Green.copy(alpha = 0.16f), radius = 248f * s, center = c, style = Stroke(1.5f * s))
+    // disco cheio de cor (degradê da marca) e o play por cima, na cor do texto sobre o destaque
+    val k = 1f + 0.08f * pulse * amp
     drawCircle(
         brush = Brush.linearGradient(
-            listOf(Neon.Bg, Neon.Green, Neon.Teal),
+            listOf(Neon.Lime, Neon.Green, Neon.Teal),
             start = Offset(c.x - RING_R * s, c.y - RING_R * s),
             end = Offset(c.x + RING_R * s, c.y + RING_R * s)
         ),
-        radius = RING_R * s, center = c, style = Stroke(12f * s)
+        radius = RING_R * k * s, center = c
     )
-
-    // triângulo de play (respira de leve enquanto anima)
-    val k = 1f + 0.05f * pulse * amp
     val tri = Path().apply {
-        moveTo(c.x + (-76f) * k * s, c.y + (-96f) * k * s)
-        lineTo(c.x + 98f * k * s, c.y + (-2f) * k * s)
-        lineTo(c.x + (-76f) * k * s, c.y + 94f * k * s)
+        moveTo(c.x + (-66f) * k * s, c.y + (-88f) * k * s)
+        lineTo(c.x + 92f * k * s, c.y + (-2f) * k * s)
+        lineTo(c.x + (-66f) * k * s, c.y + 86f * k * s)
         close()
     }
-    val playBrush = Brush.horizontalGradient(
-        listOf(Neon.Bg, Neon.Glow),
-        startX = c.x - 76f * s, endX = c.x + 98f * s
-    )
-    drawPath(tri, playBrush)
-    drawPath(tri, playBrush, style = Stroke(16f * s, join = StrokeJoin.Round))
+    drawPath(tri, Neon.OnGreen)
+    drawPath(tri, Neon.OnGreen, style = Stroke(16f * s, join = StrokeJoin.Round))
 }

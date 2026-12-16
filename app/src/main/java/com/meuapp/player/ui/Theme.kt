@@ -47,34 +47,34 @@ class ThemePalette(
 )
 
 /**
- * Os três temas do app. O padrão é o ESCURO.
- * - Escuro: fundo azul acinzentado, destaque menta (a menta ocupa só uns 10%).
- * - Claro: fundo cinza gelo, destaque menta.
- * - Invertido: os papéis trocam: a menta vira o fundo e o azul acinzentado do tema escuro vira o destaque.
+ * Os três temas do app. O padrão é o ESCURO (fundo preto). Cores quentes e vivas: laranja fogo, amarelo e vermelho.
+ * - Escuro: fundo preto, destaque laranja fogo.
+ * - Claro: fundo creme quente, destaque laranja fogo.
+ * - Invertido: os papéis trocam: o laranja vira o fundo e o preto vira o destaque.
  */
 enum class AppThemeOption(val label: String, val hint: String, val palette: ThemePalette) {
     DARK(
-        "Escuro", "Padrão: azul acinzentado com destaque menta",
+        "Escuro", "Padrão: fundo preto com laranja fogo",
         ThemePalette(
-            bg = Color(0xFF263B43), glow = Color(0xFF405A62), surface = Color(0xFF405A62),
-            green = Color(0xFF00D6A3), lime = Color(0xFF70F0C5), teal = Color(0xFF00D6A3),
-            onGreen = Color(0xFF04211A), ink = Color(0xFFF2F8F7), accentText = Color(0xFF70F0C5), danger = Color(0xFFFF6B7A)
+            bg = Color(0xFF000000), glow = Color(0xFF7A1D00), surface = Color(0xFF2B0F05),
+            green = Color(0xFFFF5A1F), lime = Color(0xFFFFC21A), teal = Color(0xFFFF2E63),
+            onGreen = Color(0xFF140400), ink = Color(0xFFFFFFFF), accentText = Color(0xFFFF8A3D), danger = Color(0xFFFF2D55)
         )
     ),
     LIGHT(
-        "Claro", "Cinza gelo com destaque menta",
+        "Claro", "Fundo creme quente com laranja fogo",
         ThemePalette(
-            bg = Color(0xFFDCE7E5), glow = Color(0xFFB7CBC6), surface = Color(0xFFB7CBC6),
-            green = Color(0xFF00B98B), lime = Color(0xFF007F65), teal = Color(0xFF00B98B),
-            onGreen = Color(0xFF04211A), ink = Color(0xFF0F1F1B), accentText = Color(0xFF007F65), danger = Color(0xFFC62839)
+            bg = Color(0xFFFFF1DD), glow = Color(0xFFFFC27A), surface = Color(0xFFFFDDB0),
+            green = Color(0xFFFF4E00), lime = Color(0xFFFFA800), teal = Color(0xFFE6194B),
+            onGreen = Color(0xFF1A0600), ink = Color(0xFF1F0A02), accentText = Color(0xFFC23A00), danger = Color(0xFFC4122F)
         )
     ),
     INVERTED(
-        "Invertido", "Fundo menta e destaque azul acinzentado",
+        "Invertido", "Fundo laranja fogo e destaque preto",
         ThemePalette(
-            bg = Color(0xFFC9EDE0), glow = Color(0xFFA6DCC9), surface = Color(0xFFA6DCC9),
-            green = Color(0xFF263B43), lime = Color(0xFF405A62), teal = Color(0xFF405A62),
-            onGreen = Color(0xFFF2F8F7), ink = Color(0xFF10221E), accentText = Color(0xFF263B43), danger = Color(0xFFB3202F)
+            bg = Color(0xFFFF5A1F), glow = Color(0xFFFFA23D), surface = Color(0xFFFF7A2E),
+            green = Color(0xFF000000), lime = Color(0xFF2A1208), teal = Color(0xFF2A1208),
+            onGreen = Color(0xFFFFE9CC), ink = Color(0xFF000000), accentText = Color(0xFF000000), danger = Color(0xFF8A0014)
         )
     )
 }
@@ -133,10 +133,10 @@ object Neon {
     val Ink: Color get() = p.ink                  // texto principal
     val AccentText: Color get() = p.accentText    // destaque usado COMO TEXTO (contraste bom no fundo de cada tema)
     val Danger: Color get() = p.danger
-    val Glass: Color get() = if (ThemeMode.dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.45f)
+    val Glass: Color get() = if (ThemeMode.dark) Neon.Green.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.45f)
     val Border: Color get() = Ink.copy(alpha = if (ThemeMode.dark) 0.20f else 0.14f)
-    val Dim: Color get() = Ink.copy(alpha = 0.72f)
-    val Faint: Color get() = Ink.copy(alpha = 0.60f)                                             // texto pequeno precisa de contraste mínimo
+    val Dim: Color get() = Ink.copy(alpha = 0.86f)
+    val Faint: Color get() = Ink.copy(alpha = 0.72f)                                             // texto pequeno precisa de contraste mínimo
 
     /** Degradê da marca (destaque → ponta do tema), usado em botões principais e destaques. */
     val Brand: Brush get() = Brush.linearGradient(listOf(Green, Lime))
@@ -199,14 +199,14 @@ fun Modifier.glass(radius: Dp = 24.dp, strong: Boolean = false): Modifier {
     val top = if (dark) (if (strong) 0.16f else 0.10f) else (if (strong) 0.75f else 0.60f)
     val bottom = if (dark) (if (strong) 0.08f else 0.04f) else (if (strong) 0.45f else 0.30f)
     val shine = if (dark) (if (strong) 0.16f else 0.11f) else (if (strong) 0.60f else 0.45f)
-    val tealGlow = if (dark) 0.14f else 0.16f
+    val tealGlow = if (dark) 0.30f else 0.16f
     val line = if (dark) 0.40f else 0.95f
     val edgeTop = if (dark) 0.30f else 0.90f
     val edgeMid = if (dark) 0.05f else 0.06f
     val edgeEnd = if (dark) 0.16f else 0.60f
     val edgeMidColor = if (dark) Color.White else Neon.Ink
     return this.clip(s)
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = bottom))), s)
+        .background(if (dark) Brush.verticalGradient(listOf(Neon.Green.copy(alpha = if (strong) 0.34f else 0.24f), Neon.Teal.copy(alpha = if (strong) 0.20f else 0.12f))) else Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = bottom))), s)
         .drawBehind {
             val r = radius.toPx()
             val big = maxOf(size.width, size.height)
@@ -245,13 +245,13 @@ fun Modifier.aurora(glow: Color): Modifier = this
     .drawBehind {
         drawRect(
             Brush.radialGradient(
-                listOf(glow.copy(alpha = 0.55f), Color.Transparent),
+                listOf(glow.copy(alpha = 0.70f), Color.Transparent),
                 center = Offset(size.width * 0.12f, 0f), radius = size.width * 1.25f
             )
         )
         drawRect(
             Brush.radialGradient(
-                listOf(Neon.Teal.copy(alpha = 0.30f), Color.Transparent),
+                listOf(Neon.Teal.copy(alpha = 0.42f), Color.Transparent),
                 center = Offset(size.width * 1.0f, size.height * 0.72f), radius = size.width * 1.0f
             )
         )

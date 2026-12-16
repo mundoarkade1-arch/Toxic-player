@@ -12,8 +12,8 @@
         <path android:strokeColor="#FF000000" android:strokeWidth="2.0" android:strokeLineCap="round" android:pathData="M47.5,72.5 Q54,77 60.5,72.5" />
         <!-- arco do fone -->
         <path android:strokeColor="#FF000000" android:strokeWidth="4.4" android:strokeLineCap="round" android:pathData="M32,50 C31,34 41,23 54,23 C67,23 77,34 76,50" />
-        <!-- conchas, com o botão vazado -->
-        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M31.1,47 H31.9 A4.6,4.6 0 0 1 36.5,51.6 V63.4 A4.6,4.6 0 0 1 31.9,68 H31.1 A4.6,4.6 0 0 1 26.5,63.4 V51.6 A4.6,4.6 0 0 1 31.1,47 Z M28.9,57.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
-        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M76.1,47 H76.9 A4.6,4.6 0 0 1 81.5,51.6 V63.4 A4.6,4.6 0 0 1 76.9,68 H76.1 A4.6,4.6 0 0 1 71.5,63.4 V51.6 A4.6,4.6 0 0 1 76.1,47 Z M73.9,57.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+        <!-- conchas lisas, sem botão -->
+        <path android:fillColor="#FF000000" android:pathData="M31.1,47 H31.9 A4.6,4.6 0 0 1 36.5,51.6 V63.4 A4.6,4.6 0 0 1 31.9,68 H31.1 A4.6,4.6 0 0 1 26.5,63.4 V51.6 A4.6,4.6 0 0 1 31.1,47 Z" />
+        <path android:fillColor="#FF000000" android:pathData="M76.1,47 H76.9 A4.6,4.6 0 0 1 81.5,51.6 V63.4 A4.6,4.6 0 0 1 76.9,68 H76.1 A4.6,4.6 0 0 1 71.5,63.4 V51.6 A4.6,4.6 0 0 1 76.1,47 Z" />
     </group>
 </vector>
