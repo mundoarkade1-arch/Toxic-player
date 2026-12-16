@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.meuapp.player.PlayerViewModel
 
 /**
- * Ajustes: no topo o cartão "Tema do app" (escuro ou claro) e depois 3 itens: Conta do Google, Áudio e equalizador e "App e dados".
+ * Ajustes: no topo o cartão "Tema do app" (Escuro, Claro ou Invertido, cada um com prévia) e depois 3 itens: Conta do Google, Áudio e equalizador e "App e dados".
  * "App e dados" (página 7) junta: Assistente de IA (6), Buscas sem resultado (8), Privacidade (janela), Sincronização e
  * armazenamento (4) e Atualização do app (3). O voltar das páginas 3, 4, 6 e 8 leva para a 7; das demais, para a principal.
  * As músicas salvas no aparelho ficam na aba Biblioteca. [startPage] abre direto numa página.
@@ -118,11 +118,14 @@ private fun SettingsRow(icon: ImageVector, title: String, sub: String, badge: Bo
     }
 }
 
-/** Cartão "Tema do app": a pessoa escolhe Escuro (padrão) ou Claro. A escolha fica guardada no aparelho. */
+/**
+ * Cartão "Tema do app": três prévias (Escuro, Claro e Invertido). Tocar numa prévia troca o tema na hora.
+ * A escolha fica guardada no aparelho (`ThemeMode`).
+ */
 @Composable
 private fun ThemeChoice() {
     val context = LocalContext.current
-    val dark = ThemeMode.dark
+    val current = ThemeMode.option
     Column(Modifier.fillMaxWidth().glass(20.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Neon.Green.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
@@ -130,29 +133,71 @@ private fun ThemeChoice() {
             }
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text("Tema do app", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(if (dark) "Escuro (padrão)" else "Claro", fontSize = 12.sp, color = Neon.Dim)
+                Text("${current.label}: ${current.hint}", fontSize = 12.sp, color = Neon.Dim)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ThemeOption("Escuro", dark, Modifier.weight(1f)) { ThemeMode.set(context, true) }
-            ThemeOption("Claro", !dark, Modifier.weight(1f)) { ThemeMode.set(context, false) }
+            for (option in AppThemeOption.values()) {
+                ThemePreviewOption(option, option == current, Modifier.weight(1f)) { ThemeMode.setOption(context, option) }
+            }
         }
     }
 }
 
+/**
+ * Uma prévia de tema: uma telinha desenhada com as cores do próprio tema (fundo, cartão, botão de destaque) e o nome embaixo.
+ * As cores da prévia vêm da paleta do tema mostrado; o anel e o selo de "escolhido" usam as cores do tema atual, para sempre aparecerem.
+ */
 @Composable
-private fun ThemeOption(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Box(
+private fun ThemePreviewOption(option: AppThemeOption, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val p = option.palette
+    val frame = RoundedCornerShape(14.dp)
+    Column(
         modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(if (selected) Neon.Green else Neon.Ink.copy(alpha = 0.08f))
-            .border(1.dp, if (selected) Neon.Green else Neon.Border, shape)
+            .clip(RoundedCornerShape(16.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = 12.dp),
-        contentAlignment = Alignment.Center
+            .padding(2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (selected) Neon.OnGreen else Neon.Ink)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(104.dp)
+                .clip(frame)
+                .background(p.bg)
+                .border(if (selected) 2.5.dp else 1.dp, if (selected) Neon.Green else Neon.Border, frame)
+                .padding(8.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Box(Modifier.fillMaxWidth(0.5f).height(6.dp).clip(CircleShape).background(p.ink.copy(alpha = 0.75f)))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(p.surface).padding(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Box(Modifier.size(16.dp).clip(CircleShape).background(p.green))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.width(26.dp).height(4.dp).clip(CircleShape).background(p.ink.copy(alpha = 0.8f)))
+                        Box(Modifier.width(18.dp).height(3.dp).clip(CircleShape).background(p.ink.copy(alpha = 0.45f)))
+                    }
+                }
+                Box(
+                    Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(7.dp)).background(p.green),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(Modifier.width(26.dp).height(3.dp).clip(CircleShape).background(p.onGreen.copy(alpha = 0.9f)))
+                }
+            }
+            if (selected) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(Neon.Green),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Check, null, tint = Neon.OnGreen, modifier = Modifier.size(14.dp))
+                }
+            }
+        }
+        Text(option.label, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, color = Neon.Ink)
     }
 }

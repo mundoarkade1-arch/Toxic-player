@@ -8,6 +8,12 @@
 - De propósito NÃO mudaram (senão perderia dados ou quebraria o site/IA): pacote, preferências e arquivos internos, pastas "Toxic Playlists" e "Toxic Engine" do Drive, formatos JSON `toxic-*`, Worker `toxic-ia` e nome do repositório.
 
 ## Não lançado
+### Três temas com prévias e novo ícone (2026-12-16)
+- Ajustes > "Tema do app" agora mostra três prévias para tocar: Escuro (padrão), Claro e Invertido. A escolha é guardada no aparelho (`asc_theme`, chave `option`); quem já tinha escolhido Claro ou Escuro mantém a escolha.
+- Invertido: os papéis trocam. Fundo menta claro `#C9EDE0` (60%), superfícies menta médio `#A6DCC9` (30%) e destaque azul acinzentado `#263B43` (10%, botões e ícones ativos), texto escuro `#10221E`, texto sobre o destaque claro `#F2F8F7`. Escuro e Claro não mudaram de cor.
+- `ui/Theme.kt`: cada tema é uma `ThemePalette` dentro de `AppThemeOption`; `Neon.*` lê a paleta do tema atual (nenhuma tela precisou mudar). `Neon.OnGreen` agora varia por tema. `ThemeMode.dark` continua existindo e é verdadeiro só no Escuro; Claro e Invertido usam vidro claro e ícones escuros nas barras do sistema.
+- Ícone do app novo: rosto com gorro menta puxado até tapar os olhos e fone de ouvido branco em volta, sobre fundo azul acinzentado (`ic_launcher_background/foreground/monochrome.xml`) e `previa-icone.png` atualizado. A animação de abertura (`AscSplash.kt`) e o widget NÃO mudaram.
+- NÃO compilado e NÃO testado no aparelho. Conferir: prévias em telas estreitas, contraste do Invertido nas telas Início, Player e diálogos, e o ícone na gaveta de apps e no ícone temático.
 ### Atualização automática ao abrir (2026-12-15)
 - Antes a checagem só rodava uma vez, quando o app era criado; se o app ficava na memória ou a internet ainda não tinha conectado, o aviso de nova versão não aparecia e só dava para achar em Ajustes > "Verificar agora".
 - Agora `MainActivity.onStart` confere a Release toda vez que o app volta para a tela, e a checagem automática tenta de novo (5 s, 10 s, 15 s) se falhar por falta de internet ou erro do GitHub.

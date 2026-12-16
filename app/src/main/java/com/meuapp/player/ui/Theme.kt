@@ -30,53 +30,115 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 /**
- * Tema escolhido pela pessoa em Ajustes. O padrão é o ESCURO (menta + cinza azulado).
- * `dark` é um estado do Compose: quando muda, as telas que leem `Neon.*` se redesenham sozinhas.
+ * Cores de um tema. Cada tema tem a sua paleta; `Neon` (mais abaixo) lê a paleta do tema escolhido.
+ * [green] é a cor de destaque (botões, ícones ativos); [onGreen] é o texto que fica POR CIMA dela.
  */
-object ThemeMode {
-    private const val PREFS = "asc_theme"
-    private const val KEY_DARK = "dark"
+class ThemePalette(
+    val bg: Color,          // 60%: fundo
+    val glow: Color,        // 30%: brilho de fundo
+    val surface: Color,     // 30%: diálogos, menus e cards
+    val green: Color,       // 10%: destaque
+    val lime: Color,        // ponta do degradê da marca
+    val teal: Color,        // reflexos e brilhos
+    val onGreen: Color,     // texto sobre o destaque
+    val ink: Color,         // texto principal
+    val accentText: Color,  // destaque usado COMO TEXTO (contraste bom no fundo do tema)
+    val danger: Color
+)
 
-    var dark by mutableStateOf(true)
-        private set
-    private var loaded = false
-
-    /** Lê a escolha guardada (uma vez). Sem escolha guardada, fica escuro. */
-    fun load(context: Context) {
-        if (loaded) return
-        loaded = true
-        dark = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DARK, true)
-    }
-
-    /** Troca o tema e guarda a escolha. */
-    fun set(context: Context, value: Boolean) {
-        dark = value
-        loaded = true
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DARK, value).apply()
-    }
+/**
+ * Os três temas do app. O padrão é o ESCURO.
+ * - Escuro: fundo azul acinzentado, destaque menta (a menta ocupa só uns 10%).
+ * - Claro: fundo cinza gelo, destaque menta.
+ * - Invertido: os papéis trocam: a menta vira o fundo e o azul acinzentado do tema escuro vira o destaque.
+ */
+enum class AppThemeOption(val label: String, val hint: String, val palette: ThemePalette) {
+    DARK(
+        "Escuro", "Padrão: azul acinzentado com destaque menta",
+        ThemePalette(
+            bg = Color(0xFF263B43), glow = Color(0xFF405A62), surface = Color(0xFF405A62),
+            green = Color(0xFF00D6A3), lime = Color(0xFF70F0C5), teal = Color(0xFF00D6A3),
+            onGreen = Color(0xFF04211A), ink = Color(0xFFF2F8F7), accentText = Color(0xFF70F0C5), danger = Color(0xFFFF6B7A)
+        )
+    ),
+    LIGHT(
+        "Claro", "Cinza gelo com destaque menta",
+        ThemePalette(
+            bg = Color(0xFFDCE7E5), glow = Color(0xFFB7CBC6), surface = Color(0xFFB7CBC6),
+            green = Color(0xFF00B98B), lime = Color(0xFF007F65), teal = Color(0xFF00B98B),
+            onGreen = Color(0xFF04211A), ink = Color(0xFF0F1F1B), accentText = Color(0xFF007F65), danger = Color(0xFFC62839)
+        )
+    ),
+    INVERTED(
+        "Invertido", "Fundo menta e destaque azul acinzentado",
+        ThemePalette(
+            bg = Color(0xFFC9EDE0), glow = Color(0xFFA6DCC9), surface = Color(0xFFA6DCC9),
+            green = Color(0xFF263B43), lime = Color(0xFF405A62), teal = Color(0xFF405A62),
+            onGreen = Color(0xFFF2F8F7), ink = Color(0xFF10221E), accentText = Color(0xFF263B43), danger = Color(0xFFB3202F)
+        )
+    )
 }
 
 /**
- * TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só aqui.
- * Cada cor tem o valor ESCURO (padrão) e o CLARO; o nome é o mesmo nos dois, então nenhuma tela precisa mudar.
+ * Tema escolhido pela pessoa em Ajustes. O padrão é o ESCURO.
+ * `option` é um estado do Compose: quando muda, as telas que leem `Neon.*` se redesenham sozinhas.
+ */
+object ThemeMode {
+    private const val PREFS = "asc_theme"
+    private const val KEY_DARK = "dark"       // escolha antiga (escuro/claro); só é lida se ainda não existir KEY_OPTION
+    private const val KEY_OPTION = "option"   // escolha atual: DARK, LIGHT ou INVERTED
+
+    var option by mutableStateOf(AppThemeOption.DARK)
+        private set
+    private var loaded = false
+
+    /** True só no tema Escuro. Claro e Invertido têm fundo claro (vidro, barras do sistema e textos seguem isso). */
+    val dark: Boolean get() = option == AppThemeOption.DARK
+
+    /** Lê a escolha guardada (uma vez). Sem escolha guardada, fica escuro. Quem já tinha escolhido Claro/Escuro mantém a escolha. */
+    fun load(context: Context) {
+        if (loaded) return
+        loaded = true
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_OPTION, null)
+        option = AppThemeOption.values().firstOrNull { it.name == saved }
+            ?: if (prefs.getBoolean(KEY_DARK, true)) AppThemeOption.DARK else AppThemeOption.LIGHT
+    }
+
+    /** Troca o tema e guarda a escolha. */
+    fun setOption(context: Context, value: AppThemeOption) {
+        option = value
+        loaded = true
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_OPTION, value.name).apply()
+    }
+
+    /** Atalho antigo (escuro/claro). */
+    fun set(context: Context, value: Boolean) = setOption(context, if (value) AppThemeOption.DARK else AppThemeOption.LIGHT)
+}
+
+/**
+ * TOKENS DE DESIGN: para trocar as cores do app inteiro, mude só as paletas em [AppThemeOption].
+ * O nome é o mesmo nos três temas, então nenhuma tela precisa mudar.
  */
 object Neon {
-    val Bg: Color get() = if (ThemeMode.dark) Color(0xFF263B43) else Color(0xFFDCE7E5)          // 60%: azul acinzentado / cinza gelo
-    val Glow: Color get() = if (ThemeMode.dark) Color(0xFF405A62) else Color(0xFFB7CBC6)        // 30%: cinza petróleo / verde acinzentado (brilho de fundo)
-    val Surface: Color get() = if (ThemeMode.dark) Color(0xFF405A62) else Color(0xFFB7CBC6)     // 30%: diálogos, menus e cards
-    val Green: Color get() = if (ThemeMode.dark) Color(0xFF00D6A3) else Color(0xFF00B98B)       // menta (cor de destaque; o nome "Green" ficou para não mexer em 140 usos)
-    val Lime: Color get() = if (ThemeMode.dark) Color(0xFF70F0C5) else Color(0xFF007F65)        // escuro: menta claro; claro: verde profundo (ponta do degradê da marca)
-    val Teal: Color get() = if (ThemeMode.dark) Color(0xFF00D6A3) else Color(0xFF00B98B)        // reflexos e brilhos (o nome "Teal" ficou para não mexer nos usos)
-    val OnGreen: Color get() = Color(0xFF04211A)                                                 // texto escuro sobre a menta (vale nos dois temas)
-    val Ink: Color get() = if (ThemeMode.dark) Color(0xFFF2F8F7) else Color(0xFF0F1F1B)         // texto principal
-    val AccentText: Color get() = if (ThemeMode.dark) Color(0xFF70F0C5) else Color(0xFF007F65)  // destaque usado COMO TEXTO (contraste bom no fundo de cada tema)
-    val Danger: Color get() = if (ThemeMode.dark) Color(0xFFFF6B7A) else Color(0xFFC62839)
+    private val p: ThemePalette get() = ThemeMode.option.palette
+
+    val Bg: Color get() = p.bg                    // 60%: fundo
+    val Glow: Color get() = p.glow                // 30%: brilho de fundo
+    val Surface: Color get() = p.surface          // 30%: diálogos, menus e cards
+    val Green: Color get() = p.green              // destaque (o nome "Green" ficou para não mexer em 140 usos)
+    val Lime: Color get() = p.lime                // ponta do degradê da marca
+    val Teal: Color get() = p.teal                // reflexos e brilhos (o nome "Teal" ficou para não mexer nos usos)
+    val OnGreen: Color get() = p.onGreen          // texto sobre o destaque (escuro no Escuro/Claro, claro no Invertido)
+    val Ink: Color get() = p.ink                  // texto principal
+    val AccentText: Color get() = p.accentText    // destaque usado COMO TEXTO (contraste bom no fundo de cada tema)
+    val Danger: Color get() = p.danger
     val Glass: Color get() = if (ThemeMode.dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.45f)
     val Border: Color get() = Ink.copy(alpha = if (ThemeMode.dark) 0.20f else 0.14f)
     val Dim: Color get() = Ink.copy(alpha = 0.72f)
     val Faint: Color get() = Ink.copy(alpha = 0.60f)                                             // texto pequeno precisa de contraste mínimo
 
-    /** Degradê da marca (menta → ponta do tema), usado em botões principais e destaques. */
+    /** Degradê da marca (destaque → ponta do tema), usado em botões principais e destaques. */
     val Brand: Brush get() = Brush.linearGradient(listOf(Green, Lime))
 }
 
@@ -96,9 +158,10 @@ fun AppTheme(content: @Composable () -> Unit) {
             error = Neon.Danger
         )
     } else {
+        // Claro e Invertido: fundo claro. No Claro o texto sobre o secundário é branco; no Invertido, o texto sobre o destaque já é claro.
         lightColorScheme(
             primary = Neon.Green, onPrimary = Neon.OnGreen,
-            secondary = Neon.Lime, onSecondary = Color.White,
+            secondary = Neon.Lime, onSecondary = if (ThemeMode.option == AppThemeOption.LIGHT) Color.White else Neon.OnGreen,
             background = Neon.Bg, surface = Neon.Bg,
             onBackground = Neon.Ink, onSurface = Neon.Ink,
             surfaceVariant = Neon.Surface, onSurfaceVariant = Neon.Dim,
@@ -107,7 +170,7 @@ fun AppTheme(content: @Composable () -> Unit) {
             error = Neon.Danger
         )
     }
-    // Barra de cima e de baixo do sistema acompanham o tema (ícones claros no escuro, escuros no claro).
+    // Barra de cima e de baixo do sistema acompanham o tema (ícones claros no escuro, escuros no claro e no invertido).
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
